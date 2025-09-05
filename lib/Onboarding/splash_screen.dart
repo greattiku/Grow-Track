@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
+import 'package:smart_habit_tracker/Onboarding/onboarding_view.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -21,16 +21,16 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: Duration(seconds: 1),
+      duration: Duration(seconds: 2),
     );
     _animationController.forward();
-    Future.delayed(Duration(seconds: 2), () {
+    Future.delayed(Duration(seconds: 3), () {
       // if (user == null) {
       //   Get.to(SignInScreen());
       // } else {
       //   Get.offAll(Home());
       // }
-      Get.offAll(OnboardingScreen());
+      Get.offAll(OnboardingView());
     });
   }
 
