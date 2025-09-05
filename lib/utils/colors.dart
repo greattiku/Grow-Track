@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+
+import 'package:flutter/material.dart';
+import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
+import 'package:smart_habit_tracker/utils/fonts.dart';
+
+// Your primary blue color from the design, named 'brand' as in the image
+const primary = Color(0xFF1976D2); // A dark blue
+const secondary = Color(0xFFFFC107); // An orange accent color
+
+// Color Scheme based on your design
+class AppColors {
+  // Brand/Primary Colors (Blue)
+  static const Color brandLight = Color(0xFF42A5F5);
+  static const Color brandDefault = Color(0xFF1976D2);
+  static const Color brandActive = Color(0xFF1565C0);
+  static const Color brandStrong = Color(0xFF0D47A1);
+  static const Color brandBold = Color(0xFF001F3F);
+
+  // Accent Colors (Orange)
+  static const Color accentLight = Color(0xFFFFB74D);
+  static const Color accentDefault = Color(0xFFFF9800);
+  static const Color accentActive = Color(0xFFFB8C00);
+  static const Color accentStrong = Color(0xFFF57C00);
+  static const Color accentBold = Color(0xFFE65100);
+
+  // Success Colors (Green)
+  static const Color successDefault = Color(0xFF4CAF50);
+  static const Color successStrong = Color(0xFF388E3C);
+
+  // Warning Colors (Yellow)
+  static const Color warningDefault = Color(0xFFFFEB3B);
+  static const Color warningStrong = Color(0xFFFBC02D);
+
+  // Error Colors (Red)
+  static const Color errorDefault = Color(0xFFF44336);
+  static const Color errorStrong = Color(0xFFD32F2F);
+
+  // Info Colors (Light Blue)
+  static const Color infoDefault = Color(0xFF2196F3);
+  static const Color infoStrong = Color(0xFF1976D2);
+
+  // Base Colors (Gray Scale)
+  static const Color light10 = Color(0xFFF5F5F5); // light mode background
+  static const Color light20 = Color(0xFFE0E0E0);
+  static const Color light40 = Color(0xFFBDBDBD);
+  static const Color light60 = Color(0xFF9E9E9E);
+  static const Color light80 = Color(0xFF757575);
+  static const Color lightFull = Color(0xFF212121);
+  static const Color dark10 = Color(0xFF1E1E1E); // dark mode background
+  static const Color dark20 = Color(0xFF262626);
+  static const Color dark40 = Color(0xFF424242);
+  static const Color dark60 = Color(0xFF616161);
+  static const Color dark80 = Color(0xFF757575);
+  static const Color darkFull = Color(0xFFFFFFFF);
+}
+
+final lightTheme = ThemeData(
+  brightness: Brightness.light,
+  primaryColor: AppColors.brandDefault,
+  colorScheme: const ColorScheme.light(
+    primary: AppColors.brandDefault,
+    secondary: AppColors.accentDefault,
+    // background: AppColors.light10,
+    surface: AppColors.light10,
+    onPrimary: AppColors.lightFull,
+    onSecondary: AppColors.dark10,
+    // onBackground: AppColors.dark10,
+    onSurface: AppColors.dark10,
+    error: AppColors.errorDefault,
+  ),
+  scaffoldBackgroundColor: AppColors.light10,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.brandDefault,
+    foregroundColor: AppColors.lightFull,
+    elevation: 0,
+  ),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    backgroundColor: AppColors.accentDefault,
+    foregroundColor: AppColors.dark10,
+  ),
+  // Add other widget themes here, like button themes, etc.
+  textTheme: appTextTheme.apply(
+    bodyColor: AppColors.dark10,
+    displayColor: AppColors.dark10,
+  ),
+);
+
+final darkTheme = ThemeData(
+  brightness: Brightness.dark,
+  primaryColor: AppColors.brandDefault,
+  colorScheme: const ColorScheme.dark(
+    primary: AppColors.brandDefault,
+    secondary: AppColors.accentDefault,
+    //background: AppColors.dark10,
+    surface: AppColors.dark20,
+    onPrimary: AppColors.darkFull,
+    onSecondary: AppColors.darkFull,
+    //onBackground: AppColors.darkFull,
+    onSurface: AppColors.darkFull,
+    error: AppColors.errorDefault,
+  ),
+  scaffoldBackgroundColor: AppColors.dark10,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.brandDefault,
+    foregroundColor: AppColors.darkFull,
+    elevation: 0,
+  ),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    backgroundColor: AppColors.accentDefault,
+    foregroundColor: AppColors.dark10,
+  ),
+  // Add other dark mode-specific widget themes
+  textTheme: appTextTheme.apply(
+    bodyColor: AppColors.darkFull,
+    displayColor: AppColors.darkFull,
+  ),
+);
+
+// const primary = Colors.blueAccent;
+// const secondary = Colors.lightGreen;
+
+// // Color Scheme
+// class AppColors {
+//   static const Color primary = Color(0xFF6366F1);
+//   static const Color primaryDark = Color(0xFF4F46E5);
+//   static const Color secondary = Color(0xFF64748B);
+//   static const Color background = Color(0xFFFAFAFA);
+//   static const Color surface = Colors.white;
+//   static const Color error = Color(0xFFEF4444);
+//   static const Color success = Color(0xFF10B981);
+//   static const Color textPrimary = Color(0xFF1E293B);
+//   static const Color textSecondary = Color(0xFF64748B);
+//   static const Color border = Color(0xFFE2E8F0);
+//   static const Color borderFocus = Color(0xFF6366F1);
+// }
+
+// final lightTheme = ThemeData(
+//   brightness: Brightness.light,
+//   primaryColor: primary,
+//   colorScheme: ColorScheme.light(
+//     primary: primary,
+//     secondary: secondary,
+//     surface: Colors.white,
+//     onPrimary: Colors.white,
+//     onSecondary: Colors.black,
+//     onSurface: Colors.black,
+//   ),
+//   scaffoldBackgroundColor: Colors.grey[100],
+//   appBarTheme: AppBarTheme(
+//     backgroundColor: primary,
+//     foregroundColor: Colors.white,
+//     elevation: 0,
+//   ),
+//   floatingActionButtonTheme: FloatingActionButtonThemeData(
+//     backgroundColor: secondary,
+//     foregroundColor: Colors.black,
+//   ),
+//   textTheme: const TextTheme(bodyMedium: TextStyle(color: Colors.black87)),
+// );
+
+// final darkTheme = ThemeData(
+//   brightness: Brightness.dark,
+//   primaryColor: primary,
+//   colorScheme: ColorScheme.dark(
+//     primary: primary,
+//     secondary: secondary,
+//     surface: Colors.grey[800]!,
+//     onPrimary: Colors.white,
+//     onSecondary: Colors.black,
+//     onSurface: Colors.white,
+//   ),
+//   scaffoldBackgroundColor: Colors.black,
+//   appBarTheme: AppBarTheme(
+//     backgroundColor: primary,
+//     foregroundColor: Colors.white,
+//     elevation: 0,
+//   ),
+//   floatingActionButtonTheme: FloatingActionButtonThemeData(
+//     backgroundColor: secondary,
+//     foregroundColor: Colors.black,
+//   ),
+//   textTheme: const TextTheme(bodyMedium: TextStyle(color: Colors.white)),
+// );

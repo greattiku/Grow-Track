@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:smart_habit_tracker/%20bindings.dart';
+import 'package:smart_habit_tracker/controllers/theme_controller.dart';
+import 'package:smart_habit_tracker/routes/pages_route.dart';
+import 'package:smart_habit_tracker/utils/utils.dart';
+import 'package:get_storage/get_storage.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await GetStorage.init(); // Initialize GetStorage
+  Get.put(ThemeController()); // Initialize ThemeController
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  MyApp({super.key});
+  final ThemeController themeController = Get.find<ThemeController>();
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      title: 'Smart Habit Tracker',
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: themeController.themeMode,
+      initialBinding: AppBindings(),
+      initialRoute: Routes.HOME,
+      getPages: AppPages.routes,
+      // home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}
