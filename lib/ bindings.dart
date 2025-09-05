@@ -8,7 +8,7 @@ class AppBindings extends Bindings {
     // Get.lazyPut<AuthController>(() => AuthController());
     // Get.lazyPut<ProfileController>(() => ProfileController());
     // Get.lazyPut<CertificateController>(() => CertificateController());
-    Get.lazyPut<ThemeController>(() => ThemeController());
+    // Get.lazyPut<ThemeController>(() => ThemeController());
 
     // // Repositories
     // Get.lazyPut<AuthRepository>(() => AuthRepository());

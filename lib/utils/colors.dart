@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
-import 'package:smart_habit_tracker/utils/fonts.dart';
 
 // Your primary blue color from the design, named 'brand' as in the image
-const primary = Color(0xFF1976D2); // A dark blue
+const primary = Color(0xFF1D4ED8); // A dark blue
 const secondary = Color(0xFFFFC107); // An orange accent color
 
 // Color Scheme based on your design
@@ -52,7 +51,7 @@ class AppColors {
   static const Color dark40 = Color(0xFF424242);
   static const Color dark60 = Color(0xFF616161);
   static const Color dark80 = Color(0xFF757575);
-  static const Color darkFull = Color(0xFFFFFFFF);
+  static const Color whiteTextColor = Color(0xFFFFFFFF);
 }
 
 final lightTheme = ThemeData(
@@ -84,6 +83,31 @@ final lightTheme = ThemeData(
     bodyColor: AppColors.dark10,
     displayColor: AppColors.dark10,
   ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFE4E4E4)), // Border subtle
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFE4E4E4)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF3B56F4)), // Brand Light
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)), // Error default
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
+    ),
+    labelStyle: const TextStyle(color: Color(0xFF949494)),
+  ),
 );
 
 final darkTheme = ThemeData(
@@ -94,16 +118,16 @@ final darkTheme = ThemeData(
     secondary: AppColors.accentDefault,
     //background: AppColors.dark10,
     surface: AppColors.dark20,
-    onPrimary: AppColors.darkFull,
-    onSecondary: AppColors.darkFull,
+    onPrimary: AppColors.whiteTextColor,
+    onSecondary: AppColors.whiteTextColor,
     //onBackground: AppColors.darkFull,
-    onSurface: AppColors.darkFull,
+    onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
   ),
   scaffoldBackgroundColor: AppColors.dark10,
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.brandDefault,
-    foregroundColor: AppColors.darkFull,
+    foregroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -112,8 +136,33 @@ final darkTheme = ThemeData(
   ),
   // Add other dark mode-specific widget themes
   textTheme: appTextTheme.apply(
-    bodyColor: AppColors.darkFull,
-    displayColor: AppColors.darkFull,
+    bodyColor: AppColors.whiteTextColor,
+    displayColor: AppColors.whiteTextColor,
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: const Color(0xFF131313),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF333333)), // Border default
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF333333)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF4C66FF)),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
+    ),
+    labelStyle: const TextStyle(color: Color(0xFF888888)),
   ),
 );
 
