@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-
-import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
 
 // Your primary blue color from the design, named 'brand' as in the image
-const primary = Color(0xFF1D4ED8); // A dark blue
+const primary = Color(0xFF1976D2); // A dark blue
 const secondary = Color(0xFFFFC107); // An orange accent color
 
 // Color Scheme based on your design
@@ -83,31 +81,6 @@ final lightTheme = ThemeData(
     bodyColor: AppColors.dark10,
     displayColor: AppColors.dark10,
   ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFE4E4E4)), // Border subtle
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFE4E4E4)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF3B56F4)), // Brand Light
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFF44B4B)), // Error default
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
-    ),
-    labelStyle: const TextStyle(color: Color(0xFF949494)),
-  ),
 );
 
 final darkTheme = ThemeData(
@@ -120,7 +93,7 @@ final darkTheme = ThemeData(
     surface: AppColors.dark20,
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.whiteTextColor,
-    //onBackground: AppColors.darkFull,
+    //onBackground: AppColors.whiteTextColor,
     onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
   ),
@@ -138,31 +111,6 @@ final darkTheme = ThemeData(
   textTheme: appTextTheme.apply(
     bodyColor: AppColors.whiteTextColor,
     displayColor: AppColors.whiteTextColor,
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: const Color(0xFF131313),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF333333)), // Border default
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF333333)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF4C66FF)),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
-    ),
-    labelStyle: const TextStyle(color: Color(0xFF888888)),
   ),
 );
 
