@@ -88,8 +88,8 @@ final lightTheme = ThemeData(
     elevation: 0,
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: AppColors.accentDefault,
-    foregroundColor: AppColors.blackTextColor,
+    backgroundColor: AppColors.primary,
+    foregroundColor: AppColors.whiteTextColor,
   ),
   inputDecorationTheme: InputDecorationTheme(
     // filled: true,
@@ -168,8 +168,8 @@ final darkTheme = ThemeData(
     elevation: 0,
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: AppColors.accentDefault,
-    foregroundColor: AppColors.blackTextColor,
+    backgroundColor: AppColors.primary,
+    foregroundColor: AppColors.whiteTextColor,
   ),
 
   inputDecorationTheme: InputDecorationTheme(

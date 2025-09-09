@@ -5,12 +5,14 @@ import 'package:smart_habit_tracker/%20bindings.dart';
 import 'package:smart_habit_tracker/Authentication/forgot_password.dart';
 import 'package:smart_habit_tracker/Authentication/otp.dart';
 import 'package:smart_habit_tracker/Authentication/reset_successpage.dart';
+import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
+import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
-import 'package:smart_habit_tracker/Authentication/sign_in.dart';
-import 'package:smart_habit_tracker/Authentication/sign_up.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
+
+import '../Habits/pages.dart';
 
 // lib/routes/routes.dart
 
@@ -18,6 +20,7 @@ abstract class Routes {
   static const splashScreen = '/splashScreen';
   static const onboarding = '/onboarding';
   static const home = '/home';
+  static const pages = '/pages';
   static const signUp = '/signup';
   static const signIn = '/signin';
   static const forgotPassword = '/forgotPassword';
@@ -48,12 +51,12 @@ class AppPages {
     // ),
     GetPage(
       name: Routes.signUp,
-      page: () => SignUpPage(),
+      page: () => SignUpScreen(),
       binding: AppBindings(),
     ),
     GetPage(
       name: Routes.signIn,
-      page: () => SignInPage(),
+      page: () => SignInScreen(),
       binding: AppBindings(),
     ),
     GetPage(
@@ -70,6 +73,11 @@ class AppPages {
     GetPage(
       name: Routes.resetSuccess,
       page: () => ResetSuccessPage(),
+      binding: AppBindings(),
+    ),
+    GetPage(
+      name: Routes.pages,
+      page: () => Pages(),
       binding: AppBindings(),
     ),
 
