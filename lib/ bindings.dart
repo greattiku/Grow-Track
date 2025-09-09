@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
-import 'package:smart_habit_tracker/controllers/theme_controller.dart';
+import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
+import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
+import 'package:smart_habit_tracker/Authentication/auth_service.dart';
 
 class AppBindings extends Bindings {
   @override
@@ -9,7 +11,11 @@ class AppBindings extends Bindings {
     // Get.lazyPut<ProfileController>(() => ProfileController());
     // Get.lazyPut<CertificateController>(() => CertificateController());
     // Get.lazyPut<ThemeController>(() => ThemeController());
-
+    Get.lazyPut<AuthService>(() => AuthService());
+    Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
+    Get.lazyPut<AuthController>(
+      () => AuthController(Get.find<UserRepository>()),
+    );
     // // Repositories
     // Get.lazyPut<AuthRepository>(() => AuthRepository());
     // Get.lazyPut<ProfileRepository>(() => ProfileRepository());

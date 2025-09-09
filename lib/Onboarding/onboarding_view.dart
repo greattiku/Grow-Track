@@ -88,18 +88,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                                 fit: BoxFit.contain,
                               )
                             : Icon(Icons.error),
-                        // child: Icon(
-                        //   Icons.check_circle_outline,
-                        //   size: 100,
-                        //   color: Theme.of(context).colorScheme.primary,
-                        // ),
                       ),
-                      // pages[index]['images'] != null
-                      //       ? Image.asset(
-                      //           pages[index]['images']!,
-                      //           fit: BoxFit.contain,
-                      //         )
-                      //       : null,
                     ),
                     const Spacer(),
                     Text(
@@ -110,7 +99,11 @@ class _OnboardingViewState extends State<OnboardingView> {
                     const SizedBox(height: 16),
                     Text(
                       pages[index]['description']!,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 14,
+                        // fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const Spacer(),
@@ -139,14 +132,22 @@ class _OnboardingViewState extends State<OnboardingView> {
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Get.toNamed(Routes.SIGN_UP),
+                      onPressed: () => Get.toNamed(Routes.signUp),
                       style: TextButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 16),
+                        minimumSize: Size.fromHeight(48),
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       child: Text(
                         'Skip',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
@@ -159,7 +160,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                           : 'Next',
                       onPressed: () {
                         if (_currentPage == pages.length - 1) {
-                          Get.toNamed(Routes.SIGN_UP);
+                          Get.toNamed(Routes.signUp);
                         } else {
                           _pageController.nextPage(
                             duration: const Duration(milliseconds: 400),
