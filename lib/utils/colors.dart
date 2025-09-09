@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
 
 // Your primary blue color from the design, named 'brand' as in the image
-const primary = Color(0xFF1976D2); // A dark blue
-const secondary = Color(0xFFFFC107); // An orange accent color
+// A dark blue
+//const secondary = Color(0xFFFFC107); // An orange accent color
 
 // Color Scheme based on your design
 class AppColors {
+  static const Color primary = Color(0xFF1D4ED8);
+  //   static const Color primary = Color(0xFF6366F1);
+  //   static const Color primaryDark = Color(0xFF4F46E5);
+  //   static const Color secondary = Color(0xFF64748B);
+  //   static const Color background = Color(0xFFFAFAFA);
+  //   static const Color surface = Colors.white;
+  static const Color error = Color(0xFFEF4444);
+  //   static const Color success = Color(0xFF10B981);
+  //   static const Color textPrimary = Color(0xFF1E293B);
+  //   static const Color textSecondary = Color(0xFF64748B);
+  static const Color borderLight = Color(0xFFA0A4AB);
+  static const Color borderDark = Color(0XFFF6F6F7);
+  static const Color borderFocus = Color(0xFF6888E5);
+  static const Color darkBackGroundColor = Color(0XFF242629);
   // Brand/Primary Colors (Blue)
   static const Color brandLight = Color(0xFF42A5F5);
   static const Color brandDefault = Color(0xFF1976D2);
@@ -44,73 +58,173 @@ class AppColors {
   static const Color light60 = Color(0xFF9E9E9E);
   static const Color light80 = Color(0xFF757575);
   static const Color lightFull = Color(0xFF212121);
-  static const Color dark10 = Color(0xFF1E1E1E); // dark mode background
+  static const Color blackTextColor = Color(0xFF000000); // dark mode background
   static const Color dark20 = Color(0xFF262626);
   static const Color dark40 = Color(0xFF424242);
   static const Color dark60 = Color(0xFF616161);
   static const Color dark80 = Color(0xFF757575);
   static const Color whiteTextColor = Color(0xFFFFFFFF);
+  static const Color secondaryTextLight = Color(0XFF60646C);
 }
 
 final lightTheme = ThemeData(
   brightness: Brightness.light,
-  primaryColor: AppColors.brandDefault,
+  primaryColor: AppColors.primary,
   colorScheme: const ColorScheme.light(
-    primary: AppColors.brandDefault,
-    secondary: AppColors.accentDefault,
+    primary: AppColors.primary,
+    secondary: AppColors.borderLight,
     // background: AppColors.light10,
-    surface: AppColors.light10,
-    onPrimary: AppColors.lightFull,
-    onSecondary: AppColors.dark10,
-    // onBackground: AppColors.dark10,
-    onSurface: AppColors.dark10,
-    error: AppColors.errorDefault,
+    surface: AppColors.whiteTextColor,
+    onPrimary: AppColors.whiteTextColor,
+    onSecondary: AppColors.blackTextColor,
+    // onBackground: AppColors.blackTextColor,
+    onSurface: AppColors.secondaryTextLight,
+    error: AppColors.error,
   ),
-  scaffoldBackgroundColor: AppColors.light10,
+  scaffoldBackgroundColor: AppColors.whiteTextColor,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.brandDefault,
-    foregroundColor: AppColors.lightFull,
+    backgroundColor: AppColors.primary,
+    foregroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: AppColors.accentDefault,
-    foregroundColor: AppColors.dark10,
+    foregroundColor: AppColors.blackTextColor,
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    // filled: true,
+    //fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: Color(0xFFE4E4E4),
+        width: 1.0,
+      ), // Border subtle
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.borderLight),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.primary), // Brand Light
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.error), // Error default
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.error),
+    ),
+    labelStyle: const TextStyle(color: Color(0xFF303236)),
   ),
   // Add other widget themes here, like button themes, etc.
   textTheme: appTextTheme.apply(
-    bodyColor: AppColors.dark10,
-    displayColor: AppColors.dark10,
+    bodyColor: AppColors.blackTextColor,
+    displayColor: AppColors.blackTextColor,
+  ),
+  checkboxTheme: CheckboxThemeData(
+    fillColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.primary; // Color when checkbox is selected
+      }
+      return Colors.transparent; // Color when checkbox is not selected
+    }),
+    checkColor: WidgetStateProperty.all(Colors.white), // Color of the checkmark
+    side: WidgetStateBorderSide.resolveWith(
+      (states) => BorderSide(
+        width: 1,
+        color: states.contains(WidgetState.selected)
+            ? Colors
+                  .transparent // Border color when checkbox is selected
+            : Color(0xFFA0A4AB), // Border color when checkbox is not selected
+      ),
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4), // Border radius of the checkbox
+    ),
   ),
 );
 
 final darkTheme = ThemeData(
   brightness: Brightness.dark,
-  primaryColor: AppColors.brandDefault,
+  primaryColor: AppColors.primary,
   colorScheme: const ColorScheme.dark(
-    primary: AppColors.brandDefault,
-    secondary: AppColors.accentDefault,
-    //background: AppColors.dark10,
-    surface: AppColors.dark20,
+    primary: AppColors.primary,
+    secondary: AppColors.borderDark,
+    //background: AppColors.blackTextColor,
+    surface: AppColors.whiteTextColor,
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.whiteTextColor,
     //onBackground: AppColors.whiteTextColor,
     onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
   ),
-  scaffoldBackgroundColor: AppColors.dark10,
+  scaffoldBackgroundColor: AppColors.darkBackGroundColor,
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.brandDefault,
+    backgroundColor: AppColors.primary,
     foregroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: AppColors.accentDefault,
-    foregroundColor: AppColors.dark10,
+    foregroundColor: AppColors.blackTextColor,
+  ),
+
+  inputDecorationTheme: InputDecorationTheme(
+    // filled: true,
+    // fillColor: const Color(0xFF131313),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: AppColors.borderDark,
+      ), // Border default
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.borderDark),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.borderFocus),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFF44B4B)),
+    ),
+    labelStyle: const TextStyle(color: Color(0xFF888888)),
   ),
   // Add other dark mode-specific widget themes
   textTheme: appTextTheme.apply(
     bodyColor: AppColors.whiteTextColor,
     displayColor: AppColors.whiteTextColor,
+  ),
+
+  checkboxTheme: CheckboxThemeData(
+    fillColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.primary; // Color when checkbox is selected
+      }
+      return Colors.transparent; // Color when checkbox is not selected
+    }),
+    checkColor: WidgetStateProperty.all(Colors.white), // Color of the checkmark
+    side: WidgetStateBorderSide.resolveWith(
+      (states) => BorderSide(
+        width: 1,
+        color: states.contains(WidgetState.selected)
+            ? Colors
+                  .transparent // Border color when checkbox is selected
+            : Color(0xFFA0A4AB), // Border color when checkbox is not selected
+      ),
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4), // Border radius of the checkbox
+    ),
   ),
 );
 
