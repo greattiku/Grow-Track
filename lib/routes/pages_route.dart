@@ -8,6 +8,7 @@ import 'package:smart_habit_tracker/Authentication/reset_successpage.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
@@ -20,6 +21,7 @@ abstract class Routes {
   static const splashScreen = '/splashScreen';
   static const onboarding = '/onboarding';
   static const home = '/home';
+  static const habitForm = '/habitForm';
   static const pages = '/pages';
   static const signUp = '/signup';
   static const signIn = '/signin';
@@ -42,6 +44,11 @@ class AppPages {
     GetPage(
       name: Routes.onboarding,
       page: () => OnboardingScreen(),
+      binding: AppBindings(), // Bindings are defined per route
+    ),
+    GetPage(
+      name: Routes.habitForm,
+      page: () => HabitForm(),
       binding: AppBindings(), // Bindings are defined per route
     ),
     // GetPage(

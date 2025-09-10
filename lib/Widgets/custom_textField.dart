@@ -33,8 +33,8 @@ class _CustomTextfieldState extends State<CustomTextfield> {
       onChanged: widget.onChanged,
       style: Theme.of(context).textTheme.bodyLarge,
       decoration: InputDecoration(
-        labelText: widget.label?? '',
-        hintText: widget.hintText?? '',
+        labelText: widget.label,
+        hintText: widget.hintText,
         errorText: widget.errorText,
         prefixIcon: widget.icon != null
             ? Icon(widget.icon, color: Theme.of(context).colorScheme.secondary)

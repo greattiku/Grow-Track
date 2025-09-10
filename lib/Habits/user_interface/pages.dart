@@ -3,6 +3,8 @@ import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dar
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
+import 'package:smart_habit_tracker/routes/pages_route.dart';
+
 
 
 class Pages extends StatelessWidget {
@@ -39,16 +41,20 @@ class Pages extends StatelessWidget {
           )
         ],
       ),
-      body: Obx(
-            () => IndexedStack(
-          index: bottomNavController.selectedIndex.value,
-          children: pages,
+      body: SingleChildScrollView(
+        child: Obx(
+              () => IndexedStack(
+            index: bottomNavController.selectedIndex.value,
+            children: pages,
+          ),
         ),
       ),
       floatingActionButton: Transform.translate(
         offset: const Offset(0, 28), // tweak: 6–12
         child: FloatingActionButton(
-          onPressed: (){},
+          onPressed: (){
+            Get.toNamed(Routes.habitForm);
+          },
           elevation: 0,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30)

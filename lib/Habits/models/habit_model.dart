@@ -1,50 +1,72 @@
-import 'dart:convert';
+import 'package:uuid/uuid.dart';
 
-import 'package:smart_habit_tracker/Habits/habit_frquency.dart';
-import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
-import 'package:smart_habit_tracker/Habits/models/habit_subtasks.dart';
-
-/// === HABIT ===
 class Habit {
   final String id;
-  final String? title;
+  final String title;
   final String? description;
   final HabitFrequency frequency;
-  final DateTime createdAt;
-  final List<Subtask> subtasks;
-  //final HabitLog habitLog;
+  final DateTime reminderTime;
+  final DateTime? endDate;
+  final List<int>? weekDays; // For weekly frequency (0 = Sunday, 6 = Saturday)
+  final int? monthlyDay; // For monthly frequency
+  final int iconCode;
+  final int colorValue;
+  final List<DateTime> doneDates;
 
   Habit({
-    required this.id,
+    String? id,
     required this.title,
     this.description,
     required this.frequency,
-    required this.createdAt,
-    this.subtasks = const [],
-    //required this.habitLog
-  });
+    required this.reminderTime,
+    this.endDate,
+    this.weekDays,
+    this.monthlyDay,
+    this.iconCode = 0xe935, // Default calendar icon
+    this.colorValue = 0xFF9E9E9E, // Default grey color
+    List<DateTime>? doneDates,
+  }) :   id = id?? const Uuid().v4(),
+        doneDates = doneDates ?? [];
 
+  /// ✅ Convert Habit to JSON (for API or local storage)
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'frequency': frequency.name,
+    'reminderTime': reminderTime.toIso8601String(),
+    'endDate': endDate?.toIso8601String(),
+    'weekDays': weekDays,
+    'monthlyDay': monthlyDay,
+    'iconCode': iconCode,
+    'colorValue': colorValue,
+    'doneDates': doneDates.map((d) => d.toIso8601String()).toList(),
+  };
+
+  /// ✅ Create Habit from JSON
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
     id: json['id'],
     title: json['title'],
     description: json['description'],
-    frequency: habitFrequencyFromString(json['frequency']),
-    createdAt: DateTime.parse(json['createdAt']),
-    subtasks:
-        (json['subtasks'] as List<dynamic>?)
-            ?.map((s) => Subtask.fromJson(s))
-            .toList() ??
+    frequency: HabitFrequency.values
+        .firstWhere((f) => f.name == json['frequency']),
+    reminderTime: DateTime.parse(json['reminderTime']),
+    endDate:
+    json['endDate'] != null ? DateTime.parse(json['endDate']) : null,
+    weekDays: (json['weekDays'] as List?)?.map((e) => e as int).toList(),
+    monthlyDay: json['monthlyDay'],
+    iconCode: json['iconCode'],
+    colorValue: json['colorValue'],
+    doneDates: (json['doneDates'] as List?)
+        ?.map((e) => DateTime.parse(e))
+        .toList() ??
         [],
   );
-
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "title": title,
-    "description": description,
-    "frequency": habitFrequencyToString(frequency),
-    "createdAt": createdAt.toIso8601String(),
-    "subtasks": subtasks.map((s) => s.toJson()).toList(),
-  };
 }
 
-/// === PROGRESS CHART DATA ===
+/// Enum for frequency type
+enum HabitFrequency {
+  daily,
+  weekly,
+  monthly,
+}
