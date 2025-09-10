@@ -1,24 +1,27 @@
 import 'dart:convert';
 
 import 'package:smart_habit_tracker/Habits/habit_frquency.dart';
+import 'package:smart_habit_tracker/Habits/habit_log.dart';
 import 'package:smart_habit_tracker/Habits/habit_subtasks.dart';
 
 /// === HABIT ===
 class Habit {
   final String id;
-  final String title;
-  final String description;
+  final String? title;
+  final String? description;
   final HabitFrequency frequency;
   final DateTime createdAt;
   final List<Subtask> subtasks;
+  //final HabitLog habitLog;
 
   Habit({
     required this.id,
     required this.title,
-    required this.description,
+    this.description,
     required this.frequency,
     required this.createdAt,
     this.subtasks = const [],
+    //required this.habitLog
   });
 
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
