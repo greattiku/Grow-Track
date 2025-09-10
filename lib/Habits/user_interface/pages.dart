@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
+import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
+import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
+
+
+class Pages extends StatelessWidget {
+  Pages({super.key});
+
+  final List<Widget> pages = [
+    HomePage(),
+    Center(child: Text("Progress Page")), // your progress page
+    Center(child: Text("Tasks Page")),
+    Center(child: Text("Profile Page")),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final BottomNavController bottomNavController = Get.find<BottomNavController>();
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        leading: IconButton(
+            onPressed: (){}, 
+            icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.onSurface,)
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 25, top: 12),
+            child: Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                color: Theme.of(context).colorScheme.onSecondaryContainer
+              ),
+              child: Icon(Icons.notifications, color: Theme.of(context).colorScheme.primary,),
+            ),
+          )
+        ],
+      ),
+      body: Obx(
+            () => IndexedStack(
+          index: bottomNavController.selectedIndex.value,
+          children: pages,
+        ),
+      ),
+      floatingActionButton: Transform.translate(
+        offset: const Offset(0, 28), // tweak: 6–12
+        child: FloatingActionButton(
+          onPressed: (){},
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30)
+          ),
+          child: Icon(Icons.add, size: 30,),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomBottomNavBar(),
+    );
+  }
+}
+
