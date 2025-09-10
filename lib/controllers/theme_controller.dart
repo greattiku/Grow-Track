@@ -2,11 +2,6 @@
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-
-// lib/controllers/theme_controller.dart
-
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ThemeController extends GetxController {

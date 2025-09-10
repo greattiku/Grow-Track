@@ -6,22 +6,28 @@ import 'package:smart_habit_tracker/Authentication/auth_service.dart';
 class AppBindings extends Bindings {
   @override
   void dependencies() {
-    // // Controllers
-    // Get.lazyPut<AuthController>(() => AuthController());
-    // Get.lazyPut<ProfileController>(() => ProfileController());
-    // Get.lazyPut<CertificateController>(() => CertificateController());
-    // Get.lazyPut<ThemeController>(() => ThemeController());
     Get.lazyPut<AuthService>(() => AuthService());
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
     Get.lazyPut<AuthController>(
       () => AuthController(Get.find<UserRepository>()),
     );
-    // // Repositories
-    // Get.lazyPut<AuthRepository>(() => AuthRepository());
-    // Get.lazyPut<ProfileRepository>(() => ProfileRepository());
-    // Get.lazyPut<CertificateRepository>(() => CertificateRepository());
 
-    // // Services
-    // Get.lazyPut<ApiService>(() => ApiService());
+    //please do not delete anything here
+
+    //  final syncBox = Hive.box<Map>('syncBox');
+
+    // final syncRepo = SyncingRepository(syncBox: syncBox);
+    // final syncService = SyncService(
+    //   syncBox: syncBox,
+    //   apiBaseUrl: 'https://YOUR_API_BASE_URL', // <<--- replace
+    //   // For Google Drive we will use a token at runtime (see service)
+    // );
+
+    //   Get.put<SyncingRepository>(syncRepo, permanent: true);
+    //   Get.put<SyncService>(syncService, permanent: true);
+    //   Get.put<SyncController>(SyncController(
+    //     syncingRepository: syncRepo,
+    //     syncService: syncService,
+    //   ), permanent: true);
   }
 }
