@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/%20bindings.dart';
-import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/utils.dart';
@@ -11,6 +11,17 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init(); // Initialize GetStorage
   Get.put(ThemeController()); // Initialize ThemeController
+  // Initialize Hive
+  await Hive.initFlutter();
+
+  // Open box for storing todos as JSON maps
+  await Hive.openBox<Map>('habitBox');
+  await Hive.openBox<Map>('habitRecordBox');
+  await Hive.openBox<Map>('gamificationBox');
+  await Hive.openBox<Map>('chartBox');
+  await Hive.openBox<Map>('userBox');
+  await Hive.openBox<Map>('syncBox');
+
   runApp(MyApp());
 }
 
