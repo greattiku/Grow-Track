@@ -15,8 +15,8 @@ void main() async {
   await Hive.initFlutter();
 
   // Open box for storing todos as JSON maps
-  await Hive.openBox<Map>('habitBox');
-  await Hive.openBox<Map>('habitRecordBox');
+  await Hive.openBox('habitBox');
+  await Hive.openBox('habitRecordBox');
   await Hive.openBox<Map>('gamificationBox');
   await Hive.openBox<Map>('chartBox');
   await Hive.openBox<Map>('userBox');

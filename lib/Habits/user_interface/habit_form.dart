@@ -39,23 +39,30 @@ class HabitForm extends StatelessWidget {
               ),),
               SizedBox(height: 5,),
               CustomTextfield(
-                controller: TextEditingController(),
+                controller: habitCtrl.titleCtrl,
                 hintText: 'Give a title to your habit',
               ),
-              SizedBox(height: 30,),
+              const SizedBox(height: 30,),
               Text('Description', style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSecondary
               ),),
-              SizedBox(height: 5,),
+              const SizedBox(height: 5,),
               CustomTextfield(
-                controller: TextEditingController(),
+                controller: habitCtrl.descriptionCtrl,
                 hintText: 'Add more details if you want',
               ),
-              SizedBox(height: 30,),
+              const SizedBox(height: 30,),
               IconPicker(),
               SizedBox(height: 30,),
               ColorPickerWidget(),
-              SizedBox(height: 30,),
+              const SizedBox(height: 30,),
+              Text('Frequency', style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSecondary
+              ),),
+              const SizedBox(height: 8,),
+              Text('How often do you want to do this?',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface)),
+              const SizedBox(height: 8),
             ],
           ),
         ),
