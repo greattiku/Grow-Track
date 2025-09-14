@@ -3,13 +3,20 @@ import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/widgets/color_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_picker.dart';
 import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
-import 'package:smart_habit_tracker/routes/pages_route.dart';
+import '../controllers/color_picker_controller.dart';
+import '../controllers/habit_controller.dart';
+import '../controllers/icon_picker_controller.dart';
 
 class HabitForm extends StatelessWidget {
   const HabitForm({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final habitCtrl = Get.find<HabitController>();
+    final iconCtrl = Get.find<IconPickerController>();
+    final colorCtrl = Get.find<ColorPickerController>();
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(

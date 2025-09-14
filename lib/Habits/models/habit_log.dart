@@ -4,15 +4,13 @@ class HabitRecord {
   final String id;
   final String habitId;
   final DateTime periodStart;
-  final DateTime periodEnd;
-  final int achievedAmount;
-  final bool achieved;
+  int achievedAmount; // mutable
+  bool achieved;      // mutable
 
   HabitRecord({
     String? id,
     required this.habitId,
     required this.periodStart,
-    required this.periodEnd,
     this.achievedAmount = 0,
     this.achieved = false,
   }):  id = id?? const Uuid().v4();
@@ -23,7 +21,6 @@ class HabitRecord {
       'id': id,
       'habitId': habitId,
       'periodStart': periodStart.toIso8601String(),
-      'periodEnd': periodEnd.toIso8601String(),
       'achievedAmount': achievedAmount,
       'achieved': achieved,
     };
@@ -35,7 +32,6 @@ class HabitRecord {
       id: json['id'],
       habitId: json['habitId'],
       periodStart: DateTime.parse(json['periodStart']),
-      periodEnd: DateTime.parse(json['periodEnd']),
       achievedAmount: json['achievedAmount'] ?? 0,
       achieved: json['achieved'] ?? false,
     );

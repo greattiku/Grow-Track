@@ -30,8 +30,8 @@ class HabitRepository {
   //Records
   List<HabitRecord> recordsForHabit(String habitId) {
     return _habitRecordBox.values.map((element) =>
-        HabitRecord.fromJson(Map<String, dynamic>.from(element))).where((record) =>
-          record.id == habitId).toList();
+        HabitRecord.fromJson(Map<String, dynamic>.from(element)))
+        .where((record) => record.id == habitId).toList();
   }
 
   Future<HabitRecord> upsertRecord(HabitRecord record) async{
