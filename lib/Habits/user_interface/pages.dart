@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/profile_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
@@ -59,7 +60,14 @@ class Pages extends StatelessWidget {
         offset: const Offset(0, 28), // tweak: 6–12
         child: FloatingActionButton(
           onPressed: (){
+
             Get.toNamed(Routes.habitForm);
+
+            // Create new habit
+            //Get.to(() => const HabitForm());
+
+            // Edit existing habit
+            //Get.to(() => HabitForm(habitToEdit: existingHabit));
           },
           elevation: 0,
           shape: RoundedRectangleBorder(

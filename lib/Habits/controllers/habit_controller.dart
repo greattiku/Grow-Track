@@ -21,11 +21,15 @@ class HabitController extends GetxController {
   final descriptionCtrl = TextEditingController();
   final measurementCtrl = TextEditingController();
   final targetCtrl = TextEditingController();
+  final reminderMessageCtrl = TextEditingController();
 
   // Reactive form fields
   final frequency = Rx<HabitFrequency>(HabitFrequency.daily);
+  // Weekly (checkboxes) → weekdays (1 = Mon, 7 = Sun)
   final selectedWeekly = <int>[].obs; // 1 = Mon ... 7 = Sun
+  // Monthly (day of the month, e.g. 15)
   final selectedMonthlyDay = Rxn<int>();
+
 
   // dates
   final startDate = Rxn<DateTime>();
@@ -40,7 +44,7 @@ class HabitController extends GetxController {
 
   final pickedDefault = Rxn<DateTime>(); // stores user-picked default time
   final customTime = Rxn<DateTime>();    // stores custom time
-  final reminderMessage = RxnString();
+  //final reminderMessage = RxnString();
 
   // Reactive list of habits (so UI can observe changes)
   final habits = <Habit>[].obs;
@@ -48,13 +52,24 @@ class HabitController extends GetxController {
   // Map to hold current period records for quick UI access: habitId -> HabitRecord?
   final currentRecords = <String, HabitRecord?>{}.obs;
 
-  bool get isValid {
-    return titleCtrl.text.trim().isNotEmpty &&
-        measurementCtrl.text.trim().isNotEmpty &&
-        targetCtrl.text.trim().isNotEmpty &&
-        endDate.value != null &&
-        (pickedDefault.value != null || customTime.value != null);
-  }
+  // Error messages
+  final titleError = RxnString();
+  final frequencyError = RxnString();
+  final measurementError = RxnString();
+  final targetError = RxnString();
+  final startDateError = RxnString();
+  final endDateError = RxnString();
+  final reminderTimeError = RxnString();
+
+
+
+  // bool get isValid {
+  //   return titleCtrl.text.trim().isNotEmpty &&
+  //       measurementCtrl.text.trim().isNotEmpty &&
+  //       targetCtrl.text.trim().isNotEmpty &&
+  //       endDate.value != null &&
+  //       (pickedDefault.value != null || customTime.value != null);
+  // }
 
   String formatDate(DateTime d) => DateFormat('dd/MM/yy').format(d);
 
@@ -79,9 +94,68 @@ class HabitController extends GetxController {
       currentRecords[h.id] = r;
     }
   }
+  void setFrequency(HabitFrequency value) {
+    frequency.value = value;
+
+    // Reset extras depending on frequency
+    if (value == HabitFrequency.weekly) {
+      selectedWeekly.clear();
+    } else if (value == HabitFrequency.monthly) {
+      selectedMonthlyDay.value = null;
+    }
+  }
+
+  bool validateForm() {
+    bool valid = true;
+
+    titleError.value = titleCtrl.text.trim().isEmpty ? "Title is required" : null;
+    measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
+    targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
+    startDateError.value = startDate.value == null ? "Start date is required" : null;
+    endDateError.value = endDate.value == null ? "End date is required" : null;
+    reminderTimeError.value = (pickedDefault.value == null && customTime.value == null) ? "Reminder time is required" : null;
+
+    // Frequency is a reactive enum; you can validate if weekly/monthly selections exist
+    if (frequency.value == HabitFrequency.weekly && selectedWeekly.isEmpty) {
+      frequencyError.value = "Select at least one weekday";
+      valid = false;
+    } else if (frequency.value == HabitFrequency.monthly && selectedMonthlyDay.value == null) {
+      frequencyError.value = "Select a day of the month";
+      valid = false;
+    } else {
+      frequencyError.value = null;
+    }
+
+    if (titleError.value != null ||
+        measurementError.value != null ||
+        targetError.value != null ||
+        startDateError.value != null ||
+        endDateError.value != null ||
+        reminderTimeError.value != null) {
+      valid = false;
+    }
+
+    return valid;
+  }
 
   /// Create a new habit, schedule its notification, and prepare an initial record.
   Future<void> createHabit() async {
+    // Decide what to save based on frequency
+    List<int>? weekDays;
+    int? monthlyDay;
+    switch (frequency.value) {
+      case HabitFrequency.daily:
+        weekDays = [1, 2, 3, 4, 5, 6, 7]; // all days
+        break;
+
+      case HabitFrequency.weekly:
+        weekDays = selectedWeekly.toList(); // chosen days
+        break;
+
+      case HabitFrequency.monthly:
+        monthlyDay = selectedMonthlyDay.value;
+        break;
+    }
     final iconCtrl = Get.find<IconPickerController>();
     final colorCtrl = Get.find<ColorPickerController>();
     final habit = Habit(
@@ -98,9 +172,9 @@ class HabitController extends GetxController {
       reminderTime: pickedDefault.value ??
           customTime.value ??
           defaultOptions.first, // stored as DateTime
-      reminderMessage: reminderMessage.value,
-      weekDays: selectedWeekly.isEmpty ? null : selectedWeekly.toList(),
-      monthlyDay: selectedMonthlyDay.value,
+      reminderMessage: reminderMessageCtrl.text.trim().isEmpty? null: reminderMessageCtrl.text.trim(),
+      weekDays: weekDays,
+      monthlyDay: monthlyDay,
     );
 
     await repo.addHabit(habit);
@@ -116,6 +190,87 @@ class HabitController extends GetxController {
     final newRecord = await createNewRecordForHabit(habit, DateTime.now());
     currentRecords[habit.id] = newRecord;
   }
+
+  void loadHabitForEdit(Habit habit) {
+    titleCtrl.text = habit.title;
+    descriptionCtrl.text = habit.description ?? '';
+    measurementCtrl.text = habit.measurement;
+    targetCtrl.text = habit.targetAmount.toString();
+    reminderMessageCtrl.text = habit.reminderMessage ?? '';
+
+    frequency.value = habit.frequency;
+    if (habit.frequency == HabitFrequency.weekly && habit.weekDays != null) {
+      selectedWeekly.assignAll(habit.weekDays!);
+    } else if (habit.frequency == HabitFrequency.monthly && habit.monthlyDay != null) {
+      selectedMonthlyDay.value = habit.monthlyDay;
+    }
+
+    startDate.value = habit.startDate;
+    endDate.value = habit.endDate;
+
+    // Reminder time
+    if (defaultOptions.any((d) =>
+    d.hour == habit.reminderTime.hour &&
+        d.minute == habit.reminderTime.minute)) {
+      pickedDefault.value = habit.reminderTime;
+      customTime.value = null;
+    } else {
+      customTime.value = habit.reminderTime;
+      pickedDefault.value = null;
+    }
+
+    final iconCtrl = Get.find<IconPickerController>();
+    final colorCtrl = Get.find<ColorPickerController>();
+
+    iconCtrl.selectedIcon.value = IconData(habit.iconCode!, fontFamily: 'MaterialIcons');
+    colorCtrl.selectedColor.value = Color(habit.colorValue ?? 0xFF2196F3);
+  }
+
+  /// Update an existing habit
+  Future<void> updateHabit(Habit habit) async {
+    final iconCtrl = Get.find<IconPickerController>();
+    final colorCtrl = Get.find<ColorPickerController>();
+
+    // Update habit fields with values from the form controllers
+    final updatedHabit = Habit(
+      id: habit.id, // Keep the same id
+      title: titleCtrl.text.trim(),
+      description: descriptionCtrl.text.trim().isEmpty ? null : descriptionCtrl.text.trim(),
+      iconCode: iconCtrl.selectedIcon.value.codePoint,
+      colorValue: colorCtrl.selectedColor.value?.toARGB32(),
+      frequency: frequency.value,
+      measurement: measurementCtrl.text.trim(),
+      targetAmount: int.parse(targetCtrl.text.trim()),
+      startDate: startDate.value ?? habit.startDate,
+      endDate: endDate.value ?? habit.endDate,
+      reminderTime: pickedDefault.value ?? customTime.value ?? habit.reminderTime,
+      reminderMessage: reminderMessageCtrl.text.trim().isEmpty
+          ? null
+          : reminderMessageCtrl.text.trim(),
+      weekDays: frequency.value == HabitFrequency.weekly ? selectedWeekly.toList() : habit.weekDays,
+      monthlyDay: frequency.value == HabitFrequency.monthly ? selectedMonthlyDay.value : habit.monthlyDay,
+    );
+
+    // Persist updated habit in repository
+    await repo.updateHabit(updatedHabit); // <-- make sure your repo has an updateHabit method
+
+    // Update reactive list
+    final index = habits.indexWhere((h) => h.id == habit.id);
+    if (index != -1) {
+      habits[index] = updatedHabit;
+    }
+
+    // Optionally update current period record if needed
+    final currentRecord = currentRecords[habit.id];
+    if (currentRecord != null) {
+      currentRecords[habit.id] = currentRecord;
+      currentRecords.refresh();
+    }
+
+    // Optionally, reschedule notifications if reminder time changed
+    // await notificationService.scheduleHabitReminder(updatedHabit);
+  }
+
 
   /// Compute periodStart for the habit based on its frequency (simple, robust rules).
   DateTime _computePeriodStart(Habit habit, DateTime now) {

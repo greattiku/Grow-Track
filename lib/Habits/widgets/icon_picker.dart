@@ -5,9 +5,10 @@ import 'package:smart_habit_tracker/Habits/widgets/icon_option.dart';
 import '../controllers/icon_picker_controller.dart';
 
 class IconPicker extends StatelessWidget {
-  final IconPickerController controller = Get.put(IconPickerController());
 
-  IconPicker({super.key});
+ const IconPicker({super.key, required this.controller});
+
+ final IconPickerController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -32,28 +33,36 @@ class IconPicker extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconOption(
-                icon: controller.selectedIcon.value, isSelected: true, color: controller.getIconColor(controller.selectedIcon.value),
-                size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
-                onTap: () => controller.selectedIcon.value = controller.selectedIcon.value,
+              Expanded(
+                child: IconOption(
+                  icon: controller.selectedIcon.value, isSelected: true, color: controller.getIconColor(controller.selectedIcon.value),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  onTap: () => controller.selectedIcon.value = controller.selectedIcon.value,
+                ),
               ),
               const SizedBox(width: 12),
-              IconOption(
-                icon: Icons.school, isSelected: controller.selectedIcon.value == Icons.school, color: controller.getIconColor(Icons.school),
-                size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
-                onTap: () => controller.selectedIcon.value = Icons.school,
+              Expanded(
+                child: IconOption(
+                  icon: Icons.school, isSelected: controller.selectedIcon.value == Icons.school, color: controller.getIconColor(Icons.school),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  onTap: () => controller.selectedIcon.value = Icons.school,
+                ),
               ),
               const SizedBox(width: 12),
-              IconOption(
-                icon: Icons.music_note, isSelected: controller.selectedIcon.value == Icons.music_note, color: controller.getIconColor(Icons.music_note),
-                size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
-                onTap: () => controller.selectedIcon.value = Icons.music_note,
+              Expanded(
+                child: IconOption(
+                  icon: Icons.music_note, isSelected: controller.selectedIcon.value == Icons.music_note, color: controller.getIconColor(Icons.music_note),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  onTap: () => controller.selectedIcon.value = Icons.music_note,
+                ),
               ),
               const SizedBox(width: 12),
-              IconOption(
-                icon: Icons.favorite, isSelected: controller.selectedIcon.value == Icons.favorite, color: controller.getIconColor(Icons.favorite),
-                size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
-                onTap: () => controller.selectedIcon.value = Icons.favorite,
+              Expanded(
+                child: IconOption(
+                  icon: Icons.favorite, isSelected: controller.selectedIcon.value == Icons.favorite, color: controller.getIconColor(Icons.favorite),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  onTap: () => controller.selectedIcon.value = Icons.favorite,
+                ),
               ),
             ],
           )

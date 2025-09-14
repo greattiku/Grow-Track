@@ -20,6 +20,15 @@ class HabitRepository {
     await _habitBox.put(habit.id, habit.toJson());
   }
 
+  Future<void> updateHabit(Habit habit) async {
+    if (_habitBox.containsKey(habit.id)) {
+      // Overwrite the existing habit with the updated one
+      await _habitBox.put(habit.id, habit.toJson());
+    } else {
+      throw Exception("Habit with id ${habit.id} does not exist");
+    }
+  }
+
 
   Habit? getById(String id){
     final data = _habitBox.get(id);
