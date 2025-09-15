@@ -198,6 +198,7 @@ class HabitController extends GetxController {
     targetCtrl.text = habit.targetAmount.toString();
     reminderMessageCtrl.text = habit.reminderMessage ?? '';
 
+
     frequency.value = habit.frequency;
     if (habit.frequency == HabitFrequency.weekly && habit.weekDays != null) {
       selectedWeekly.assignAll(habit.weekDays!);
@@ -222,8 +223,16 @@ class HabitController extends GetxController {
     final iconCtrl = Get.find<IconPickerController>();
     final colorCtrl = Get.find<ColorPickerController>();
 
-    iconCtrl.selectedIcon.value = IconData(habit.iconCode!, fontFamily: 'MaterialIcons');
-    colorCtrl.selectedColor.value = Color(habit.colorValue ?? 0xFF2196F3);
+    iconCtrl.selectedIcon.value = habit.iconCode != null
+        ? IconData(habit.iconCode!, fontFamily: 'MaterialIcons')
+        : IconData(habit.iconCode!, fontFamily: 'MaterialIcons'); // fallback default
+
+    colorCtrl.selectedColor.value = habit.colorValue != null
+        ? Color(habit.colorValue!)
+        : Colors.blue; // fallback default
+
+    //iconCtrl.selectedIcon.value = IconData(habit.iconCode!, fontFamily: 'MaterialIcons');
+    //colorCtrl.selectedColor.value = Color(habit.colorValue ?? 0xFF2196F3);
   }
 
   /// Update an existing habit
@@ -350,6 +359,7 @@ class HabitController extends GetxController {
     record.achievedAmount = min(record.achievedAmount + amount, target);
     record.achieved = record.achievedAmount >= target;
     await repo.upsertRecord(record);
+    habits.refresh();
     currentRecords[record.habitId] = record;
     // notify UI if needed
     currentRecords.refresh();
@@ -361,6 +371,7 @@ class HabitController extends GetxController {
     record.achievedAmount = max(0, record.achievedAmount - amount);
     record.achieved = record.achievedAmount >= target;
     await repo.upsertRecord(record);
+    habits.refresh();
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
   }
@@ -387,4 +398,28 @@ class HabitController extends GetxController {
     record.achieved = record.achievedAmount >= target;
     await repo.upsertRecord(record);
   }
+
+
+/// Delete a single habit by its ID
+Future<void> deleteHabit(String habitId) async {
+  try {
+    await repo.deleteHabit(habitId); // remove from storage
+    habits.removeWhere((h) => h.id == habitId);
+    currentRecords.remove(habitId);
+  } catch (e) {
+    debugPrint("Error deleting habit $habitId: $e");
+  }
 }
+
+/// Delete all habits
+Future<void> deleteAllHabits() async {
+  try {
+    await repo.clearAllHabits(); // clear from storage
+    habits.clear();
+    currentRecords.clear();
+  } catch (e) {
+    debugPrint("Error deleting all habits: $e");
+  }
+}
+}
+

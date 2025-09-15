@@ -17,7 +17,7 @@ class Pages extends StatelessWidget {
   final List<Widget> pages = [
     HomePage(),
     ProgressPage(), // your progress page
-    TodoPage(),
+    HabitListPage(),
     ProfilePage(),
   ];
 
@@ -48,12 +48,10 @@ class Pages extends StatelessWidget {
           )
         ],
       ),
-      body: SingleChildScrollView(
-        child: Obx(
-              () => IndexedStack(
-            index: bottomNavController.selectedIndex.value,
-            children: pages,
-          ),
+      body: Obx(
+            () => IndexedStack(
+          index: bottomNavController.selectedIndex.value,
+          children: pages,
         ),
       ),
       floatingActionButton: Transform.translate(
