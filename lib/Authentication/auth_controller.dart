@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
-import 'package:smart_habit_tracker/Authentication/signin_response.dart';
+import 'package:smart_habit_tracker/Authentication/responses.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
@@ -234,6 +234,7 @@ class AuthController extends GetxController {
         Get.offAllNamed(Routes.signIn);
         clearTextField();
       } else {
+       // Get.back();
         switch (response.code) {
           case "EMAIL_ALREADY_EXISTS":
             showAppSnackBar(title: "Error", message: "Email already exists.");
@@ -258,7 +259,8 @@ class AuthController extends GetxController {
         Get.back();
       }
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong: $e");
+      Get.snackbar("Error", "Something went wrong: please try again");
+      Get.back();
     } finally {
       isLoading.value = false;
     }
@@ -492,8 +494,8 @@ class AuthController extends GetxController {
     isLoading.value = true;
     try {
       final response = await _userRepository.resetPassword(
-        email: emailController.text.trim(),
-        newPassword: newPasswordController.text.trim(),
+         emailController.text.trim(),
+        newPasswordController.text.trim(),
       );
 
       if (response['success'] == true) {
