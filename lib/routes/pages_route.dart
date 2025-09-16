@@ -48,7 +48,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.habitForm,
-      page: () => HabitForm(),
+      page: () => HabitForm.fromRoute(), // Use the .fromRoute() constructor so that we can edit form page
       binding: AppBindings(), // Bindings are defined per route
     ),
     // GetPage(

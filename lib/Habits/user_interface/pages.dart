@@ -5,7 +5,7 @@ import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/profile_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/todo_page.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 

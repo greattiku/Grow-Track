@@ -57,6 +57,26 @@ class HabitRepository {
     }
   }
 
+  Future<HabitRecord?> getPreviousRecord(String habitId, DateTime currentStart) async {
+    // Convert Hive box values back into HabitRecords
+    final allRecords = _habitRecordBox.values
+        .whereType<Map>() // ensures only maps are processed
+        .map((element) => HabitRecord.fromJson(Map<String, dynamic>.from(element)))
+        .where((record) => record.habitId == habitId)
+        .toList();
+
+    // Filter only records before the current one
+    final previousRecords = allRecords
+        .where((record) => record.periodStart.isBefore(currentStart))
+        .toList();
+
+    if (previousRecords.isEmpty) return null;
+
+    // Sort descending by periodStart so the most recent one comes first
+    previousRecords.sort((a, b) => b.periodStart.compareTo(a.periodStart));
+
+    return previousRecords.first;
+  }
   /// Update habit
   // Future<void> updateHabit(Habit habit) async {
   //   await _habitBox.put(habit.id, habit.toJson());

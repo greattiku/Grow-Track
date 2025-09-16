@@ -15,7 +15,7 @@ class AppBindings extends Bindings {
   void dependencies() {
     Get.lazyPut<AuthService>(() => AuthService());
     Get.lazyPut<BottomNavController>(() => BottomNavController());
-    Get.lazyPut<IconPickerController>(() => IconPickerController());
+    Get.lazyPut<IconPickerController>(() => IconPickerController(), fenix: true);
     Get.lazyPut<ColorPickerController>(() => ColorPickerController());
     Get.lazyPut<HabitRepository>(
             () => HabitRepository(Hive.box('habitBox'), Hive.box('habitRecordBox')),

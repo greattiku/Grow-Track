@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
@@ -22,6 +23,8 @@ class HabitController extends GetxController {
   final measurementCtrl = TextEditingController();
   final targetCtrl = TextEditingController();
   final reminderMessageCtrl = TextEditingController();
+
+  final inputTargetAmountCtrl = <String, TextEditingController>{}.obs;
 
   // Reactive form fields
   final frequency = Rx<HabitFrequency>(HabitFrequency.daily);
@@ -189,6 +192,58 @@ class HabitController extends GetxController {
     habits.add(habit);
     final newRecord = await createNewRecordForHabit(habit, DateTime.now());
     currentRecords[habit.id] = newRecord;
+    final box = await Hive.openBox('habitBox');
+    final box2 = await Hive.openBox('habitRecordBox');
+    print("📦 Hive habits count: ${box.length}");
+    print("📦 Hive habits: ${box.values.toList()}");
+    print("📦 Hive habits count: ${box2.length}");
+    print("📦 Hive habits: ${box2.values.toList()}");
+  }
+
+  /// Clear all form fields and reset to default values
+  void clearForm() {
+    // Clear text controllers
+    titleCtrl.clear();
+    descriptionCtrl.clear();
+    measurementCtrl.clear();
+    targetCtrl.clear();
+    reminderMessageCtrl.clear();
+
+    // Reset reactive form fields
+    frequency.value = HabitFrequency.daily;
+    selectedWeekly.clear();
+    selectedMonthlyDay.value = null;
+
+    // Clear dates
+    startDate.value = null;
+    endDate.value = null;
+
+    // Clear reminder times
+    pickedDefault.value = null;
+    customTime.value = null;
+
+    // Clear error messages
+    titleError.value = null;
+    frequencyError.value = null;
+    measurementError.value = null;
+    targetError.value = null;
+    startDateError.value = null;
+    endDateError.value = null;
+    reminderTimeError.value = null;
+
+    // Reset icon and color controllers to defaults
+    try {
+      final iconCtrl = Get.find<IconPickerController>();
+      final colorCtrl = Get.find<ColorPickerController>();
+
+      // Reset to default icon
+      iconCtrl.selectedIcon.value = Icons.calendar_today; //preferred default
+      // Reset to default color
+      colorCtrl.selectedColor.value = const Color(0xFFDAD992); //preferred default
+    } catch (e) {
+      // Handle case where controllers might not be initialized
+      print('Error resetting icon/color controllers: $e');
+    }
   }
 
   void loadHabitForEdit(Habit habit) {
@@ -229,7 +284,7 @@ class HabitController extends GetxController {
 
     colorCtrl.selectedColor.value = habit.colorValue != null
         ? Color(habit.colorValue!)
-        : Colors.blue; // fallback default
+        : Color(habit.colorValue!); // fallback default
 
     //iconCtrl.selectedIcon.value = IconData(habit.iconCode!, fontFamily: 'MaterialIcons');
     //colorCtrl.selectedColor.value = Color(habit.colorValue ?? 0xFF2196F3);
@@ -354,23 +409,39 @@ class HabitController extends GetxController {
   }
 
   /// Increment a record by [amount]. Provide the [target] so we can clamp and set achieved.
-  Future<void> incrementRecord(HabitRecord record, int target,
-      {int amount = 1}) async {
+  Future<void> incrementRecord(HabitRecord record, int target, {int amount = 1}) async {
     record.achievedAmount = min(record.achievedAmount + amount, target);
-    record.achieved = record.achievedAmount >= target;
-    await repo.upsertRecord(record);
+
+    if (record.achievedAmount >= target) {
+      // Reached the target, finalize streak
+      await finalizeRecord(record, target);
+    } else {
+      record.achieved = false;
+      record.streakCount = 0; // reset if target not met
+      record.points = 0;
+      await repo.upsertRecord(record);
+    }
+
+    // Update local reactive maps
     habits.refresh();
     currentRecords[record.habitId] = record;
-    // notify UI if needed
     currentRecords.refresh();
   }
 
   /// Decrement a record by [amount]. Provide the habit [target] so we can update achieved flag.
-  Future<void> decrementRecord(HabitRecord record, int target,
-      {int amount = 1}) async {
+  Future<void> decrementRecord(HabitRecord record, int target, {int amount = 1}) async {
     record.achievedAmount = max(0, record.achievedAmount - amount);
-    record.achieved = record.achievedAmount >= target;
-    await repo.upsertRecord(record);
+
+    if (record.achievedAmount >= target) {
+      // Still at or above target → finalize streak
+      await finalizeRecord(record, target);
+    } else {
+      record.achieved = false;
+      record.streakCount = 0;
+      record.points = 0;
+      await repo.upsertRecord(record);
+    }
+
     habits.refresh();
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
@@ -379,10 +450,18 @@ class HabitController extends GetxController {
   /// Replace the record's achievedAmount with [value] (used by the tiny input box).
   /// Value is clamped between 0 and target.
   Future<void> setRecordAmount(HabitRecord record, int value, int target) async {
-    final newVal = value.clamp(0, target);
-    record.achievedAmount = newVal;
-    record.achieved = record.achievedAmount >= target;
-    await repo.upsertRecord(record);
+    record.achievedAmount = value.clamp(0, target);
+
+    if (record.achievedAmount >= target) {
+      await finalizeRecord(record, target);
+    } else {
+      record.achieved = false;
+      record.streakCount = 0;
+      record.points = 0;
+      await repo.upsertRecord(record);
+    }
+
+    habits.refresh();
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
   }
@@ -395,8 +474,26 @@ class HabitController extends GetxController {
 
   /// Finalize a record when its period ends: make sure achieved flag is set correctly and persist.
   Future<void> finalizeRecord(HabitRecord record, int target) async {
-    record.achieved = record.achievedAmount >= target;
+    if (record.achievedAmount >= target) {
+      record.achieved = true;
+      record.streakCount += 1;
+      record.points += 10; // ✅ award 10 points per streak
+      // ✅ check the previous record for streak continuation
+      final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
+      if (last != null && last.achieved) {
+        record.streakCount = last.streakCount + 1;
+      } else {
+        record.streakCount = 1;
+      }
+    } else {
+      record.achieved = false;
+      record.streakCount = 0;
+      //record.points = 0;
+    }
+
     await repo.upsertRecord(record);
+    currentRecords[record.habitId] = record;
+    currentRecords.refresh();
   }
 
 

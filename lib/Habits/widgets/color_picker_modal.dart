@@ -11,7 +11,7 @@ class ColorPickerModal extends StatelessWidget {
     final controller = Get.find<ColorPickerController>();
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.95,
+      height: MediaQuery.of(context).size.height * 0.97,
       width: MediaQuery.of(context).size.width * 0.9,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

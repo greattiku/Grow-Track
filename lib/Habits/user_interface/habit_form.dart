@@ -5,6 +5,7 @@ import 'package:smart_habit_tracker/Habits/widgets/frequency_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/reminder_time_picker.dart';
 import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import '../../routes/pages_route.dart';
 import '../controllers/color_picker_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../controllers/icon_picker_controller.dart';
@@ -15,6 +16,9 @@ class HabitForm extends StatelessWidget {
   const HabitForm({super.key, this.habitToEdit});
 
   final Habit? habitToEdit; // null for create, Habit instance for edit
+
+  // Alternative constructor to get from arguments
+  HabitForm.fromRoute({super.key}) : habitToEdit = Get.arguments?['habitToEdit'];
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +294,7 @@ class HabitForm extends StatelessWidget {
                     // Create new habit
                     await habitCtrl.createHabit();
                     Get.snackbar(
-                      'Success',
+                      'Success:',
                       'Habit created successfully!',
                       backgroundColor: Colors.green,
                       colorText: Colors.white,
@@ -300,9 +304,16 @@ class HabitForm extends StatelessWidget {
                   }
 
                   // Clear form and navigate back
-                  //habitCtrl.clearForm();
+                  habitCtrl.clearForm();
                   print("✅ Closing habit form page...");
-                  Get.back();
+                  // ✅ First, close any open bottom sheet
+                  // if (Navigator.of(context).canPop()) {
+                  //   Navigator.of(context).pop(); // closes bottom sheet if present
+                  // }
+                  //
+                  // // ✅ Then close the HabitForm page
+                  // Get.back();
+                  Get.until((route) => Get.currentRoute == Routes.pages); // final fallback
                 } catch (e) {
                   Get.snackbar(
                     'Error',
