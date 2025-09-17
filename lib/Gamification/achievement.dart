@@ -110,7 +110,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(Icons.arrow_back),
+          icon:  Icon(Icons.arrow_back,color: Theme.of(context).colorScheme.onSecondary,),
         ),
         centerTitle: true,
         title: Text('Achievements', style: theme.textTheme.titleLarge),

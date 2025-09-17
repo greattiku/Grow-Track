@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
+import 'package:smart_habit_tracker/utils/images.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -15,13 +16,16 @@ class AccountScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // leading: IconButton(onPressed: (){
+        //   Get.toNamed(Routes.profile);
+        // }, icon: Icons),
         title: Text('Account', style: theme.textTheme.titleLarge),
         actions: [
           IconButton(
             onPressed: () {
-              // Handle notifications
+              Get.toNamed(Routes.notification);
             },
-            icon: const Icon(Icons.notifications_none),
+            icon:  Icon(Icons.notifications,color: Theme.of(context).primaryColorDark,),
           ),
         ],
         centerTitle: true,
@@ -38,57 +42,60 @@ class AccountScreen extends StatelessWidget {
               // final String achievementIcon = highestAchievement?.iconPath ?? '';
 
              // return 
-              Container(
-                margin: const EdgeInsets.all(16.0),
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(16.0),
-                ),
-                child: Row(
-                  children: [
-                    // User Profile Picture
-                    const CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.white,
-                      child: Icon(Icons.person, size: 40, color: Colors.grey),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Good Day, Andrew!',
-                            style: theme.textTheme.titleMedium!.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              // Achievement Icon
-                              // if (achievementIcon.isNotEmpty)
-                              //   SvgPicture.asset(achievementIcon, height: 24),
-                              // const SizedBox(width: 8),
-                              // Expanded(
-                              //   child: Text(
-                              //     achievementTitle,
-                              //     style: theme.textTheme.bodyLarge!.copyWith(
-                              //       color: Colors.white,
-                              //       fontWeight: FontWeight.w500,
-                              //     ),
-                              //   ),
-                              // ),
-                            ],
-                          ),
-                        ],
+              GestureDetector(
+                onTap: () => Get.toNamed(Routes.achievement),
+                child: Container(
+                  margin: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  child: Row(
+                    children: [
+                      // User Profile Picture
+                      const CircleAvatar(
+                        radius: 30,
+                        backgroundColor: Colors.white,
+                        child: Icon(Icons.person, size: 40, color: Colors.grey),
                       ),
-                    ),
-                    // Arrow icon
-                    const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  ],
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Good Day, Andrew!',
+                              style: theme.textTheme.titleMedium!.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                // Achievement Icon
+                                // if (achievementIcon.isNotEmpty)
+                                //   SvgPicture.asset(achievementIcon, height: 24),
+                                // const SizedBox(width: 8),
+                                // Expanded(
+                                //   child: Text(
+                                //     achievementTitle,
+                                //     style: theme.textTheme.bodyLarge!.copyWith(
+                                //       color: Colors.white,
+                                //       fontWeight: FontWeight.w500,
+                                //     ),
+                                //   ),
+                                // ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Arrow icon
+                      const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+                    ],
+                  ),
                 ),
               ),
            // }),
@@ -106,58 +113,59 @@ class AccountScreen extends StatelessWidget {
     return [
       _CustomListTile(
         title: 'Login reward',
-        icon: Icons.card_giftcard,
+        iconPath: AppImages.login,
         onTap: () {
           // Navigate to Login Reward Screen
-          Routes.dailyClaim;
+       Get.toNamed(Routes.dailyClaim);
         },
       ),
       _CustomListTile(
         title: 'Point History',
-        icon: Icons.history,
+       iconPath: AppImages.pngGoldCoin,
         onTap: () {
           // Navigate to Point History Screen
-          Routes.pointHistory;
+         Get.toNamed(Routes.pointHistory);
+          
         },
       ),
       _CustomListTile(
         title: 'About us',
-        icon: Icons.info_outline,
+       iconPath: AppImages.info,
         onTap: () {
           // Navigate to About Us Screen
-          Routes.aboutUs;
+          Get.toNamed(Routes.aboutUs);
         },
       ),
       _CustomListTile(
         title: 'Settings',
-        icon: Icons.settings_outlined,
+        iconPath: AppImages.settings,
         onTap: () {
           // Navigate to Settings Screen
-          Routes.settings;
+          Get.toNamed(Routes.settings);
         },
       ),
       _CustomListTile(
         title: 'Support',
-        icon: Icons.support_agent,
+        iconPath: AppImages.support,
         onTap: () {
           // Navigate to Support Screen
-          Routes.support;
+          Get.toNamed(Routes.support);
         },
       ),
       _CustomListTile(
         title: 'Privacy Policy',
-        icon: Icons.privacy_tip_outlined,
+        iconPath: AppImages.privacyPolicy,
         onTap: () {
           // Navigate to Privacy Policy Screen
-          Routes.privacyPolicy;
+          Get.toNamed(Routes.privacyPolicy);
         },
       ),
       _CustomListTile(
         title: 'Logout',
-        icon: Icons.logout,
+        iconPath: AppImages.logout,
         onTap: () {
           // Handle user logout
-          Routes.logOut;
+          Get.toNamed(Routes.logOut);
         },
       ),
     ];
@@ -166,19 +174,30 @@ class AccountScreen extends StatelessWidget {
 
 class _CustomListTile extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final String iconPath;
   final VoidCallback onTap;
 
   const _CustomListTile({
     required this.title,
-    required this.icon,
+    required this.iconPath,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Check if the file is an SVG
+    final isSvg = iconPath.toLowerCase().endsWith('.svg');
+
     return ListTile(
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      leading: isSvg
+          ? SvgPicture.asset(
+              iconPath,
+              height: 24,
+            )
+          : Image.asset(
+              iconPath,
+              height: 24,
+            ),
       title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
       onTap: onTap,

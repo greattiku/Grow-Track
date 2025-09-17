@@ -54,6 +54,7 @@ class AppColors {
   static const Color whiteTextColor = Color(0xFFFFFFFF);
   static const Color secondaryTextLight = Color(0XFF60646C);
   static const Color disabledOnLightSurface = Color(0XFFCCCCCC);
+  static const Color SecondryTextDark = Color(0XFF6888E5);
 }
 
 final lightTheme = ThemeData(
@@ -70,6 +71,7 @@ final lightTheme = ThemeData(
     onSurface: AppColors.secondaryTextLight,
     error: AppColors.error,
   ),
+  primaryColorDark: AppColors.SecondryTextDark,
   scaffoldBackgroundColor: AppColors.whiteTextColor,
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.primary,
@@ -79,6 +81,11 @@ final lightTheme = ThemeData(
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.whiteTextColor,
+  ),
+  iconButtonTheme: IconButtonThemeData(
+    style: ButtonStyle(
+
+    )
   ),
   inputDecorationTheme: InputDecorationTheme(
     // filled: true,
@@ -151,6 +158,7 @@ final darkTheme = ThemeData(
     onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
   ),
+  primaryColorDark: AppColors.SecondryTextDark,
   scaffoldBackgroundColor: AppColors.darkBackGroundColor,
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.primary,
