@@ -9,8 +9,7 @@ import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
-
-
+import 'package:smart_habit_tracker/Profile/account_profile.dart';
 
 class Pages extends StatelessWidget {
   Pages({super.key});
@@ -19,18 +18,22 @@ class Pages extends StatelessWidget {
     HomePage(),
     ProgressPage(), // your progress page
     HabitsPage(),
-    ProfilePage(),
+    AccountScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavController bottomNavController = Get.find<BottomNavController>();
+    final BottomNavController bottomNavController =
+        Get.find<BottomNavController>();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         leading: IconButton(
-            onPressed: (){}, 
-            icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.onSurface,)
+          onPressed: () {},
+          icon: Icon(
+            Icons.menu,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
         actions: [
           GestureDetector(
@@ -41,16 +44,19 @@ class Pages extends StatelessWidget {
                 padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
-                  color: Theme.of(context).colorScheme.onSecondaryContainer
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
                 ),
-                child: Icon(Icons.notifications, color: Theme.of(context).colorScheme.primary,),
+                child: Icon(
+                  Icons.notifications,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
-          )
+          ),
         ],
       ),
       body: Obx(
-            () => IndexedStack(
+        () => IndexedStack(
           index: bottomNavController.selectedIndex.value,
           children: pages,
         ),
@@ -58,8 +64,7 @@ class Pages extends StatelessWidget {
       floatingActionButton: Transform.translate(
         offset: const Offset(0, 28), // tweak: 6–12
         child: FloatingActionButton(
-          onPressed: (){
-
+          onPressed: () {
             Get.toNamed(Routes.habitForm);
 
             // Create new habit
@@ -70,9 +75,9 @@ class Pages extends StatelessWidget {
           },
           elevation: 0,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30)
+            borderRadius: BorderRadius.circular(30),
           ),
-          child: Icon(Icons.add, size: 30,),
+          child: Icon(Icons.add, size: 30),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -80,4 +85,3 @@ class Pages extends StatelessWidget {
     );
   }
 }
-
