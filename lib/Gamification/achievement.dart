@@ -113,10 +113,7 @@ class AchievementCard extends StatelessWidget {
           child: Column(
             children: [
               SizedBox(height: 15),
-              SvgPicture.asset(
-                iconPath ?? 'assets/placeholder.svg',
-                height: 67,
-              ),
+              Image.asset(iconPath ?? 'assets/placeholder.svg', height: 67),
               SizedBox(height: 8),
               Text(
                 title ?? "",
@@ -134,7 +131,8 @@ class AchievementCard extends StatelessWidget {
               ),
 
               Text(
-                requirement != null ? '$requirement points' : '',
+                description !=null ? '$description' : '',
+              //  requirement != null ? '$requirement-day Streak' : '',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.whiteTextColor,
                   fontSize: 8,

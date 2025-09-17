@@ -13,4 +13,9 @@ class AppImages {
   static const String fire = "assets/images/svg/streakfire.svg";
   static const String pngGoldCoin = "assets/images/png/coin_imggoldcoin.png";
   static const String loginBagde = "assets/images/svg/loginbadge.svg";
+
+    static const String pngwinner = "assets/images/png/winnerpng.png";
+  static const String pngRookie = "assets/images/png/rookiepng.png";
+  static const String pngkickstarter = "assets/images/png/kickstarterpng.png";
+  static const String pngConsistent = "assets/images/png/consistentpng.png";
 }
