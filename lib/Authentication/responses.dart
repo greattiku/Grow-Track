@@ -3,87 +3,94 @@
 
 
 
-// class SignInResponse {
-//   final bool success;
-//   final String? code;
-//   final String? message;
-//   final User? user;
-//   final String? token;
-
-//   SignInResponse({
-//     required this.success,
-//     this.code,
-//     this.message,
-//     this.user,
-//     this.token,
-//   });
-
-//   factory SignInResponse.fromJson(Map<String, dynamic> json) {
-//     final data = json['data'] ?? json;
-//     User? user;
-//     if (data is Map && data['user'] != null) {
-//       user = User.fromJson(data['user']);
-//     }
-//     return SignInResponse(
-//       success: json['success'] ?? false,
-//       code: json['code'],
-//       message: json['message'],
-//       user: user,
-//       token: (data is Map) ? (data['token'] as String?) : null,
-//     );
-//   }
-// }
-
-
 class SignUpResponse {
   final bool success;
   final String? code;
   final String? message;
-  final String? accessToken;
-  final String? refreshToken;
 
   SignUpResponse({
     required this.success,
     this.code,
     this.message,
-    this.accessToken,
-    this.refreshToken,
   });
 
+  /// ✅ Factory constructor for successful signup (200 response)
   factory SignUpResponse.fromJson(Map<String, dynamic> json) {
     return SignUpResponse(
-      success: json["success"] ?? false,
+      success: json["success"] ?? true, // default true if missing
       code: json["code"],
       message: json["message"],
-      accessToken: json["accessToken"],
-      refreshToken: json["refreshToken"],
+    );
+  }
+
+  /// ✅ Factory for validation errors (422 response)
+  factory SignUpResponse.fromValidationError(Map<String, dynamic> json) {
+    String errorMessage = "Validation failed.";
+    if (json["detail"] != null && json["detail"] is List && json["detail"].isNotEmpty) {
+      errorMessage = json["detail"][0]["msg"] ?? errorMessage;
+    }
+    return SignUpResponse(
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: errorMessage,
+    );
+  }
+
+  /// ✅ Factory for generic failures
+  factory SignUpResponse.failure(String message, {String? code}) {
+    return SignUpResponse(
+      success: false,
+      code: code ?? "ERROR",
+      message: message,
     );
   }
 }
-
 
 class SignInResponse {
   final bool success;
   final String? code;
   final String? message;
-  final String? accessToken;
-  final String? refreshToken;
+  final String? token;
 
   SignInResponse({
     required this.success,
     this.code,
     this.message,
-    this.accessToken,
-    this.refreshToken,
+    this.token,
   });
 
+  /// Success response from backend
   factory SignInResponse.fromJson(Map<String, dynamic> json) {
     return SignInResponse(
-      success: json["success"] ?? false,
+      success: json["success"] ?? true,
       code: json["code"],
       message: json["message"],
-      accessToken: json["accessToken"],
-      refreshToken: json["refreshToken"],
+      token: json["token"], // backend should send JWT here
+    );
+  }
+
+  /// Validation error response
+  factory SignInResponse.fromValidationError(Map<String, dynamic> json) {
+    final detail = json["detail"];
+    String message = "Validation error";
+
+    if (detail is List && detail.isNotEmpty) {
+      message = detail.first["msg"] ?? "Invalid input";
+    }
+
+    return SignInResponse(
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: message,
+    );
+  }
+
+  /// Failure response (custom)
+  factory SignInResponse.failure(String message, {String? code}) {
+    return SignInResponse(
+      success: false,
+      code: code ?? "SIGNIN_FAILED",
+      message: message,
     );
   }
 }

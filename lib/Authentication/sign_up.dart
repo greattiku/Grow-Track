@@ -152,6 +152,7 @@ class SignUpPage extends StatelessWidget {
                   text: 'Sign Up',
                   onPressed: () => _authController.signUp(),
                   isLoading: _authController.isLoading.value,
+                  
                 ),
               ),
               const SizedBox(height: 16),
