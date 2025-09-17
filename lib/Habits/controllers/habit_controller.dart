@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,6 +18,8 @@ class HabitController extends GetxController {
 
   HabitController(this.repo); //this.notificationService);
 
+  final _debounceTimers = <String, Timer>{};
+
   // Form controllers
   final titleCtrl = TextEditingController();
   final descriptionCtrl = TextEditingController();
@@ -24,7 +27,7 @@ class HabitController extends GetxController {
   final targetCtrl = TextEditingController();
   final reminderMessageCtrl = TextEditingController();
 
-  final inputTargetAmountCtrl = <String, TextEditingController>{}.obs;
+  final inputTargetAmountCtrl = <String, TextEditingController>{};
 
   // Reactive form fields
   final frequency = Rx<HabitFrequency>(HabitFrequency.daily);
@@ -87,6 +90,23 @@ class HabitController extends GetxController {
     loadHabits();
   }
 
+  void ensureInputController(Habit habit, [HabitRecord? record]) {
+    inputTargetAmountCtrl.putIfAbsent(
+      habit.id,
+          () => TextEditingController(
+        text: (record?.achievedAmount ?? 0).toString(),
+      ),
+    );
+  }
+
+  TextEditingController getInputController(Habit habit, [HabitRecord? record]) {
+    return inputTargetAmountCtrl.putIfAbsent(
+      habit.id,
+          () => TextEditingController(
+        text: (record?.achievedAmount ?? 0).toString(),
+      ),
+    );
+  }
   /// Load all habits into the reactive list and ensure currentRecords are populated.
   void loadHabits() {
     final loaded = repo.getAllHabits();
@@ -95,6 +115,10 @@ class HabitController extends GetxController {
       // populate or create record for the current period
       final r = getOrCreateRecordForNow(h);
       currentRecords[h.id] = r;
+    }
+    for (final h in habits) {
+      final record = currentRecords[h.id];
+      ensureInputController(h, record);
     }
   }
   void setFrequency(HabitFrequency value) {
@@ -375,6 +399,8 @@ class HabitController extends GetxController {
   HabitRecord getOrCreateRecordForNow(Habit h) {
     final records = repo.recordsForHabit(h.id);
     final now = DateTime.now();
+
+    // compute the intended start for *this* period
     final periodStart = _computePeriodStart(h, now);
 
     final match = records.where((r) => r.periodStart == periodStart).toList();
@@ -466,6 +492,27 @@ class HabitController extends GetxController {
     currentRecords.refresh();
   }
 
+  void setRecordAmountDebounced(HabitRecord record, int value, int target) {
+    final key = record.id;
+
+    // ✅ update UI immediately (no DB yet)
+    record.achievedAmount = value.clamp(0, target);
+    record.achieved = record.achievedAmount >= target;
+    habits.refresh();
+    currentRecords[record.habitId] = record;
+    currentRecords.refresh();
+
+    // cancel any active timer for this record
+    if (_debounceTimers[key]?.isActive ?? false) {
+      _debounceTimers[key]!.cancel();
+    }
+
+    // schedule DB update after pause
+    _debounceTimers[key] = Timer(const Duration(milliseconds: 500), () async {
+      await setRecordAmount(record, value, target);
+    });
+  }
+
   /// Percentage progress 0.0 .. 1.0
   double progressPercent(HabitRecord record, int target) {
     if (target <= 0) return 0.0;
@@ -503,6 +550,9 @@ Future<void> deleteHabit(String habitId) async {
     await repo.deleteHabit(habitId); // remove from storage
     habits.removeWhere((h) => h.id == habitId);
     currentRecords.remove(habitId);
+    inputTargetAmountCtrl[habitId]?.dispose();
+    inputTargetAmountCtrl.remove(habitId);
+    // also remove from habits list etc
   } catch (e) {
     debugPrint("Error deleting habit $habitId: $e");
   }

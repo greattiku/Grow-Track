@@ -257,7 +257,12 @@ class HabitForm extends StatelessWidget {
               decoration: InputDecoration(
                 hintText:
                     'Add a personal nudge, we\'ll send this to motivate you',
-                border: OutlineInputBorder(),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20)
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20)
+                )
               ),
             ),
             const SizedBox(height: 40),

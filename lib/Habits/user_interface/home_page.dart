@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/utils/images.dart';
 import '../../routes/pages_route.dart';
+import '../controllers/bottom_nav_controller.dart';
 import '../controllers/habit_controller.dart';
-
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
@@ -13,7 +15,9 @@ class HomePage extends StatelessWidget {
 
   Color lighten(Color c, [double amount = .1]) {
     final hsl = HSLColor.fromColor(c);
-    final hslLight = hsl.withLightness((hsl.lightness + amount).clamp(0.0, 1.0));
+    final hslLight = hsl.withLightness(
+      (hsl.lightness + amount).clamp(0.0, 1.0),
+    );
     return hslLight.toColor();
   }
 
@@ -23,233 +27,478 @@ class HomePage extends StatelessWidget {
     return hslDark.toColor();
   }
 
+  String getGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour < 12) {
+      return 'Good morning';
+    } else if (hour < 17) {
+      return 'Good afternoon';
+    } else {
+      return 'Good evening';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Obx((){
+    return Obx(() {
       final habits = habitCtrl.habits.take(2).toList(); // first 2 only
 
       if (habitCtrl.habits.isEmpty) {
-        return const Center(child: Text("No habits yet. Add one!"));
-      }
-      return ListView.builder(
-        itemCount: habits.length,
-        itemBuilder: (context, i) {
-
-          final habit = habitCtrl.habits[i];
-          final record = habitCtrl.currentRecords[habit.id];
-          final progress = record == null
-              ? 0.0
-              : habitCtrl.progressPercent(record, habit.targetAmount);
-          final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
-            habit.id,
-                () => TextEditingController(text: (record?.achievedAmount ?? 0).toString()),
-          );
-
-          final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
-
-          // generate shades
-          final lighter = lighten(baseColor, 0.2);
-          final darker  = darken(baseColor, 0.34);
-          // final transparent = baseColor.withValues();
-          final midShade = Color.lerp(lighter, darker, 0.1)!;
-
-          return Column(
+        return Padding(
+          padding: EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: EdgeInsets.all(40),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30)
+              Text(
+                '${getGreeting()}, Andrew!',
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                child: Text('Streaks and Progress charts are displayed here', style:
-                Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary),),
               ),
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 5),
-                decoration: BoxDecoration(
-                  color: midShade,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: ListTile(
-                  leading: Container(
-                    padding: EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Color(habit.colorValue ?? Colors.grey.shade400.toARGB32()),
-                      borderRadius: BorderRadius.circular(8),
-                      //border: Border.all(color: Colors.grey)
-                    ),
-                    child: Icon(
-                      IconData(habit.iconCode ?? Icons.flag.codePoint, fontFamily: 'MaterialIcons'),
-                      color: darker,
-                    ),
-                  ),
-                  title: Row(
-                    mainAxisSize: MainAxisSize.min,
+              const SizedBox(height: 5),
+              Text('Ready to build your first habit?'),
+              Expanded(
+                child: Center(
+                  child: Column(
                     children: [
-                      Expanded(child: Text(habit.title, style: Theme.of(context).textTheme.labelMedium,)), const SizedBox(width: 10,),
-                      Expanded(
-                        child: Text(habitCtrl.formatReminderTime(habit.reminderTime,),
-                          style: TextStyle(fontSize: 10,color: Colors.black),),
+                      SvgPicture.asset(AppImages.homeImage),
+                      Text(
+                        'No habits yet',
+                        style: Theme.of(context).textTheme.labelMedium,
                       ),
-                      Expanded(
-                        child: IconButton(
-                            onPressed: () => Get.toNamed(
-                              Routes.habitForm,
-                              arguments: {'habitToEdit': habit},
-                            ),
-                            icon: Icon(Icons.edit, size: 17,)
-                        ),
-                      )
-                      //
-                    ],
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text("${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                            style: Theme.of(context).textTheme.bodySmall,),
-                          IgnorePointer(
-                            child: Checkbox(
-                              value: (record?.achievedAmount ?? 0) >= habit.targetAmount,
-                              onChanged: (_) {}, // placeholder
-                              visualDensity: VisualDensity.compact,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'Tap + to create your first habit and start tracking',
                       ),
-                      // Text(
-                      //   "${record?.streakCount ?? 0} " "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",),
-                      // Text("${record?.points ?? 0} pts"),
-                      LinearProgressIndicator(
-                        value: progress,
-                        color: darker,
-                        backgroundColor: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        minHeight: 10,
-                      ),const SizedBox(height: 3,),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Icon(Icons.trending_up, size: 12,),
-                                Text(
-                                  "${record?.streakCount ?? 0} " "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                                  style: Theme.of(context).textTheme.bodySmall,),
-                              ],
-                            ),
-                          ),const SizedBox(width: 5,),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.stars, size: 12,),
-                                Text("${record?.points ?? 0} pts", style: Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
-                          ),const SizedBox(width: 5,),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_today, size: 12,),
-                                Text(habitCtrl.frequency.value.name[0].toUpperCase() + habitCtrl.frequency.value.name.substring(1),
-                                    style: Theme.of(context).textTheme.bodySmall)
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                    ],
-
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('${(progress * 100).round()}%',
-                        style: Theme.of(context).textTheme.bodySmall,),const SizedBox(width: 4,),
-                      GestureDetector(
-                        onTap: record == null
-                            ? null
-                            : () => habitCtrl.decrementRecord(record, habit.targetAmount),
-                        child: Container(
-                          padding: EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              color: darker
-                          ),
-                          child: Icon(Icons.remove, size: 18, color: Colors.white,),
-                        ),
-                      ),const SizedBox(width: 4,),
-                      SizedBox(
-                        width: 55,
-                        height: 35,
-                        child: TextField(
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall,
-                          controller: TextEditingController(
-                            text: inputCtrl.text = (record?.achievedAmount ?? 0).toString(),
-                          ),
-                          keyboardType: TextInputType.number,
-                          onSubmitted: (val) async{
-                            final parsed = int.tryParse(val) ?? 0;
-                            if (record != null) {
-                              habitCtrl.setRecordAmount(record, parsed, habit.targetAmount);
-                              //await habitCtrl.finalizeRecord(record, habit.targetAmount);
-                            }
-                          },
-                        ),
-                      ),const SizedBox(width: 4,),
-                      GestureDetector(
-                        onTap: record == null
-                            ? null
-                            : () => habitCtrl.incrementRecord(record, habit.targetAmount),
-                        child: Container(
-                          padding: EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              color: darker
-                          ),
-                          child: Icon(Icons.add, size: 18, color: Colors.white,),
-                        ),
-                      ),const SizedBox(width: 4,),
-                      // Checkbox(
-                      //   value: record?.achieved ?? false,
-                      //   onChanged: (val) async {
-                      //     if (record != null) {
-                      //       habitCtrl.setRecordAmount(
-                      //           record,
-                      //           val == true ? habit.targetAmount : 0,
-                      //           habit.targetAmount);
-                      //       await habitCtrl.finalizeRecord(record, habit.targetAmount);
-                      //     }
-                      //   },
-                      // ),
-
-
-                      IconButton(
-                          onPressed: ()async{
-                            await habitCtrl.deleteHabit(habit.id);
-                          },
-                          icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error,)
-                      ),
-
                     ],
                   ),
                 ),
               ),
             ],
-          );
-        },
-      );}
-    );
+          ),
+        );
+      }
+      return ListView(
+        children: [
+          Container(
+            padding: EdgeInsets.all(40),
+            width: double.infinity,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(30)),
+            child: Text(
+              'Streaks and Progress charts are displayed here',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Your Habits',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    final navCtrl = Get.find<BottomNavController>();
+                    navCtrl.changePage(2); //switch to HabitListPage index
+                  },
+                  child: Text(
+                    "See More",
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...habits.map((habit) {
+            final record = habitCtrl.currentRecords[habit.id];
+            final progress = record == null
+                ? 0.0
+                : habitCtrl.progressPercent(record, habit.targetAmount);
+            // final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
+            //   habit.id,
+            //   () => TextEditingController(
+            //     text: (record?.achievedAmount ?? 0).toString(),
+            //   ),
+            // );
 
+            final baseColor = Color(
+              habit.colorValue ?? Colors.grey.shade400.toARGB32(),
+            );
+
+            // generate shades
+            final lighter = lighten(baseColor, 0.2);
+            final darker = darken(baseColor, 0.34);
+            // final transparent = baseColor.withValues();
+            final midShade = Color.lerp(lighter, darker, 0.1)!;
+
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+              decoration: BoxDecoration(
+                color: midShade,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Leading Icon (fills most of the height)
+                  Container(
+                    padding: EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Color(
+                        habit.colorValue ?? Colors.grey.shade400.toARGB32(),
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      //border: Border.all(color: Colors.grey)
+                    ),
+                    child: Icon(
+                      IconData(
+                        habit.iconCode ?? Icons.flag.codePoint,
+                        fontFamily: 'MaterialIcons',
+                      ),
+                      color: darker,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Right side content (title + progress + stats)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title + edit button + delete button + time
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Text(
+                                    habit.title,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  // GestureDetector(
+                                  //   onTap: () => Get.toNamed(
+                                  //     Routes.habitForm,
+                                  //     arguments: {'habitToEdit': habit},
+                                  //   ),
+                                  //   child: Icon(Icons.edit, size: 17),
+                                  // ),
+                                  // const SizedBox(width: 10),
+                                  // GestureDetector(
+                                  //   onTap: () async {
+                                  //     await habitCtrl.deleteHabit(habit.id);
+                                  //   },
+                                  //   child: Icon(
+                                  //     Icons.delete,
+                                  //     size: 20,
+                                  //     color: Theme.of(
+                                  //       context,
+                                  //     ).colorScheme.error,
+                                  //   ),
+                                  // ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                                     "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
+                                   style: Theme.of(
+                                       context,
+                                     ).textTheme.bodySmall,
+                                  ),
+                          ],
+                        ),
+                        //const SizedBox(height: 6),
+                        // Progress row
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                // Progress text + bar
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    //mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      // Row(
+                                      //   children: [
+                                      //     Text(
+                                      //       "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
+                                      //       style: Theme.of(
+                                      //         context,
+                                      //       ).textTheme.bodySmall,
+                                      //     ),
+                                      //     IgnorePointer(
+                                      //       child: Checkbox(
+                                      //         activeColor:
+                                      //             darker, // fill color when checked
+                                      //         side: BorderSide(
+                                      //           // border color when unchecked
+                                      //           color: darker,
+                                      //           width: 1,
+                                      //         ),
+                                      //         value:
+                                      //             (record?.achievedAmount ??
+                                      //                 0) >=
+                                      //             habit.targetAmount,
+                                      //         onChanged: (_) {}, // placeholder
+                                      //         visualDensity:
+                                      //             VisualDensity.compact,
+                                      //       ),
+                                      //     ),
+                                      //   ],
+                                      // ),
+                                      //const SizedBox(height: 4),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(
+                                          12,
+                                        ), // keep rounded edges
+                                        child: TweenAnimationBuilder<double>(
+                                          tween: Tween<double>(
+                                            begin: 0,
+                                            end:
+                                                progress, // your computed progress value
+                                          ),
+                                          duration: const Duration(
+                                            milliseconds: 300,
+                                          ),
+                                          curve: Curves.easeOut,
+                                          builder: (context, value, _) =>
+                                              LinearProgressIndicator(
+                                                value: value,
+                                                color: darker,
+                                                backgroundColor: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                minHeight: 10,
+                                              ),
+                                        ),
+                                      ),
+
+                                      // ClipRRect(
+                                      //   child: LinearProgressIndicator(
+                                      //     value: progress,
+                                      //     color: darker,
+                                      //     backgroundColor: Colors.white,
+                                      //     borderRadius: BorderRadius.circular(12),
+                                      //     minHeight: 10,
+                                      //   ),
+                                      // )
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                TweenAnimationBuilder<double>(
+                                  tween: Tween<double>(
+                                    begin: 0,
+                                    end: progress * 100, // percentage
+                                  ),
+                                  duration: const Duration(
+                                    milliseconds: 300,
+                                  ),
+                                  curve: Curves.easeOut,
+                                  builder: (context, value, _) => Text(
+                                    "${value.round()}%",
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                ),
+                                // Text('${(progress * 100).round()}%',
+                                //   style: Theme.of(context).textTheme.bodySmall,),
+                                // Percentage + buttons (responsive)
+                                // Flexible(
+                                //   flex: 0,
+                                //   child: Row(
+                                //     mainAxisSize: MainAxisSize.min,
+                                //     crossAxisAlignment: CrossAxisAlignment.end,
+                                //     children: [
+                                //       TweenAnimationBuilder<double>(
+                                //         tween: Tween<double>(
+                                //           begin: 0,
+                                //           end: progress * 100, // percentage
+                                //         ),
+                                //         duration: const Duration(
+                                //           milliseconds: 300,
+                                //         ),
+                                //         curve: Curves.easeOut,
+                                //         builder: (context, value, _) => Text(
+                                //           "${value.round()}%",
+                                //           style: Theme.of(
+                                //             context,
+                                //           ).textTheme.bodyMedium,
+                                //         ),
+                                //       ),
+                                //       // Text('${(progress * 100).round()}%',
+                                //       //   style: Theme.of(context).textTheme.bodySmall,),
+                                //       const SizedBox(width: 4),
+                                //       GestureDetector(
+                                //         onTap: record == null
+                                //             ? null
+                                //             : () => habitCtrl.decrementRecord(
+                                //                 record,
+                                //                 habit.targetAmount,
+                                //               ),
+                                //         child: Container(
+                                //           width: 21, //fixed width
+                                //           height: 21, //fixed height
+                                //           //padding: EdgeInsets.all(1),
+                                //           decoration: BoxDecoration(
+                                //             borderRadius: BorderRadius.circular(
+                                //               20,
+                                //             ),
+                                //             color: darker,
+                                //           ),
+                                //           child: Icon(
+                                //             Icons.remove,
+                                //             size: 18,
+                                //             color: Colors.white,
+                                //           ),
+                                //         ),
+                                //       ),
+                                //       const SizedBox(width: 5),
+                                //       SizedBox(
+                                //         width: 45,
+                                //         height: 22,
+                                //         child: TextField(
+                                //           decoration: InputDecoration(
+                                //             enabledBorder: OutlineInputBorder(
+                                //               borderRadius:
+                                //                   BorderRadius.circular(6),
+                                //               borderSide: BorderSide(
+                                //                 color: darker,
+                                //               ),
+                                //             ),
+                                //             focusedBorder: OutlineInputBorder(
+                                //               borderRadius:
+                                //                   BorderRadius.circular(6),
+                                //               borderSide: BorderSide(
+                                //                 color: darker,
+                                //               ),
+                                //             ),
+                                //           ),
+                                //           textAlign: TextAlign.center,
+                                //           //textAlignVertical: TextAlignVertical.center,
+                                //           style: Theme.of(
+                                //             context,
+                                //           ).textTheme.bodySmall,
+                                //           controller: //inputCtrl,
+                                //           TextEditingController(
+                                //             text: inputCtrl.text =
+                                //                 (record?.achievedAmount ?? 0)
+                                //                     .toString(),
+                                //           ),
+                                //           keyboardType: TextInputType.number,
+                                //           onSubmitted: (val) async {
+                                //             final parsed =
+                                //                 int.tryParse(val) ?? 0;
+                                //             if (record != null) {
+                                //               habitCtrl.setRecordAmount(
+                                //                 record,
+                                //                 parsed,
+                                //                 habit.targetAmount,
+                                //               );
+                                //               //await habitCtrl.finalizeRecord(record, habit.targetAmount);
+                                //             }
+                                //           },
+                                //         ),
+                                //       ),
+                                //       const SizedBox(width: 5),
+                                //       GestureDetector(
+                                //         onTap: record == null
+                                //             ? null
+                                //             : () => habitCtrl.incrementRecord(
+                                //                 record,
+                                //                 habit.targetAmount,
+                                //               ),
+                                //         child: Container(
+                                //           width: 21, //fixed width
+                                //           height: 21, //fixed height
+                                //           //padding: EdgeInsets.all(2),
+                                //           decoration: BoxDecoration(
+                                //             borderRadius: BorderRadius.circular(
+                                //               20,
+                                //             ),
+                                //             color: darker,
+                                //           ),
+                                //           child: Icon(
+                                //             Icons.add,
+                                //             size: 18,
+                                //             color: Colors.white,
+                                //           ),
+                                //         ),
+                                //       ),
+                                //     ],
+                                //   ),
+                                // ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 10),
+
+                        // Bottom row starts
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.trending_up, size: 12),
+                                Text(
+                                  "${record?.streakCount ?? 0} "
+                                  "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(width: 30),
+                            Row(
+                              children: [
+                                Icon(Icons.star, size: 12),
+                                Text(
+                                  "${record?.points ?? 0} pts",
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(width: 30),
+                            Row(
+                              children: [
+                                Icon(Icons.calendar_today, size: 12),
+                                Text(
+                                  habitCtrl.frequency.value.name[0]
+                                          .toUpperCase() +
+                                      habitCtrl.frequency.value.name.substring(
+                                        1,
+                                      ),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      );
+    });
   }
 }

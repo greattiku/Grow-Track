@@ -54,7 +54,7 @@ class ReminderTimePicker extends StatelessWidget {
                             side: BorderSide(color: isSelected? Theme.of(context).colorScheme.primary
                             :Theme.of(context).colorScheme.onSurface)
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+                        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
                         backgroundColor: isSelected? Theme.of(context).colorScheme.primary: Colors.white,
                         //foregroundColor: isSelected? Colors.white : Theme.of(context).colorScheme.onSecondary
                       ),

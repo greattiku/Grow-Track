@@ -24,7 +24,6 @@ class HabitListPage extends StatelessWidget {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Obx((){
 
@@ -227,7 +226,7 @@ class HabitListPage extends StatelessWidget {
                       onPressed: ()async{
                         await habitCtrl.deleteHabit(habit.id);
                       },
-                      icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error,)
+                      icon: Icon(Icons.delete, size: 20,color: Theme.of(context).colorScheme.error,)
                   ),
 
                 ],

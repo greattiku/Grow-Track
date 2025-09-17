@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habits_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/profile_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
@@ -17,7 +18,7 @@ class Pages extends StatelessWidget {
   final List<Widget> pages = [
     HomePage(),
     ProgressPage(), // your progress page
-    HabitListPage(),
+    HabitsPage(),
     ProfilePage(),
   ];
 
