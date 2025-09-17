@@ -1,186 +1,366 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smart_habit_tracker/Authentication/token_storage.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
-import 'package:smart_habit_tracker/Authentication/signin_response.dart';
+import 'package:smart_habit_tracker/Authentication/responses.dart';
 
 // class AuthService {
 //   final String baseUrl = "https://yourapi.com"; // replace with your backend url
+//   final Duration requestTimeout = const Duration(seconds: 15);
 
-//   final Map<String, String> _headers = {"Content-Type": "application/json"};
+//   /// 🔹 Generic POST helper with timeout + error handling
+//   Future<Map<String, dynamic>> _postRequest(
+//     String endpoint,
+//     Map<String, dynamic> body,
+//   ) async {
+//     try {
+//       final response = await http
+//           .post(
+//             Uri.parse("$baseUrl/$endpoint"),
+//             headers: {"Content-Type": "application/json"},
+//             body: jsonEncode(body),
+//           )
+//           .timeout(
+//             //  const Duration(seconds: 10),
+//             requestTimeout,
+//             onTimeout: () {
+//               throw Exception(
+//                 "Request timed out. Please check your connection.",
+//               );
+//             },
+//           );
 
-//   // ---------------- SIGN UP ----------------
-//   Future<SignUpResponse> signUp(User user) async {
-//     final response = await http.post(
-//       Uri.parse("$baseUrl/signup"),
-//       headers: _headers,
-//       body: jsonEncode(user.toJson()),
-//     );
-
-//     if (response.statusCode == 200) {
-//       final data = jsonDecode(response.body);
-//       return SignUpResponse.fromJson(data);
-//     }
-//     return SignUpResponse(
-//       success: false,
-//       code: "UNKNOWN_ERROR",
-//       message: "Failed with status ${response.statusCode}",
-//     );
-//   }
-
-//   // ---------------- SIGN IN ----------------
-//   Future<SignInResponse> signIn(String email, String password) async {
-//     final response = await http.post(
-//       Uri.parse("$baseUrl/signin"),
-//       headers: _headers,
-//       body: jsonEncode({"email": email, "password": password}),
-//     );
-
-//     if (response.statusCode == 200) {
-//       final data = jsonDecode(response.body);
-//       return SignInResponse.fromJson(data);
-//     }
-//     return SignInResponse(
-//       success: false,
-//       code: "UNKNOWN_ERROR",
-//       message: "Failed with status ${response.statusCode}",
-//     );
-//   }
-
-//   // ---------------- SEND OTP ----------------
-//   Future<Map<String, dynamic>> sendOtp(String email) async {
-//     final response = await http.post(
-//       Uri.parse("$baseUrl/send-otp"),
-//       headers: _headers,
-//       body: jsonEncode({"email": email}),
-//     );
-
-//     if (response.statusCode == 200) {
-//       return jsonDecode(response.body);
-//     }
-//     return {
-//       "success": false,
-//       "code": "UNKNOWN_ERROR",
-//       "message": "Failed with status ${response.statusCode}",
-//     };
-//   }
-
-//   Future<Map<String, dynamic>> verifyOtp(String email, String otp) async {
-//     final response = await http.post(
-//       Uri.parse("$baseUrl/verify-otp"),
-//       headers: {"Content-Type": "application/json"},
-//       body: jsonEncode({"email": email, "otp": otp}),
-//     );
-
-//     if (response.statusCode == 200) {
-//       return jsonDecode(response.body);
-//     } else {
+//       if (response.statusCode == 200) {
+//         return jsonDecode(response.body);
+//       } else {
+//         return {
+//           "success": false,
+//           "code": "HTTP_ERROR",
+//           "message": "Failed with status ${response.statusCode}",
+//         };
+//       }
+//     } catch (e) {
 //       return {
 //         "success": false,
-//         "code": "OTP_FAILED",
-//         "message": "Failed with status ${response.statusCode}",
+//         "code": "NETWORK_ERROR",
+//         "message": e.toString(),
 //       };
 //     }
 //   }
 
-//   // ---------------- RESET PASSWORD ----------------
-//   Future<Map<String, dynamic>> resetPassword({
-//     required String email,
-//     required String newPassword,
-//   }) async {
-//     final response = await http.post(
-//       Uri.parse("$baseUrl/reset-password"),
-//       headers: _headers,
-//       body: jsonEncode({"email": email, "newPassword": newPassword}),
-//     );
+//   /// 🔹 Signup
+//   Future<SignUpResponse> signUp(User user) async {
+//     final data = await _postRequest("signup", user.toJson());
+//     return SignUpResponse.fromJson(data);
+//   }
 
-//     if (response.statusCode == 200) {
-//       return jsonDecode(response.body);
-//     }
-//     return {
-//       "success": false,
-//       "code": "UNKNOWN_ERROR",
-//       "message": "Failed with status ${response.statusCode}",
-//     };
+//   /// 🔹 Signin
+//   Future<SignInResponse> signIn(String email, String password) async {
+//     final data = await _postRequest("signin", {
+//       "email": email,
+//       "password": password,
+//     });
+//     return SignInResponse.fromJson(data);
+//   }
+
+//   /// 🔹 Send OTP
+//   Future<Map<String, dynamic>> sendOtp(String email) async {
+//     return await _postRequest("send-otp", {"email": email});
+//   }
+
+//   /// 🔹 Verify OTP
+//   Future<Map<String, dynamic>> verifyOtp(String email, String otp) async {
+//     return await _postRequest("verify-otp", {"email": email, "otp": otp});
+//   }
+
+//   /// 🔹 Reset password
+//   Future<Map<String, dynamic>> resetPassword(
+//     String email,
+//     String newPassword,
+//   ) async {
+//     return await _postRequest("reset-password", {
+//       "email": email,
+//       "newPassword": newPassword,
+//     });
 //   }
 // }
 
-class AuthService {
-  final String baseUrl = "https://yourapi.com"; // replace with your backend url
-  final Duration requestTimeout = const Duration(seconds: 15);
+// import 'token_storage.dart';
 
-  /// 🔹 Generic POST helper with timeout + error handling
-  Future<Map<String, dynamic>> _postRequest(
-    String endpoint,
-    Map<String, dynamic> body,
-  ) async {
+// class AuthService {
+//   final String baseUrl = "https://yourapi.com/api"; // 🔑 change to your API base
+
+//   /// 🔹 Sign Up
+//   Future<SignUpResponse> signUp(User user) async {
+//     final response = await http.post(
+//       Uri.parse("$baseUrl/signup"),
+//       headers: {"Content-Type": "application/json"},
+//       body: jsonEncode(user.toJson()),
+//     ).timeout(const Duration(seconds: 15));
+
+//     if (response.statusCode == 200) {
+//       final data = jsonDecode(response.body);
+
+//       final signUpResponse = SignUpResponse.fromJson(data);
+
+//       // ✅ Save tokens if present
+//       if (signUpResponse.accessToken != null &&
+//           signUpResponse.refreshToken != null) {
+//         await TokenStorage.saveTokens(
+//           signUpResponse.accessToken!,
+//           signUpResponse.refreshToken!,
+//         );
+//       }
+
+//       return signUpResponse;
+//     } else {
+//       return SignUpResponse(
+//         success: false,
+//         code: "SIGNUP_FAILED",
+//         message: "Sign up failed with status ${response.statusCode}",
+//       );
+//     }
+//   }
+
+//   /// 🔹 Sign In
+//   Future<SignInResponse> signIn(String email, String password) async {
+//     final response = await http.post(
+//       Uri.parse("$baseUrl/signin"),
+//       headers: {"Content-Type": "application/json"},
+//       body: jsonEncode({"email": email, "password": password}),
+//     ).timeout(const Duration(seconds: 15));
+
+//     if (response.statusCode == 200) {
+//       final data = jsonDecode(response.body);
+
+//       final signInResponse = SignInResponse.fromJson(data);
+
+//       // ✅ Save tokens if present
+//       if (signInResponse.accessToken != null &&
+//           signInResponse.refreshToken != null) {
+//         await TokenStorage.saveTokens(
+//           signInResponse.accessToken!,
+//           signInResponse.refreshToken!,
+//         );
+//       }
+
+//       return signInResponse;
+//     } else {
+//       return SignInResponse(
+//         success: false,
+//         code: "SIGNIN_FAILED",
+//         message: "Sign in failed with status ${response.statusCode}",
+//       );
+//     }
+//   }
+
+// }
+
+class AuthService {
+  final String baseUrl =
+      "https://smart-habit-be.onrender.com"; // 🔑 replace with your API
+
+  // Future<SignInResponse> signIn(String email, String password) async {
+  //   try {
+  //     final response = await http
+  //         .post(
+  //           Uri.parse("$baseUrl/auth/login"),
+  //           headers: {"Content-Type": "application/json"},
+  //           body: jsonEncode({"username": email, "password": password}),
+  //         )
+  //         .timeout(const Duration(seconds: 15));
+
+  //     final data = jsonDecode(response.body);
+
+  //     if (response.statusCode == 200 && data["success"] == true) {
+  //       // ✅ Save token if available
+  //       if (data["token"] != null) {
+  //         await TokenStorage.saveToken(data["token"]);
+  //       }
+  //       return SignInResponse.fromJson(data);
+  //     } else {
+  //       return SignInResponse(
+  //         success: false,
+  //         code: data["code"] ?? "SIGNIN_FAILED",
+  //         message: data["message"] ?? "Sign in failed",
+  //       );
+  //     }
+  //   } on TimeoutException {
+  //     return SignInResponse(
+  //       success: false,
+  //       code: "TIMEOUT",
+  //       message: "Request timed out.",
+  //     );
+  //   } catch (e) {
+  //     return SignInResponse(
+  //       success: false,
+  //       code: "ERROR",
+  //       message: "Unexpected error: $e",
+  //     );
+  //   }
+  // }
+  Future<SignInResponse> signIn(String email, String password) async {
+  try {
+    print("👉 Sending signin request to: $baseUrl/auth/login");
+    print("👉 Payload: {email: $email, password: $password}");
+
+    final response = await http
+        .post(
+          Uri.parse("$baseUrl/auth/login"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "email": email,
+            "password": password,
+          }),
+        )
+        .timeout(const Duration(seconds: 5));
+
+    print("✅ Response status: ${response.statusCode}");
+    print("✅ Raw response body: ${response.body}");
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      print("🎉 Signin success: $data");
+      return SignInResponse.fromJson(data);
+    } else if (response.statusCode == 422) {
+      print("⚠ Validation error: $data");
+      return SignInResponse.fromValidationError(data);
+    } else {
+      print("❌ Signin failed with code ${response.statusCode}");
+      return SignInResponse.failure(
+        data["message"] ?? "Sign in failed",
+        code: data["code"] ?? "SIGNIN_FAILED",
+      );
+    }
+  } on TimeoutException {
+    print("⏳ Signin request timed out");
+    return SignInResponse.failure("Request timed out.", code: "TIMEOUT");
+  } catch (e, stack) {
+    print("💥 Unexpected signin error: $e");
+    print(stack);
+    return SignInResponse.failure("Unexpected error: $e", code: "ERROR");
+  }
+}
+
+Future<SignUpResponse> signUp(User user) async {
+  try {
+    print("👉 Sending signup request to: $baseUrl/auth/register");
+    print("👉 Payload: ${user.toJson()}");
+
+    final response = await http
+        .post(
+          Uri.parse("$baseUrl/auth/register"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(user.toJson()),
+        )
+        .timeout(const Duration(seconds: 5));
+
+    print("✅ Response status: ${response.statusCode}");
+    print("✅ Raw response body: ${response.body}");
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      print("🎉 Signup success: $data");
+      return SignUpResponse.fromJson(data);
+    } else if (response.statusCode == 422) {
+      print("⚠ Validation error: $data");
+      return SignUpResponse.fromValidationError(data);
+    } else {
+      print("❌ Signup failed with code ${response.statusCode}");
+      return SignUpResponse.failure(
+        data["message"] ?? "Sign up failed",
+        code: data["code"] ?? "SIGNUP_FAILED",
+      );
+    }
+  } on TimeoutException {
+    print("⏳ Signup request timed out");
+    return SignUpResponse.failure("Request timed out.", code: "TIMEOUT");
+  } catch (e, stack) {
+    print("💥 Unexpected signup error: $e");
+    print(stack);
+    return SignUpResponse.failure("Unexpected error: $e", code: "ERROR");
+  }
+}
+  // 🔹 SEND OTP
+  // -------------------------------
+  Future<Map<String, dynamic>> sendOtp(String email) async {
     try {
       final response = await http
           .post(
-            Uri.parse("$baseUrl/$endpoint"),
+            Uri.parse("$baseUrl/send-otp"),
             headers: {"Content-Type": "application/json"},
-            body: jsonEncode(body),
+            body: jsonEncode({"email": email}),
           )
-          .timeout(
-            //  const Duration(seconds: 10),
-            requestTimeout,
-            onTimeout: () {
-              throw Exception(
-                "Request timed out. Please check your connection.",
-              );
-            },
-          );
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        return {"success": true, "message": "OTP sent to $email"};
       } else {
         return {
           "success": false,
-          "code": "HTTP_ERROR",
-          "message": "Failed with status ${response.statusCode}",
+          "message": "Failed to send OTP (status ${response.statusCode})",
         };
       }
     } catch (e) {
-      return {
-        "success": false,
-        "code": "NETWORK_ERROR",
-        "message": e.toString(),
-      };
+      return {"success": false, "message": "Error: $e"};
     }
   }
 
-  /// 🔹 Signup
-  Future<SignUpResponse> signUp(User user) async {
-    final data = await _postRequest("signup", user.toJson());
-    return SignUpResponse.fromJson(data);
-  }
-
-  /// 🔹 Signin
-  Future<SignInResponse> signIn(String email, String password) async {
-    final data = await _postRequest("signin", {
-      "email": email,
-      "password": password,
-    });
-    return SignInResponse.fromJson(data);
-  }
-
-  /// 🔹 Send OTP
-  Future<Map<String, dynamic>> sendOtp(String email) async {
-    return await _postRequest("send-otp", {"email": email});
-  }
-
-  /// 🔹 Verify OTP
+  // -------------------------------
+  // 🔹 VERIFY OTP
+  // -------------------------------
   Future<Map<String, dynamic>> verifyOtp(String email, String otp) async {
-    return await _postRequest("verify-otp", {"email": email, "otp": otp});
+    try {
+      final response = await http
+          .post(
+            Uri.parse("$baseUrl/verify-otp"),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({"email": email, "otp": otp}),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return {"success": true, "message": "OTP verified successfully"};
+      } else {
+        return {
+          "success": false,
+          "message": "Invalid or expired OTP (status ${response.statusCode})",
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error: $e"};
+    }
   }
 
-  /// 🔹 Reset password
+  // -------------------------------
+  // 🔹 RESET PASSWORD
+  // -------------------------------
   Future<Map<String, dynamic>> resetPassword(
     String email,
     String newPassword,
   ) async {
-    return await _postRequest("reset-password", {
-      "email": email,
-      "newPassword": newPassword,
-    });
+    try {
+      final response = await http
+          .post(
+            Uri.parse("$baseUrl/reset-password"),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({"email": email, "newPassword": newPassword}),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        return {"success": true, "message": "Password reset successful"};
+      } else {
+        return {
+          "success": false,
+          "message": "Failed to reset password (status ${response.statusCode})",
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error: $e"};
+    }
   }
 }

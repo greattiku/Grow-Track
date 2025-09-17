@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
-import 'package:smart_habit_tracker/Authentication/signin_response.dart';
+import 'package:smart_habit_tracker/Authentication/responses.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
@@ -234,6 +234,7 @@ class AuthController extends GetxController {
         Get.offAllNamed(Routes.signIn);
         clearTextField();
       } else {
+        Get.back();
         switch (response.code) {
           case "EMAIL_ALREADY_EXISTS":
             showAppSnackBar(title: "Error", message: "Email already exists.");
@@ -255,10 +256,12 @@ class AuthController extends GetxController {
           //   bgColor: Colors.red,
           // );
         }
-        Get.back();
+      //  Get.back();
       }
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong: $e");
+      Get.back();
+      Get.snackbar("Error", "Something went wrong: please try again");
+      
     } finally {
       isLoading.value = false;
     }
@@ -282,6 +285,7 @@ class AuthController extends GetxController {
         Get.offAllNamed(Routes.home);
         clearTextField();
       } else {
+        Get.back();
         switch (response.code) {
           case "EMAIL_NOT_FOUND":
             Get.snackbar("Error", "Email not found.");
@@ -297,19 +301,13 @@ class AuthController extends GetxController {
               "Error",
               response.message ?? "Unknown error occurred.",
             );
+           // Get.back();
         }
       }
-
-      // ✅ Group invalid email or password into one message
-      // if (response.code == "EMAIL_NOT_FOUND" ||
-      //     response.code == "WRONG_PASSWORD") {
-      //   feedback.value = "Invalid email or password";
-      // } else {
-      //   feedback.value =
-      //       response.message ?? "Login failed. Please try again.";
-      // }
     } catch (e) {
+       Get.back();
       Get.snackbar("Error", "Something went wrong: $e");
+     
     } finally {
       isLoading.value = false;
     }
@@ -492,8 +490,8 @@ class AuthController extends GetxController {
     isLoading.value = true;
     try {
       final response = await _userRepository.resetPassword(
-        email: emailController.text.trim(),
-        newPassword: newPasswordController.text.trim(),
+         emailController.text.trim(),
+        newPasswordController.text.trim(),
       );
 
       if (response['success'] == true) {
