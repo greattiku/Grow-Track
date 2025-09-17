@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
-      initialRoute: Routes.achievement,
+      initialRoute: Routes.accountProfile,
       getPages: AppPages.routes,
     );
   }

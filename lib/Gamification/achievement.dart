@@ -5,75 +5,6 @@ import 'package:smart_habit_tracker/Gamification/badges.dart';
 import 'package:smart_habit_tracker/Gamification/milestone.dart';
 import 'package:smart_habit_tracker/utils/app_constant.dart';
 
-// // Your provided AchievementCard widget
-// class AchievementCard extends StatelessWidget {
-//   final String? iconPath;
-//   final String? title;
-//   final String? description;
-//   final bool unlocked;
-//   final int? requirement;
-
-//   const AchievementCard({
-//     super.key,
-//     this.iconPath,
-//     this.title,
-//     this.description,
-//     this.unlocked = false,
-//     this.requirement,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-//       children: [
-//         Container(
-//           height: 134,
-//           width: 120,
-//           padding: const EdgeInsets.all(16),
-//           decoration: BoxDecoration(
-//             color: Theme.of(context).colorScheme.primary,
-//             // unlocked
-//             //     ? theme.colorScheme.primary.withOpacity(0.1)
-//             //     : theme.colorScheme.surface,
-//             borderRadius: BorderRadius.circular(12),
-//             // border: Border.all(
-//             //   // color: unlocked
-//             //   //     ? theme.colorScheme.primary
-//             //   //     : theme.colorScheme.onSurface.withOpacity(0.2),
-//             // ),
-//           ),
-//           child: Column(
-//             children: [
-//               // SvgPicture.asset(
-//               //   iconPath ?? 'assets/placeholder.svg',
-//               //   height: 60,
-//               // ),
-//             ],
-//           ),
-//         ),
-//         const SizedBox(height: 8),
-//         Text(
-//           title ?? "",
-//           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-//             fontWeight: FontWeight.bold,
-//             color: unlocked
-//                 ? Theme.of(context).colorScheme.surface
-//                 : Theme.of(context).colorScheme.primary,
-//           ),
-//           textAlign: TextAlign.center,
-//           overflow: TextOverflow.ellipsis,
-//         ),
-//         Text(
-//           requirement != null ? '$requirement points' : '',
-//           style: Theme.of(context).textTheme.bodySmall,
-//           textAlign: TextAlign.center,
-//         ),
-//       ],
-//     );
-//   }
-// }
-
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 
 class AchievementCard extends StatelessWidget {
@@ -131,8 +62,8 @@ class AchievementCard extends StatelessWidget {
               ),
 
               Text(
-                description !=null ? '$description' : '',
-              //  requirement != null ? '$requirement-day Streak' : '',
+                description != null ? '$description' : '',
+                //  requirement != null ? '$requirement-day Streak' : '',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.whiteTextColor,
                   fontSize: 8,
@@ -311,15 +242,12 @@ class CustomTabLabel extends StatelessWidget {
     final theme = Theme.of(context);
     return Align(
       alignment: alignment,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Text(
-          text,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSecondary,
-            fontSize: 16,
-          ),
+      child: Text(
+        text,
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: theme.colorScheme.onSecondary,
+          fontSize: 16,
         ),
       ),
     );

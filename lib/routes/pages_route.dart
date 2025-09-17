@@ -13,6 +13,7 @@ import 'package:smart_habit_tracker/Gamification/achievementscreen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
+import 'package:smart_habit_tracker/Profile/account_profile.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
 
 import '../Habits/pages.dart';
@@ -35,6 +36,13 @@ abstract class Routes {
   static const loader = '/loader';
   static const achievement = '/achievement';
   static const dailyClaim = '/dailyClaim';
+  static const accountProfile = '/accountProfile';
+  static const pointHistory = '/pointHistory';
+  static const aboutUs = '/aboutUs';
+  static const settings = '/settings';
+  static const support= '/support';
+  static const privacyPolicy = '/privacyPolicy';
+  static const logOut= '/logout';
 }
 
 class AppPages {
@@ -85,6 +93,11 @@ class AppPages {
     GetPage(
       name: Routes.dailyClaim,
       page: () => DailyClaimScreen(),
+      binding: AppBindings(),
+    ),
+        GetPage(
+      name: Routes.accountProfile,
+      page: () => AccountScreen(),
       binding: AppBindings(),
     ),
     // You can easily add new routes here

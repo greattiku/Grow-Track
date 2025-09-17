@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim.dart';
+import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_service.dart';
 import 'package:smart_habit_tracker/Gamification/game_log.dart';
 import 'dart:math';
 
 import 'package:smart_habit_tracker/Gamification/game_repository.dart';
+import 'package:smart_habit_tracker/utils/app_constant.dart';
 
 
 
@@ -91,7 +93,7 @@ class GameController extends GetxController {
       totalPoints: (prev?.totalPoints ?? 0) + DailyClaimService.rewardPerDay,
       firstClaimDate: newFirstClaimDate,
     );
-
+checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
     dailyClaim.value = updated;
     await _repo.saveDailyClaim(updated);
 
@@ -119,16 +121,7 @@ class GameController extends GetxController {
     totalPoints.value = logs.fold(0, (sum, l) => sum + (l.points ?? 0));
   }
 
-  // Future<void> _syncUnlocks() async {
-  //   final badges = <String>[];
-  //   final streak = dailyClaim.value?.consecutiveDays ?? 0;
-
-  //   if (streak >= 7) badges.add('7-Day Streak');
-  //   if (streak >= 14) badges.add('14-Day Streak');
-  //   if (streak >= 30) badges.add('30-Day Streak');
-
-  //   unlockedBadges.assignAll(badges);
-  // }
+  
 
   // ------------------- Week check for UI -------------------
   List<bool> weekChecked() {
@@ -154,5 +147,109 @@ class GameController extends GetxController {
       final key = '${day.year}-${day.month}-${day.day}';
       return claimedKeys.contains(key);
     });
+  }  
+
+//   void checkForAchievements(int currentStreak, int totalPoints) {
+//   // 🔹 Check badges (streak-based)
+//   for (var badge in AppConstants.initialBadges) {
+//     if (!badge.unlockedAt && currentStreak == badge.requiredStreak) {
+//       badge.unlockedAt = true;
+
+      
+   
+//   Get.dialog(
+//     AchievementOverlay(
+//       title: "Badge Unlocked!",
+//       message: badge.title ?? '',
+//       animatedSvg: badge.iconPath ?? '', // main badge animates
+//      // secondarySvg: AppImages.pngGoldCoin, // appears later
+//       points: 100,
+//     ),
+//     barrierDismissible: false,
+//   );
+
+//     }
+
+//   }
+
+//   // 🔹 Check milestones (points-based)
+//   for (var milestone in AppConstants.initialMilestones) {
+//     if (!milestone.unlockedAt && totalPoints == milestone.requiredPoints) {
+//       milestone.unlockedAt = true;
+
+    
+//   Get.dialog(
+//     AchievementOverlay(
+//       title: "New Milestone Unlocked!",
+//       message: milestone.title ?? '',
+//       animatedSvg: milestone.iconPath ?? '', // main badge animates
+//      // secondarySvg: AppImages.pngGoldCoin, // appears later
+//       points: 100,
+//     ),
+//     barrierDismissible: false,
+//   );
+
+//     }
+//   }
+// }
+void checkForAchievements(int currentStreak, int totalPoints) async {
+  final now = DateTime.now();
+
+  // 🔹 Check badges (streak-based)
+  for (var badge in AppConstants.initialBadges) {
+    if (!badge.unlockedAt && currentStreak == badge.requiredStreak) {
+      badge.unlockedAt = true;
+
+      // ✅ Add 100 points for unlocking badge
+      final log = GameLog(
+        id: _generateId(),
+        date: now,
+        source: 'badge_unlock',
+        points: 100,
+      );
+      logs.add(log);
+      await _repo.saveLogs(logs);
+      _recalculateTotals();
+
+      Get.dialog(
+        AchievementOverlay(
+          title: "Badge Unlocked!",
+          message: badge.title ?? '',
+          animatedSvg: badge.iconPath ?? '',
+          points: 100, // show earned points
+        ),
+        barrierDismissible: false,
+      );
+    }
   }
+
+  // 🔹 Check milestones (points-based)
+  for (var milestone in AppConstants.initialMilestones) {
+    if (!milestone.unlockedAt && totalPoints == milestone.requiredPoints) {
+      milestone.unlockedAt = true;
+
+      // ✅ Add 100 points for unlocking milestone
+      final log = GameLog(
+        id: _generateId(),
+        date: now,
+        source: 'milestone_unlock',
+        points: 100,
+      );
+      logs.add(log);
+      await _repo.saveLogs(logs);
+      _recalculateTotals();
+
+      Get.dialog(
+        AchievementOverlay(
+          title: "New Milestone Unlocked!",
+          message: milestone.title ?? '',
+          animatedSvg: milestone.iconPath ?? '',
+          points: 100,
+        ),
+        barrierDismissible: false,
+      );
+    }
+  }
+}
+
 }
