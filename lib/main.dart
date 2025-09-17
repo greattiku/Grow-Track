@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:smart_habit_tracker/%20bindings.dart';
+import 'package:smart_habit_tracker/bindings.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/utils.dart';
