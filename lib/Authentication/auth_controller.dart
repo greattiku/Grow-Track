@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
 import 'package:smart_habit_tracker/Authentication/responses.dart';
+import 'package:smart_habit_tracker/Authentication/user_details.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
@@ -518,6 +519,29 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Get.snackbar("Error", "Request Failed $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+
+
+  //USER DETAILS
+  // 👤 Fetch Current User
+  var userDetails = Rxn<UserDetails>();
+ // var isLoading = false.obs;
+
+  Future<void> fetchUserDetails() async {
+    isLoading.value = true;
+    try {
+      final response = await _userRepository.getUserDetails();
+      if (response.success && response.user != null) {
+        userDetails.value = response.user;
+      } else {
+        Get.snackbar("Error", response.message ?? "Failed to fetch user details");
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong: $e");
     } finally {
       isLoading.value = false;
     }
