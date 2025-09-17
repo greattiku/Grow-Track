@@ -1,11 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 Color _applyOpacity(Color color, double opacity) {
   assert(opacity >= 0 && opacity <= 1);
   // convert to 0-255 alpha to avoid precision loss
   return color.withAlpha((opacity * 255).round());
 }
+
+String _getDaySuffix(int day) {
+  if (day >= 11 && day <= 13) return 'th';
+  switch (day % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+}
+
+String formatDateWithSuffix(DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final claimDay = DateTime(date.year, date.month, date.day);
+
+  final difference = today.difference(claimDay).inDays;
+
+  if (difference == 0) {
+    return "Today";
+  } else if (difference == 1) {
+    return "Yesterday";
+  } else if (difference > 1 && difference < 7) {
+    return "$difference days ago";
+  } else {
+    final day = date.day;
+    final suffix = _getDaySuffix(day);
+    final month = DateFormat('MMM').format(date);
+    final year = date.year;
+    return "$day$suffix $month, $year";
+  }
+}
+
+
+// // helper function for day suffix (st, nd, rd, th)
+// String _getDaySuffix(int day) {
+//   if (day >= 11 && day <= 13) return 'th';
+//   switch (day % 10) {
+//     case 1:
+//       return 'st';
+//     case 2:
+//       return 'nd';
+//     case 3:
+//       return 'rd';
+//     default:
+//       return 'th';
+//   }
+// }
+
+// String formatDateWithSuffix(DateTime date) {
+//   final day = date.day;
+//   final suffix = _getDaySuffix(day);
+//   final month = DateFormat('MMM').format(date); // e.g., Aug
+//   final year = date.year;
+
+//   return "$day$suffix $month, $year";
+// }
+
 
 void showAppSnackBar({
   required String title,

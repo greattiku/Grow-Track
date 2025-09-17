@@ -40,7 +40,6 @@ class MyApp extends StatelessWidget {
       initialBinding: AppBindings(),
       initialRoute: Routes.signUp,
       getPages: AppPages.routes,
-      //home: const SplashScreen(),
     );
   }
 }

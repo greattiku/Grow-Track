@@ -11,6 +11,12 @@ import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
+import 'package:smart_habit_tracker/Gamification/achievement.dart';
+import 'package:smart_habit_tracker/Gamification/achievementscreen.dart';
+import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
+import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
+import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
+import 'package:smart_habit_tracker/Profile/account_profile.dart';
 
 import '../Habits/user_interface/pages.dart';
 
@@ -31,6 +37,15 @@ abstract class Routes {
   static const profile = '/profile';
   static const cardStreak = '/cardStreak'; // Example of adding more routes
   static const loader = '/loader';
+  static const achievement = '/achievement';
+  static const dailyClaim = '/dailyClaim';
+  static const accountProfile = '/accountProfile';
+  static const pointHistory = '/pointHistory';
+  static const aboutUs = '/aboutUs';
+  static const settings = '/settings';
+  static const support= '/support';
+  static const privacyPolicy = '/privacyPolicy';
+  static const logOut= '/logout';
 }
 
 class AppPages {
@@ -55,6 +70,11 @@ class AppPages {
     //   page: () => homePage(),
     //   binding: AppBindings(), // Bindings are defined per route
     // ),
+    GetPage(
+      name: Routes.achievement,
+      page: () => AchievementsScreen(),
+      binding: AppBindings(), // Bindings are defined per route
+    ),
     GetPage(
       name: Routes.signUp,
       page: () => SignUpScreen(),
@@ -81,17 +101,18 @@ class AppPages {
       page: () => ResetSuccessPage(),
       binding: AppBindings(),
     ),
+    GetPage(name: Routes.pages, page: () => Pages(), binding: AppBindings()),
+
     GetPage(
-      name: Routes.pages,
-      page: () => Pages(),
+      name: Routes.dailyClaim,
+      page: () => DailyClaimScreen(),
       binding: AppBindings(),
     ),
-
-    // GetPage(
-    //   name: Routes.PROFILE,
-    //   page: () => ProfilePage(),
-    //   binding: ProfileBinding(),
-    // ),
+        GetPage(
+      name: Routes.accountProfile,
+      page: () => AccountScreen(),
+      binding: AppBindings(),
+    ),
     // You can easily add new routes here
   ];
 }

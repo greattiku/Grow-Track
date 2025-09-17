@@ -9,10 +9,13 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 
 import 'Habits/repos/habit_repository.dart';
+import 'package:smart_habit_tracker/Gamification/game_controller.dart';
+import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 
 class AppBindings extends Bindings {
   @override
   void dependencies() {
+
     Get.lazyPut<AuthService>(() => AuthService());
     Get.lazyPut<BottomNavController>(() => BottomNavController());
     Get.lazyPut<IconPickerController>(() => IconPickerController(), fenix: true);
@@ -26,6 +29,9 @@ class AppBindings extends Bindings {
     Get.lazyPut<AuthController>(
       () => AuthController(Get.find<UserRepository>()),
     );
+
+    Get.lazyPut<GameRepository>(() => GameRepository());
+    Get.lazyPut<GameController>(() => GameController());
 
     //please do not delete anything here
 

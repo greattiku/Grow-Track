@@ -29,12 +29,6 @@ class AppColors {
   static const Color brandBold = Color(0xFF001F3F);
   static const Color brandFade = Color(0xFFEBF3FE);
 
-  // Accent Colors (Orange)
-  static const Color accentLight = Color(0xFFFFB74D);
-  static const Color accentDefault = Color(0xFFFF9800);
-  static const Color accentActive = Color(0xFFFB8C00);
-  static const Color accentStrong = Color(0xFFF57C00);
-  static const Color accentBold = Color(0xFFE65100);
 
   // Success Colors (Green)
   static const Color successDefault = Color(0xFF4CAF50);
@@ -66,6 +60,7 @@ class AppColors {
   static const Color dark80 = Color(0xFF757575);
   static const Color whiteTextColor = Color(0xFFFFFFFF);
   static const Color secondaryTextLight = Color(0XFF60646C);
+  static const Color disabledOnLightSurface = Color(0XFFCCCCCC);
 }
 
 final lightTheme = ThemeData(
@@ -149,6 +144,7 @@ final lightTheme = ThemeData(
       borderRadius: BorderRadius.circular(4), // Border radius of the checkbox
     ),
   ),
+  
 );
 
 final darkTheme = ThemeData(
@@ -234,69 +230,3 @@ final darkTheme = ThemeData(
     ),
   ),
 );
-
-// const primary = Colors.blueAccent;
-// const secondary = Colors.lightGreen;
-
-// // Color Scheme
-// class AppColors {
-//   static const Color primary = Color(0xFF6366F1);
-//   static const Color primaryDark = Color(0xFF4F46E5);
-//   static const Color secondary = Color(0xFF64748B);
-//   static const Color background = Color(0xFFFAFAFA);
-//   static const Color surface = Colors.white;
-//   static const Color error = Color(0xFFEF4444);
-//   static const Color success = Color(0xFF10B981);
-//   static const Color textPrimary = Color(0xFF1E293B);
-//   static const Color textSecondary = Color(0xFF64748B);
-//   static const Color border = Color(0xFFE2E8F0);
-//   static const Color borderFocus = Color(0xFF6366F1);
-// }
-
-// final lightTheme = ThemeData(
-//   brightness: Brightness.light,
-//   primaryColor: primary,
-//   colorScheme: ColorScheme.light(
-//     primary: primary,
-//     secondary: secondary,
-//     surface: Colors.white,
-//     onPrimary: Colors.white,
-//     onSecondary: Colors.black,
-//     onSurface: Colors.black,
-//   ),
-//   scaffoldBackgroundColor: Colors.grey[100],
-//   appBarTheme: AppBarTheme(
-//     backgroundColor: primary,
-//     foregroundColor: Colors.white,
-//     elevation: 0,
-//   ),
-//   floatingActionButtonTheme: FloatingActionButtonThemeData(
-//     backgroundColor: secondary,
-//     foregroundColor: Colors.black,
-//   ),
-//   textTheme: const TextTheme(bodyMedium: TextStyle(color: Colors.black87)),
-// );
-
-// final darkTheme = ThemeData(
-//   brightness: Brightness.dark,
-//   primaryColor: primary,
-//   colorScheme: ColorScheme.dark(
-//     primary: primary,
-//     secondary: secondary,
-//     surface: Colors.grey[800]!,
-//     onPrimary: Colors.white,
-//     onSecondary: Colors.black,
-//     onSurface: Colors.white,
-//   ),
-//   scaffoldBackgroundColor: Colors.black,
-//   appBarTheme: AppBarTheme(
-//     backgroundColor: primary,
-//     foregroundColor: Colors.white,
-//     elevation: 0,
-//   ),
-//   floatingActionButtonTheme: FloatingActionButtonThemeData(
-//     backgroundColor: secondary,
-//     foregroundColor: Colors.black,
-//   ),
-//   textTheme: const TextTheme(bodyMedium: TextStyle(color: Colors.white)),
-// );
