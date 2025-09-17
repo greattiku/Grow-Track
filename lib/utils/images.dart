@@ -7,4 +7,5 @@ class AppImages {
   static const String handsSure = "assets/images/svg/Vectorpics5.svg";
   static const String logo = "assets/images/svg/GrowtrackLogo.svg";
   static const String loader = "assets/images/svg/vectorfourdotloader.svg";
+  static const String homeImage = "assets/images/svg/emptyhomepage.svg";
 }

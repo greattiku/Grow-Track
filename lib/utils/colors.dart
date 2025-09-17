@@ -27,6 +27,10 @@ class AppColors {
   static const Color brandActive = Color(0xFF1565C0);
   static const Color brandStrong = Color(0xFF0D47A1);
   static const Color brandBold = Color(0xFF001F3F);
+<<<<<<< HEAD
+=======
+  static const Color brandFade = Color(0xFFEBF3FE);
+>>>>>>> 2f174197c58c69846eacc078fac82c67b39d42c4
 
   // Accent Colors (Orange)
   static const Color accentLight = Color(0xFFFFB74D);
@@ -80,6 +84,7 @@ final lightTheme = ThemeData(
     // onBackground: AppColors.blackTextColor,
     onSurface: AppColors.secondaryTextLight,
     error: AppColors.error,
+<<<<<<< HEAD
   ),
   scaffoldBackgroundColor: AppColors.whiteTextColor,
   appBarTheme: const AppBarTheme(
@@ -87,6 +92,18 @@ final lightTheme = ThemeData(
     foregroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
+=======
+    onSecondaryContainer: AppColors.brandFade,
+  ),
+  scaffoldBackgroundColor: AppColors.whiteTextColor,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.whiteTextColor,
+    elevation: 0,
+  ),
+  bottomAppBarTheme: const BottomAppBarThemeData(
+      color: AppColors.whiteTextColor
+  ),
+>>>>>>> 2f174197c58c69846eacc078fac82c67b39d42c4
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.whiteTextColor,
@@ -160,6 +177,7 @@ final darkTheme = ThemeData(
     //onBackground: AppColors.whiteTextColor,
     onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
+<<<<<<< HEAD
   ),
   scaffoldBackgroundColor: AppColors.darkBackGroundColor,
   appBarTheme: const AppBarTheme(
@@ -167,6 +185,18 @@ final darkTheme = ThemeData(
     foregroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
+=======
+    onSecondaryContainer: AppColors.brandFade,
+  ),
+  scaffoldBackgroundColor: AppColors.darkBackGroundColor,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.darkBackGroundColor,
+    elevation: 0,
+  ),
+  bottomAppBarTheme: const BottomAppBarThemeData(
+    color: AppColors.darkBackGroundColor
+  ),
+>>>>>>> 2f174197c58c69846eacc078fac82c67b39d42c4
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: AppColors.primary,
     foregroundColor: AppColors.whiteTextColor,

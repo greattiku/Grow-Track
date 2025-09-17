@@ -2,11 +2,26 @@ import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/auth_service.dart';
+import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
+import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+
+import 'Habits/repos/habit_repository.dart';
 
 class AppBindings extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<AuthService>(() => AuthService());
+    Get.lazyPut<BottomNavController>(() => BottomNavController());
+    Get.lazyPut<IconPickerController>(() => IconPickerController(), fenix: true);
+    Get.lazyPut<ColorPickerController>(() => ColorPickerController());
+    Get.lazyPut<HabitRepository>(
+            () => HabitRepository(Hive.box('habitBox'), Hive.box('habitRecordBox')),
+        fenix: true //re-create if removed from memory
+    );
+    Get.lazyPut<HabitController>(() => HabitController(Get.find<HabitRepository>()));
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
     Get.lazyPut<AuthController>(
       () => AuthController(Get.find<UserRepository>()),

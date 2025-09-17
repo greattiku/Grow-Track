@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/%20bindings.dart';
-import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/utils.dart';
@@ -17,7 +15,8 @@ void main() async {
   await Hive.initFlutter();
 
   // Open box for storing todos as JSON maps
-  await Hive.openBox<Map>('habitBox');
+  await Hive.openBox('habitBox');
+  await Hive.openBox('habitRecordBox');
   await Hive.openBox<Map>('gamificationBox');
   await Hive.openBox<Map>('chartBox');
   await Hive.openBox<Map>('userBox');
@@ -39,7 +38,7 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
-      initialRoute: Routes.splashScreen,
+      initialRoute: Routes.pages,
       getPages: AppPages.routes,
       //home: const SplashScreen(),
     );
