@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
 import 'package:smart_habit_tracker/Gamification/badges.dart';
@@ -44,7 +45,7 @@ class AchievementCard extends StatelessWidget {
           child: Column(
             children: [
               SizedBox(height: 15),
-              Image.asset(iconPath ?? 'assets/placeholder.svg', height: 67),
+              SvgPicture.asset(iconPath ?? 'assets/placeholder.svg', height: 67),
               SizedBox(height: 8),
               Text(
                 title ?? "",
