@@ -17,7 +17,7 @@ class Pages extends StatelessWidget {
   final List<Widget> pages = [
     HomePage(),
     ProgressPage(), // your progress page
-    HabitsPage(),
+    HabitListPage(),
     AccountScreen(),
   ];
 

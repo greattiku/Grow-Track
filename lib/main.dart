@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
-      initialRoute: Routes.signUp,
+      initialRoute: Routes.pages,
       getPages: AppPages.routes,
     );
   }
