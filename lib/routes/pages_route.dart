@@ -10,6 +10,7 @@ import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
 import 'package:smart_habit_tracker/Gamification/achievement.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
+import 'package:smart_habit_tracker/Gamification/point_history.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
@@ -100,8 +101,8 @@ class AppPages {
       binding: AppBindings(),
     ),
         GetPage(
-      name: Routes.notification,
-      page: () => AccountScreen(),
+      name: Routes.pointHistory,
+      page: () => PointHistoryScreen(),
       binding: AppBindings(),
     ),
     // You can easily add new routes here

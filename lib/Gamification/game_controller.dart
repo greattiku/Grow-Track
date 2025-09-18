@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/utils/app_constant.dart';
+import 'package:smart_habit_tracker/utils/images.dart';
 
 
 
@@ -32,6 +33,63 @@ class GameController extends GetxController {
     _recalculateTotals();
   //  await _syncUnlocks();
   }
+
+
+ // ------------------- Computed getters -------------------
+
+  /// ✅ Total points (all-time balance)
+  int get totalPointBalance => totalPoints.value;
+
+  /// ✅ Points earned today
+  int get todayPoints {
+    final now = DateTime.now();
+    final todayKey = '${now.year}-${now.month}-${now.day}';
+    return logs
+        .where((log) {
+          final d = log.date;
+          if (d == null) return false;
+          final key = '${d.year}-${d.month}-${d.day}';
+          return key == todayKey;
+        })
+        .fold(0, (sum, log) => sum + (log.points ?? 0));
+  }
+
+  /// ✅ Current streak (from dailyClaim)
+  int get currentStreak => dailyClaim.value?.consecutiveDays ?? 0;
+
+  /// ✅ Best streak (max streak ever)
+  int get bestStreak {
+    int best = 0;
+    int current = 0;
+
+    // Sort logs chronologically
+    final sorted = logs.where((l) => l.source == 'daily_claim').toList()
+      ..sort((a, b) => a.date!.compareTo(b.date!));
+
+    DateTime? prevDay;
+
+    for (var log in sorted) {
+      final day = DateTime(log.date!.year, log.date!.month, log.date!.day);
+      if (prevDay == null) {
+        current = 1;
+      } else {
+        final diff = day.difference(prevDay).inDays;
+        if (diff == 1) {
+          current += 1;
+        } else {
+          current = 1;
+        }
+      }
+      if (current > best) best = current;
+      prevDay = day;
+    }
+
+    return best;
+  }
+
+
+
+
 
   // ------------------- Claim daily reward -------------------
   Future<void> claimDaily() async {
@@ -149,49 +207,6 @@ checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
     });
   }  
 
-//   void checkForAchievements(int currentStreak, int totalPoints) {
-//   // 🔹 Check badges (streak-based)
-//   for (var badge in AppConstants.initialBadges) {
-//     if (!badge.unlockedAt && currentStreak == badge.requiredStreak) {
-//       badge.unlockedAt = true;
-
-      
-   
-//   Get.dialog(
-//     AchievementOverlay(
-//       title: "Badge Unlocked!",
-//       message: badge.title ?? '',
-//       animatedSvg: badge.iconPath ?? '', // main badge animates
-//      // secondarySvg: AppImages.pngGoldCoin, // appears later
-//       points: 100,
-//     ),
-//     barrierDismissible: false,
-//   );
-
-//     }
-
-//   }
-
-//   // 🔹 Check milestones (points-based)
-//   for (var milestone in AppConstants.initialMilestones) {
-//     if (!milestone.unlockedAt && totalPoints == milestone.requiredPoints) {
-//       milestone.unlockedAt = true;
-
-    
-//   Get.dialog(
-//     AchievementOverlay(
-//       title: "New Milestone Unlocked!",
-//       message: milestone.title ?? '',
-//       animatedSvg: milestone.iconPath ?? '', // main badge animates
-//      // secondarySvg: AppImages.pngGoldCoin, // appears later
-//       points: 100,
-//     ),
-//     barrierDismissible: false,
-//   );
-
-//     }
-//   }
-// }
 void checkForAchievements(int currentStreak, int totalPoints) async {
   final now = DateTime.now();
 
@@ -211,11 +226,12 @@ void checkForAchievements(int currentStreak, int totalPoints) async {
       await _repo.saveLogs(logs);
       _recalculateTotals();
 
-      Get.dialog(
+     await Get.dialog(
         AchievementOverlay(
-          title: "Badge Unlocked!",
+          title: "New Badge Unlocked!",
           message: badge.title ?? '',
           animatedSvg: badge.iconPath ?? '',
+          secondarySvg: AppImages.pngGoldCoin,
           points: 100, // show earned points
         ),
         barrierDismissible: false,
@@ -239,11 +255,12 @@ void checkForAchievements(int currentStreak, int totalPoints) async {
       await _repo.saveLogs(logs);
       _recalculateTotals();
 
-      Get.dialog(
+    await Get.dialog(
         AchievementOverlay(
           title: "New Milestone Unlocked!",
           message: milestone.title ?? '',
           animatedSvg: milestone.iconPath ?? '',
+          secondarySvg: AppImages.pngGoldCoin,
           points: 100,
         ),
         barrierDismissible: false,
@@ -252,4 +269,135 @@ void checkForAchievements(int currentStreak, int totalPoints) async {
   }
 }
 
+
+
+}
+
+// extension WeeklyStats on GameController {
+//   /// Get start (Sunday) and end (Saturday) of current week
+//   Map<String, DateTime> _weekRange() {
+//     final now = DateTime.now();
+//     final todayIndex = now.weekday % 7; // Sun=0, Mon=1, ..., Sat=6
+//     final sunday = DateTime(now.year, now.month, now.day)
+//         .subtract(Duration(days: todayIndex));
+//     final saturday = sunday.add(const Duration(days: 6));
+//     return {"sunday": sunday, "saturday": saturday};
+//   }
+
+//   /// ✅ Total points earned this week
+//   int get weeklyTotal {
+//     final range = _weekRange();
+//     return logs.where((log) {
+//       final d = log.date;
+//       if (d == null) return false;
+//       final date = DateTime(d.year, d.month, d.day);
+//       return !date.isBefore(range["sunday"]!) &&
+//              !date.isAfter(range["saturday"]!);
+//     }).fold(0, (sum, log) => sum + (log.points ?? 0));
+//   }
+
+//   /// ✅ Points earned yesterday
+//   int get yesterdayPoints {
+//     final now = DateTime.now();
+//     final yesterday = DateTime(now.year, now.month, now.day - 1);
+//     final key = '${yesterday.year}-${yesterday.month}-${yesterday.day}';
+//     return logs.where((log) {
+//       final d = log.date;
+//       if (d == null) return false;
+//       final k = '${d.year}-${d.month}-${d.day}';
+//       return k == key;
+//     }).fold(0, (sum, log) => sum + (log.points ?? 0));
+//   }
+
+//   /// ✅ Compare today vs yesterday
+//   int get todayVsYesterday => todayPoints - yesterdayPoints;
+
+//   /// ✅ Number of active days this week (days with ≥ 1 log entry)
+//   int get activeDaysThisWeek {
+//     final range = _weekRange();
+//     final days = <String>{};
+
+//     for (var log in logs) {
+//       if (log.date == null) continue;
+//       final d = DateTime(log.date!.year, log.date!.month, log.date!.day);
+//       if (!d.isBefore(range["sunday"]!) && !d.isAfter(range["saturday"]!)) {
+//         days.add('${d.year}-${d.month}-${d.day}');
+//       }
+//     }
+
+//     return days.length;
+//   }
+
+//   /// ✅ Days left to make a perfect 7-day week
+//   int get daysLeftForPerfectWeek => 7 - activeDaysThisWeek;
+// }
+
+
+extension GameControllerStats on GameController {
+  /// Points earned today
+  int get todayPoints {
+    final now = DateTime.now();
+    return logs
+        .where((g) =>
+            g.date != null &&
+            g.date!.year == now.year &&
+            g.date!.month == now.month &&
+            g.date!.day == now.day)
+        .fold(0, (sum, g) => sum + (g.points ?? 0));
+  }
+
+  /// Points earned yesterday
+  int get yesterdayPoints {
+    final now = DateTime.now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    return logs
+        .where((g) =>
+            g.date != null &&
+            g.date!.year == yesterday.year &&
+            g.date!.month == yesterday.month &&
+            g.date!.day == yesterday.day)
+        .fold(0, (sum, g) => sum + (g.points ?? 0));
+  }
+
+  /// Total points for the current week (Sunday–Saturday)
+  int get weeklyPoints {
+    final now = DateTime.now();
+    final sunday = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday % 7));
+    final saturday = sunday.add(const Duration(days: 6));
+
+    return logs
+        .where((g) =>
+            g.date != null &&
+            !g.date!.isBefore(sunday) &&
+            !g.date!.isAfter(saturday))
+        .fold(0, (sum, g) => sum + (g.points ?? 0));
+  }
+
+  /// Active days this week (days where at least 1 log exists)
+  int get weeklyActiveDays {
+    final now = DateTime.now();
+    final sunday = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday % 7));
+    final saturday = sunday.add(const Duration(days: 6));
+
+    final activeDays = <String>{};
+    for (final g in logs) {
+      if (g.date != null &&
+          !g.date!.isBefore(sunday) &&
+          !g.date!.isAfter(saturday)) {
+        activeDays.add('${g.date!.year}-${g.date!.month}-${g.date!.day}');
+      }
+    }
+    return activeDays.length;
+  }
+
+  /// Remaining days to complete a perfect week (7/7 streak)
+  int get daysLeftForPerfectWeek => 7 - weeklyActiveDays;
+
+  /// Best streak so far (from DailyClaim model)
+  int get bestStreak => dailyClaim.value?.consecutiveDays ?? 0;
+
+  /// Current streak
+  int get currentStreak => dailyClaim.value?.consecutiveDays ?? 0;
 }
