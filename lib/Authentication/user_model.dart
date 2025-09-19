@@ -7,13 +7,13 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      fullName: json['username'],
+      fullName: json['full_name'],
       email: json['email'],
       password: json['password'],
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {'username': fullName, 'email': email, 'password': password};
+    return {'full_name': fullName, 'email': email, 'password': password};
   }
 }

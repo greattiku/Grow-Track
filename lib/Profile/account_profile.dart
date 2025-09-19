@@ -17,33 +17,10 @@ class AccountScreen extends StatelessWidget {
     final GameController gamificationController = Get.find();
 
     return Scaffold(
-      appBar: AppBar(
-        // leading: IconButton(onPressed: (){
-        //   Get.toNamed(Routes.profile);
-        // }, icon: Icons),
-        title: Text('Account', style: theme.textTheme.titleLarge),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Get.toNamed(Routes.notification);
-            },
-            icon:  Icon(Icons.notifications,color: Theme.of(context).primaryColorDark,),
-          ),
-        ],
-        centerTitle: true,
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-      ),
+      
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // User profile and highest achievement card
-           // Obx(() {
-              // final highestAchievement = gamificationController.highestBadge.value ?? gamificationController.highestMilestone.value;
-              // final String achievementTitle = highestAchievement?.title ?? 'No Achievement';
-              // final String achievementIcon = highestAchievement?.iconPath ?? '';
-
-             // return 
               GestureDetector(
                 onTap: () => Get.toNamed(Routes.achievement),
                 child: Container(
@@ -74,23 +51,7 @@ class AccountScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                // Achievement Icon
-                                // if (achievementIcon.isNotEmpty)
-                                //   SvgPicture.asset(achievementIcon, height: 24),
-                                // const SizedBox(width: 8),
-                                // Expanded(
-                                //   child: Text(
-                                //     achievementTitle,
-                                //     style: theme.textTheme.bodyLarge!.copyWith(
-                                //       color: Colors.white,
-                                //       fontWeight: FontWeight.w500,
-                                //     ),
-                                //   ),
-                                // ),
-                              ],
-                            ),
+                            
                           ],
                         ),
                       ),

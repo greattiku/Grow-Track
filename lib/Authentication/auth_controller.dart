@@ -283,7 +283,7 @@ class AuthController extends GetxController {
 
       if (response.success) {
         Get.snackbar("Success", response.message ?? "Sign in successful!");
-        Get.offAllNamed(Routes.home);
+        Get.offAllNamed(Routes.pages);
         clearTextField();
       } else {
         Get.back();

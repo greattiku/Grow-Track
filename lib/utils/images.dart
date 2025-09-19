@@ -19,6 +19,28 @@ class AppImages {
   static const String logout = "assets/images/svg/logoutsvg.svg";
   static const String support = "assets/images/svg/supportsvg.svg";
 
+
+  //badges
+  static const String habitmaster = "assets/images/svg/#4第四等级habitmastersvg.svg";
+    static const String adventure = "assets/images/svg/Group 54adventuresvg.svg";
+  static const String kickstarter= "assets/images/svg/Group 421kickStartersvg.svg";
+  static const String relenteless = "assets/images/svg/Group 474relentlesssvg.svg";
+  static const String winner = "assets/images/svg/Group 491winnersvg.svg";
+  static const String unstoppable= "assets/images/svg/Group 547unstoppablesvg.svg";
+  static const String luckystar = "assets/images/svg/Group 547lukystarsvg.svg";
+  static const String habibuilder = "assets/images/svg/Group 1383habitbuildersvg.svg";
+  static const String committed = "assets/images/svg/Group 1384committedsvg.svg";
+  static const String warrior = "assets/images/svg/乐于分享warriorsvg.svg";
+  static const String pathfinder = "assets/images/svg/从菜鸟到强力党pathfindersvg.svg";
+  static const String challenge= "assets/images/svg/初来乍到challengesvg.svg";
+  static const String centurion = "assets/images/svg/勋章整体centurionsvg.svg";
+  static const String trailblazer = "assets/images/svg/小试身手trailblazersvg.svg";
+  static const String explorer = "assets/images/svg/有人喜欢我explorersvg.svg";
+    static const String consistent = "assets/images/svg/白银consistentSvg.svg";
+  static const String guardian = "assets/images/svg/编组 2guardiansvg.svg";
+  static const String achiever = "assets/images/svg/要有爱achieversvg.svg";
+  static const String conqueror = "assets/images/svg/还是咸鱼conquerorsvg.svg";
+
   static const String pngloginBagde = "assets/images/png/loginbadge.png";
   static const String pngGoldCoin = "assets/images/png/coin_imggoldcoin.png";
   static const String pngwinner = "assets/images/png/winnerpng.png";

@@ -4,7 +4,8 @@ class GameBadge {
   String? description;
   String? iconPath;
   int? requiredStreak; // unlock when streak >= value
-  bool unlockedAt;
+  bool unlocked; // flag
+  DateTime? unlockedTime; // timestamp when it was unlocked
 
   GameBadge({
     this.id,
@@ -12,7 +13,8 @@ class GameBadge {
     this.description,
     this.iconPath,
     this.requiredStreak,
-    this.unlockedAt = false,
+    this.unlocked = false,
+    this.unlockedTime,
   });
 
   factory GameBadge.fromJson(Map<String, dynamic> json) => GameBadge(
@@ -21,7 +23,10 @@ class GameBadge {
         description: json['description'] as String?,
         iconPath: json['iconPath'] as String?,
         requiredStreak: json['requiredStreak'] as int?,
-        unlockedAt: json['unlocked'] == null ? false : json['unlocked'] as bool,
+        unlocked: json['unlocked'] == null ? false : json['unlocked'] as bool,
+        unlockedTime: json['unlockedTime'] != null
+            ? DateTime.tryParse(json['unlockedTime'] as String)
+            : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -30,6 +35,7 @@ class GameBadge {
         'description': description,
         'iconPath': iconPath,
         'requiredStreak': requiredStreak,
-        'unlocked': unlockedAt,
+        'unlocked': unlocked,
+        'unlockedTime': unlockedTime?.toIso8601String(),
       };
 }

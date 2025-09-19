@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
+import 'package:smart_habit_tracker/Authentication/user_model.dart';
+import 'package:smart_habit_tracker/Habits/pages.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_view.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
@@ -17,7 +20,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late AnimationController _animationController;
-  //  final user = FirebaseAuth.instance.currentUser;
+   final user = User;
 
   @override
   void initState() {
@@ -28,11 +31,11 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _animationController.forward();
     Future.delayed(Duration(seconds: 3), () {
-      // if (user == null) {
-      //   Get.to(SignInScreen());
-      // } else {
-      //   Get.offAll(Home());
-      // }
+      if (user != null) {
+        Get.to(SignInScreen());
+      } else {
+        Get.offAll(Pages());
+      }
       Get.offAll(() => OnboardingScreen());
     });
   }

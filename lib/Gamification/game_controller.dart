@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Gamification/badges.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_service.dart';
@@ -6,6 +7,7 @@ import 'package:smart_habit_tracker/Gamification/game_log.dart';
 import 'dart:math';
 
 import 'package:smart_habit_tracker/Gamification/game_repository.dart';
+import 'package:smart_habit_tracker/Gamification/milestone.dart';
 import 'package:smart_habit_tracker/utils/app_constant.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
@@ -17,6 +19,9 @@ class GameController extends GetxController {
 
   final dailyClaim = Rx<DailyClaim?>(null);
   final logs = <GameLog>[].obs;
+ // reactive lists for badges and milestones
+  final badges = <GameBadge>[].obs;
+  final milestones = <Milestone>[].obs;
 
   final totalPoints = 0.obs;
   final unlockedBadges = <String>[].obs;
@@ -24,15 +29,38 @@ class GameController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+
     _loadFromRepo();
   }
 
+  // Future<void> _loadFromRepo() async {
+  //   dailyClaim.value = await _repo.loadDailyClaim();
+  //   logs.assignAll(await _repo.loadLogs());
+  //   _recalculateTotals();
+  // //  await _syncUnlocks();
+  // }
   Future<void> _loadFromRepo() async {
-    dailyClaim.value = await _repo.loadDailyClaim();
-    logs.assignAll(await _repo.loadLogs());
-    _recalculateTotals();
-  //  await _syncUnlocks();
+  dailyClaim.value = await _repo.loadDailyClaim();
+  logs.assignAll(await _repo.loadLogs());
+
+  final savedBadges = await _repo.loadBadges();
+  final savedMilestones = await _repo.loadMilestones();
+
+  if (savedBadges.isNotEmpty) {
+    badges.assignAll(savedBadges);
+  } else {
+    badges.assignAll(AppConstants.initialBadges);
   }
+
+  if (savedMilestones.isNotEmpty) {
+    milestones.assignAll(savedMilestones);
+  } else {
+    milestones.assignAll(AppConstants.initialMilestones);
+  }
+
+  _recalculateTotals();
+}
+
 
 
  // ------------------- Computed getters -------------------
@@ -207,55 +235,128 @@ checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
     });
   }  
 
-void checkForAchievements(int currentStreak, int totalPoints) async {
+// void checkForAchievements(int currentStreak, int totalPoints) async {
+//   final now = DateTime.now();
+
+//  //🔹 Check badges (streak-based)
+//     for (var badge in badges) { // Use the reactive badges list
+//       if (!badge.unlocked && currentStreak  >= (badge.requiredStreak ?? 0)) {
+//         badge.unlocked = true;
+//         badge.unlockedTime = now;
+
+//         // ✅ Add 100 points for unlocking badge
+//         final log = GameLog(
+//           id: _generateId(),
+//           date: now,
+//           source: 'badge_unlock',
+//           points: 100,
+//         );
+//         logs.add(log);
+//         await _repo.saveLogs(logs);
+
+//         // ✅ Persist the updated badges list
+//         await _repo.saveBadges(badges.toList());
+
+//         _recalculateTotals();
+
+//         await Get.dialog(
+//           AchievementOverlay(
+//             title: "New Badge Unlocked!",
+//             message: badge.title ?? '',
+//             animatedSvg: badge.iconPath ?? '',
+//             secondarySvg: AppImages.pngGoldCoin,
+//             points: 100,
+//           ),
+//           barrierDismissible: false,
+//         );
+//       }
+//     }
+
+//     // 🔹 Check milestones (points-based)
+//     for (var milestone in milestones) { // Use the reactive milestones list
+//       if (!milestone.unlocked && totalPoints >= (milestone.requiredPoints ?? 0)) {
+//         milestone.unlocked = true;
+//         milestone.unlockedTime = now;
+        
+//         // ✅ Add 100 points for unlocking milestone
+//         final log = GameLog(
+//           id: _generateId(),
+//           date: now,
+//           source: 'milestone_unlock',
+//           points: 100,
+//         );
+//         logs.add(log);
+//         await _repo.saveLogs(logs);
+        
+//         // ✅ Persist the updated milestones list
+//         await _repo.saveMilestones(milestones.toList());
+
+//         _recalculateTotals();
+
+//         await Get.dialog(
+//           AchievementOverlay(
+//             title: "New Milestone Unlocked!",
+//             message: milestone.title ?? '',
+//             animatedSvg: milestone.iconPath ?? '',
+//             secondarySvg: AppImages.pngGoldCoin,
+//             points: 100,
+//           ),
+//           barrierDismissible: false,
+//         );
+//       }
+//     }
+// }
+
+Future<void> checkForAchievements(int currentStreak, int totalPoints) async {
   final now = DateTime.now();
+  bool badgesUpdated = false;
+  bool milestonesUpdated = false;
 
-  // 🔹 Check badges (streak-based)
-  for (var badge in AppConstants.initialBadges) {
-    if (!badge.unlockedAt && currentStreak == badge.requiredStreak) {
-      badge.unlockedAt = true;
+  // 🔹 Badges
+  for (var badge in badges) {
+    if (!badge.unlocked && currentStreak >= (badge.requiredStreak ?? 0)) {
+      badge.unlocked = true;
+      badge.unlockedTime = now;
+      badgesUpdated = true;
 
-      // ✅ Add 100 points for unlocking badge
       final log = GameLog(
         id: _generateId(),
         date: now,
-        source: 'badge_unlock',
+        source: 'badge_unlock:${badge.id}',
         points: 100,
       );
       logs.add(log);
-      await _repo.saveLogs(logs);
-      _recalculateTotals();
 
-     await Get.dialog(
+      await Get.dialog(
         AchievementOverlay(
           title: "New Badge Unlocked!",
           message: badge.title ?? '',
           animatedSvg: badge.iconPath ?? '',
           secondarySvg: AppImages.pngGoldCoin,
-          points: 100, // show earned points
+          points: 100,
         ),
         barrierDismissible: false,
       );
     }
   }
 
-  // 🔹 Check milestones (points-based)
-  for (var milestone in AppConstants.initialMilestones) {
-    if (!milestone.unlockedAt && totalPoints == milestone.requiredPoints) {
-      milestone.unlockedAt = true;
+  // 🔹 Milestones
+  for (var milestone in milestones) {
+    if (!milestone.unlocked &&
+        totalPoints >= (milestone.requiredPoints ?? 0)) {
+      milestone.unlocked = true;
+      milestone.unlockedTime = now;
+      milestonesUpdated = true;
 
-      // ✅ Add 100 points for unlocking milestone
       final log = GameLog(
         id: _generateId(),
         date: now,
-        source: 'milestone_unlock',
+        source: 'milestone_unlock:${milestone.id}',
         points: 100,
       );
       logs.add(log);
-      await _repo.saveLogs(logs);
-      _recalculateTotals();
 
-    await Get.dialog(
+      await Get.dialog(
         AchievementOverlay(
           title: "New Milestone Unlocked!",
           message: milestone.title ?? '',
@@ -267,70 +368,22 @@ void checkForAchievements(int currentStreak, int totalPoints) async {
       );
     }
   }
+
+  // 🔹 Persist everything at once
+  if (badgesUpdated) await _repo.saveBadges(badges.toList());
+  if (milestonesUpdated) await _repo.saveMilestones(milestones.toList());
+  if (badgesUpdated || milestonesUpdated) {
+    await _repo.saveLogs(logs);
+    _recalculateTotals();
+  }
 }
 
 
+// game_controller.dart
+
+
 
 }
-
-// extension WeeklyStats on GameController {
-//   /// Get start (Sunday) and end (Saturday) of current week
-//   Map<String, DateTime> _weekRange() {
-//     final now = DateTime.now();
-//     final todayIndex = now.weekday % 7; // Sun=0, Mon=1, ..., Sat=6
-//     final sunday = DateTime(now.year, now.month, now.day)
-//         .subtract(Duration(days: todayIndex));
-//     final saturday = sunday.add(const Duration(days: 6));
-//     return {"sunday": sunday, "saturday": saturday};
-//   }
-
-//   /// ✅ Total points earned this week
-//   int get weeklyTotal {
-//     final range = _weekRange();
-//     return logs.where((log) {
-//       final d = log.date;
-//       if (d == null) return false;
-//       final date = DateTime(d.year, d.month, d.day);
-//       return !date.isBefore(range["sunday"]!) &&
-//              !date.isAfter(range["saturday"]!);
-//     }).fold(0, (sum, log) => sum + (log.points ?? 0));
-//   }
-
-//   /// ✅ Points earned yesterday
-//   int get yesterdayPoints {
-//     final now = DateTime.now();
-//     final yesterday = DateTime(now.year, now.month, now.day - 1);
-//     final key = '${yesterday.year}-${yesterday.month}-${yesterday.day}';
-//     return logs.where((log) {
-//       final d = log.date;
-//       if (d == null) return false;
-//       final k = '${d.year}-${d.month}-${d.day}';
-//       return k == key;
-//     }).fold(0, (sum, log) => sum + (log.points ?? 0));
-//   }
-
-//   /// ✅ Compare today vs yesterday
-//   int get todayVsYesterday => todayPoints - yesterdayPoints;
-
-//   /// ✅ Number of active days this week (days with ≥ 1 log entry)
-//   int get activeDaysThisWeek {
-//     final range = _weekRange();
-//     final days = <String>{};
-
-//     for (var log in logs) {
-//       if (log.date == null) continue;
-//       final d = DateTime(log.date!.year, log.date!.month, log.date!.day);
-//       if (!d.isBefore(range["sunday"]!) && !d.isAfter(range["saturday"]!)) {
-//         days.add('${d.year}-${d.month}-${d.day}');
-//       }
-//     }
-
-//     return days.length;
-//   }
-
-//   /// ✅ Days left to make a perfect 7-day week
-//   int get daysLeftForPerfectWeek => 7 - activeDaysThisWeek;
-// }
 
 
 extension GameControllerStats on GameController {

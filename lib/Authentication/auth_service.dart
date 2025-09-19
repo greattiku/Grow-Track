@@ -67,7 +67,7 @@ Future<SignUpResponse> signUp(User user) async {
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(user.toJson()),
         )
-        .timeout(const Duration(seconds: 5));
+       .timeout(const Duration(seconds: 20));
 
     print("✅ Response status: ${response.statusCode}");
     print("✅ Raw response body: ${response.body}");
@@ -105,8 +105,8 @@ Future<SignUpResponse> signUp(User user) async {
             Uri.parse("$baseUrl/auth/login"),
             headers: {"Content-Type": "application/json"},
             body: jsonEncode({"email": email, "password": password}),
-          )
-          .timeout(const Duration(seconds: 15));
+          );
+          //.timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 

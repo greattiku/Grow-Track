@@ -62,6 +62,8 @@ class AppColors {
   static const Color secondaryTextLight = Color(0XFF60646C);
   static const Color disabledOnLightSurface = Color(0XFFCCCCCC);
   static const Color SecondryTextDark = Color(0XFF6888E5);
+  static const Color darkSurfce = Color(0XFF303236);
+  static const Color lightSurface = Color(0XFFCCCCCC);
 }
 
 final lightTheme = ThemeData(
@@ -70,7 +72,7 @@ final lightTheme = ThemeData(
   colorScheme: const ColorScheme.light(
     primary: AppColors.primary,
     secondary: AppColors.borderLight,
-    // background: AppColors.light10,
+    surfaceContainer: AppColors.lightSurface,
     surface: AppColors.whiteTextColor,
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.blackTextColor,
@@ -160,7 +162,7 @@ final darkTheme = ThemeData(
   colorScheme: const ColorScheme.dark(
     primary: AppColors.primary,
     secondary: AppColors.borderDark,
-    //background: AppColors.blackTextColor,
+    surfaceContainer: AppColors.darkSurfce,
     surface: AppColors.whiteTextColor,
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.whiteTextColor,

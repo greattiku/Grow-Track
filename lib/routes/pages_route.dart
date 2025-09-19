@@ -1,6 +1,10 @@
 // lib/routes/pages.dart
 
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Profile/account_aboutus.dart';
+import 'package:smart_habit_tracker/Profile/account_privacy.dart';
+import 'package:smart_habit_tracker/Profile/account_settings.dart';
+import 'package:smart_habit_tracker/Profile/support.dart';
 import 'package:smart_habit_tracker/bindings.dart';
 import 'package:smart_habit_tracker/Authentication/forgot_password.dart';
 import 'package:smart_habit_tracker/Authentication/otp.dart';
@@ -119,6 +123,25 @@ class AppPages {
       page: () => PointHistoryScreen(),
       binding: AppBindings(),
     ),
-    // You can easily add new routes here
+            GetPage(
+      name: Routes.aboutUs,
+      page: () => AccountAboutus(),
+      binding: AppBindings(),
+    ),
+                GetPage(
+      name: Routes.privacyPolicy,
+      page: () => AccountPrivacy(),
+      binding: AppBindings(),
+    ),
+                GetPage(
+      name: Routes.settings,
+      page: () => AccountSettings(),
+      binding: AppBindings(),
+    ),
+                GetPage(
+      name: Routes.support,
+      page: () => AccountSupport(),
+      binding: AppBindings(),
+    ),
   ];
 }
