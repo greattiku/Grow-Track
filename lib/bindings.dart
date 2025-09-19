@@ -6,6 +6,7 @@ import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dar
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 
 import 'Habits/repos/habit_repository.dart';

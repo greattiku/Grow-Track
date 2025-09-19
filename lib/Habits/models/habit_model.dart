@@ -6,8 +6,8 @@ class Habit {
   final String? description;
   final HabitFrequency frequency;
   final DateTime reminderTime;
-  final String measurement;
-  final int targetAmount;
+  final String? measurement;
+  final int? targetAmount;
   final String? reminderMessage;
   //final bool completed;
   //final DateTime lastReset;
@@ -26,8 +26,8 @@ class Habit {
     this.description,
     required this.frequency,
     required this.reminderTime,
-    required this.measurement,
-    required this.targetAmount,
+    this.measurement,
+    this.targetAmount,
     this.reminderMessage,
     //this.completed = false,
     //DateTime? lastReset,

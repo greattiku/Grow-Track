@@ -122,7 +122,7 @@ class HomePage extends StatelessWidget {
             final record = habitCtrl.currentRecords[habit.id];
             final progress = record == null
                 ? 0.0
-                : habitCtrl.progressPercent(record, habit.targetAmount);
+                : habitCtrl.progressPercent(record, habit.targetAmount ?? 0);
             // final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
             //   habit.id,
             //   () => TextEditingController(
@@ -185,7 +185,7 @@ class HomePage extends StatelessWidget {
                                     habit.title,
                                     style: Theme.of(
                                       context,
-                                    ).textTheme.labelLarge,
+                                    ).textTheme.titleMedium,
                                   ),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
@@ -212,10 +212,10 @@ class HomePage extends StatelessWidget {
                               ),
                             ),
                             Text(
-                                     "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
+                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement?? ''}",
                                    style: Theme.of(
                                        context,
-                                     ).textTheme.bodySmall,
+                                     ).textTheme.bodyMedium,
                                   ),
                           ],
                         ),
@@ -451,45 +451,43 @@ class HomePage extends StatelessWidget {
                         const SizedBox(height: 10),
 
                         // Bottom row starts
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.trending_up, size: 12),
-                                Text(
-                                  "${record?.streakCount ?? 0} "
-                                  "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 30),
-                            Row(
-                              children: [
-                                Icon(Icons.star, size: 12),
-                                Text(
-                                  "${record?.points ?? 0} pts",
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 30),
-                            Row(
-                              children: [
-                                Icon(Icons.calendar_today, size: 12),
-                                Text(
-                                  habitCtrl.frequency.value.name[0]
-                                          .toUpperCase() +
-                                      habitCtrl.frequency.value.name.substring(
-                                        1,
-                                      ),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.start,
+                        //   children: [
+                        //     Row(
+                        //       children: [
+                        //         Icon(Icons.trending_up, size: 12),
+                        //         Text(
+                        //           "${record?.streakCount ?? 0} "
+                        //           "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
+                        //           style: Theme.of(context).textTheme.bodySmall,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     const SizedBox(width: 30),
+                        //     Row(
+                        //       children: [
+                        //         Icon(Icons.star, size: 12),
+                        //         Text(
+                        //           "${record?.points ?? 0} pts",
+                        //           style: Theme.of(context).textTheme.bodySmall,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     const SizedBox(width: 30),
+                        //     Row(
+                        //       children: [
+                        //         Icon(Icons.calendar_today, size: 12),
+                        //         Text(
+                        //           habit.frequency.name[0]
+                        //               .toUpperCase() +
+                        //               habit.frequency.name.substring(1),
+                        //           style: Theme.of(context).textTheme.bodySmall,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ],
+                        // ),
                       ],
                     ),
                   ),

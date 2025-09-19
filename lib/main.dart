@@ -38,7 +38,11 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
+<<<<<<< HEAD
       initialRoute: Routes.splashScreen,
+=======
+      initialRoute: Routes.habitPreselection,
+>>>>>>> a107f97ba60f985666c7b0f6bd5a11454fcaad2e
       getPages: AppPages.routes,
     );
   }
