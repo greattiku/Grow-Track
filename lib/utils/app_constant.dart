@@ -9,14 +9,14 @@ class AppConstants {
       id: 'rookie',
       title: 'Rookie',
       description: '1-day streak',
-      iconPath: AppImages.pngRookie,
+      iconPath: AppImages.rookieBadge,
       requiredStreak: 1,
     ),
     GameBadge(
       id: 'kickstarter',
       title: 'Kickstarter',
       description: '3-day streak',
-      iconPath: AppImages.pngkickstarter,
+      iconPath: AppImages.rookieBadge,
       requiredStreak: 3,
     ),
     GameBadge(
@@ -261,4 +261,5 @@ class AppConstants {
       requiredPoints: 4650,
     ),
   ];
+  
 }

@@ -6,7 +6,6 @@ import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
-
 class DailyClaimScreen extends StatelessWidget {
   DailyClaimScreen({super.key});
 
@@ -20,117 +19,129 @@ class DailyClaimScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: SafeArea(
-          child: Obx(() {
-            final claim = ctrl.dailyClaim.value;
-            final currentDay = claim?.currentDay ?? 0;
-            final streak = claim?.consecutiveDays ?? 0;
-            final lastClaim = claim?.lastClaimedAt;
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () {
+            Get.back();
+          },
+          icon: Icon(Icons.arrow_back),
+          color: Theme.of(context).colorScheme.onSecondary,
+        ),
+        backgroundColor: Colors.transparent,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SafeArea(
+            child: Obx(() {
+              final claim = ctrl.dailyClaim.value;
+              final currentDay = claim?.currentDay ?? 0;
+              final streak = claim?.consecutiveDays ?? 0;
+              final lastClaim = claim?.lastClaimedAt;
 
-            final alreadyClaimedToday =
-                lastClaim != null &&
-                DateTime(lastClaim.year, lastClaim.month, lastClaim.day) ==
-                    DateTime(today.year, today.month, today.day);
+              final alreadyClaimedToday =
+                  lastClaim != null &&
+                  DateTime(lastClaim.year, lastClaim.month, lastClaim.day) ==
+                      DateTime(today.year, today.month, today.day);
 
-            final checked = ctrl.weekChecked();
+              final checked = ctrl.weekChecked();
 
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SvgPicture.asset(AppImages.fire, height: 150,),
-                Text(
-                  '$streak',
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  'Day Streak',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Row: week boxes Sun - Sat
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(7, (i) {
-                      final isChecked = checked[i];
-                      return _buildDayBox(context, days[i], isChecked);
-                    }),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-                Text(
-                  alreadyClaimedToday
-                      ? 'Wow! You have made it $streak perfect streaks in a row'
-                      : 'Claim your daily reward!',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 200),
-
-                // Claim button
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  onPressed: alreadyClaimedToday
-                      ? null
-                      : () async {
-                          try {
-                            await ctrl.claimDaily();
-                            
-                            showAchievementOverlay();
-                          } catch (e) {
-                            Get.snackbar(
-                              'Claim Failed',
-                              e.toString(),
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                          }
-                        },
-                  child: Text(
-                    alreadyClaimedToday
-                        ? 'Already claimed'
-                        : 'Claim Login Reward',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.surface,
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SvgPicture.asset(AppImages.fire, height: 150),
+                  Text(
+                    '$streak',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-
-                const SizedBox(height: 12),
-                Text(
-                  'Miss a day and your streak resets. Badges remain unlocked.',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.secondary,
-                    fontSize: 12,
+                  Text(
+                    'Day Streak',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                ),
+                  const SizedBox(height: 16),
 
-                const SizedBox(height: 8),
-                Text(
-                  'Last claimed: ${lastClaim != null ? formatDateWithSuffix(lastClaim.toLocal()) : "Not yet"}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.secondary,
+                  // Row: week boxes Sun - Sat
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(7, (i) {
+                        final isChecked = checked[i];
+                        return _buildDayBox(context, days[i], isChecked);
+                      }),
+                    ),
                   ),
-                ),
-              ],
-            );
-          }),
+
+                  const SizedBox(height: 12),
+                  Text(
+                    alreadyClaimedToday
+                        ? 'Wow! You have made it $streak perfect streaks in a row'
+                        : 'Claim your daily reward!',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 200),
+
+                  // Claim button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: alreadyClaimedToday
+                        ? null
+                        : () async {
+                            try {
+                              await ctrl.claimDaily();
+
+                              showAchievementOverlay();
+                            } catch (e) {
+                              Get.snackbar(
+                                'Claim Failed',
+                                e.toString(),
+                                snackPosition: SnackPosition.BOTTOM,
+                              );
+                            }
+                          },
+                    child: Text(
+                      alreadyClaimedToday
+                          ? 'Already claimed'
+                          : 'Claim Login Reward',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+                  Text(
+                    'Miss a day and your streak resets. Badges remain unlocked.',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.secondary,
+                      fontSize: 12,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const SizedBox(height: 8),
+                  Text(
+                    'Last claimed: ${lastClaim != null ? formatDateWithSuffix(lastClaim.toLocal()) : "Not yet"}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
         ),
       ),
     );
@@ -166,7 +177,6 @@ class DailyClaimScreen extends StatelessWidget {
     );
   }
 }
-
 
 class AchievementOverlay extends StatefulWidget {
   final String title;
@@ -225,12 +235,24 @@ class _AchievementOverlayState extends State<AchievementOverlay>
       curve: Curves.easeIn,
     );
 
-    // Start badge first, then text after
+
+  // 🔥 Delay until widget is fully built, then start animations fresh
+  Future.microtask(() {
+    _mainController.reset();
+    _delayedController.reset();
+
     _mainController.forward().whenComplete(() {
       Future.delayed(const Duration(milliseconds: 100), () {
-        _delayedController.forward();
+        if (mounted) _delayedController.forward();
       });
     });
+  });
+    // Start badge first, then text after
+    // _mainController.forward().whenComplete(() {
+    //   Future.delayed(const Duration(milliseconds: 100), () {
+    //     _delayedController.forward();
+    //   });
+    // });
   }
 
   @override
@@ -253,7 +275,15 @@ class _AchievementOverlayState extends State<AchievementOverlay>
               scale: _scaleAnim,
               child: FadeTransition(
                 opacity: _fadeAnim,
-                child: Image.asset(widget.animatedSvg, height: 300),
+                child: SizedBox(
+  height: 300,
+  width: 300,
+  child: SvgPicture.asset(
+    widget.animatedSvg,
+    fit: BoxFit.contain, // or BoxFit.cover if you want it to crop/expand
+  ),
+),
+
               ),
             ),
             const SizedBox(height: 16),
@@ -275,15 +305,6 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     Image.asset(widget.secondarySvg!, height: 60),
                     // const SizedBox(height: 12),
                   ],
-
-                  // const SizedBox(height: 5),
-                  // Text(
-                  //   widget.message,
-                  //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  //     color: Theme.of(context).colorScheme.surface,
-                  //   ),
-                  //   textAlign: TextAlign.center,
-                  // ),
                   if (widget.points != null) ...[
                     const SizedBox(height: 2),
                     Text(
@@ -327,12 +348,12 @@ class _AchievementOverlayState extends State<AchievementOverlay>
 }
 
 // Example usage:
-void showAchievementOverlay() {
-  Get.dialog(
+void showAchievementOverlay() async {
+  await Get.dialog(
     const AchievementOverlay(
       title: 'Your Login Reward',
       message: 'You earned coins for staying consistent!',
-      animatedSvg: AppImages.pngloginBagde, // main badge animates
+      animatedSvg: AppImages.loginBagde, // main badge animates
       secondarySvg: AppImages.pngGoldCoin, // appears later
       points: 100,
     ),
@@ -380,4 +401,3 @@ void showAchievementOverlay() {
 //     ),
 //   );
 // }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
 import 'package:smart_habit_tracker/Gamification/badges.dart';
@@ -44,7 +45,7 @@ class AchievementCard extends StatelessWidget {
           child: Column(
             children: [
               SizedBox(height: 15),
-              Image.asset(iconPath ?? 'assets/placeholder.svg', height: 67),
+              SvgPicture.asset(iconPath ?? 'assets/placeholder.svg', height: 67),
               SizedBox(height: 8),
               Text(
                 title ?? "",
@@ -110,7 +111,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(Icons.arrow_back),
+          icon:  Icon(Icons.arrow_back,color: Theme.of(context).colorScheme.onSecondary,),
         ),
         centerTitle: true,
         title: Text('Achievements', style: theme.textTheme.titleLarge),
