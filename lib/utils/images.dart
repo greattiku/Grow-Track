@@ -8,7 +8,6 @@ class AppImages {
   static const String logo = "assets/images/svg/GrowtrackLogo.svg";
   static const String loader = "assets/images/svg/vectorfourdotloader.svg";
   static const String homeImage = "assets/images/svg/emptyhomepage.svg";
-<<<<<<< HEAD
   static const String goldCoin = "assets/images/svg/coinimggoldcoin.svg";
   static const String rookieBadge = "assets/images/svg/rookie.svg";
   static const String fire = "assets/images/svg/streakfire.svg";
@@ -48,7 +47,6 @@ class AppImages {
   static const String pngRookie = "assets/images/png/rookiepng.png";
   static const String pngkickstarter = "assets/images/png/kickstarterpng.png";
   static const String pngConsistent = "assets/images/png/consistentpng.png";
-=======
   static const String fitness = "assets/images/png/fitness.png";
   static const String meditation = "assets/images/png/meditation.png";
   static const String book = "assets/images/png/book.png";
@@ -57,5 +55,4 @@ class AppImages {
   static const String skill = "assets/images/png/skill.png";
   static const String avatar = "assets/images/png/avatarface.png";
 
->>>>>>> a107f97ba60f985666c7b0f6bd5a11454fcaad2e
 }

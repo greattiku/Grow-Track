@@ -37,69 +37,13 @@ class Pages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    final BottomNavController bottomNavController =
-        Get.find<BottomNavController>();
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(
-            Icons.menu,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        actions: [
-          GestureDetector(
-            onTap: () {},
-            child: Padding(
-              padding: const EdgeInsets.only(right: 25, top: 12),
-              child: Container(
-                padding: EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
-                child: Icon(
-                  Icons.notifications,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Obx(
-        () => IndexedStack(
-          index: bottomNavController.selectedIndex.value,
-          children: pages,
-        ),
-      ),
-      floatingActionButton: Transform.translate(
-        offset: const Offset(0, 28), // tweak: 6–12
-        child: FloatingActionButton(
-          onPressed: () {
-            Get.toNamed(Routes.habitForm);
-=======
 
     final habitCtrl = Get.find<HabitController>();
 
     final BottomNavController bottomNavController = Get.find<BottomNavController>();
 
->>>>>>> a107f97ba60f985666c7b0f6bd5a11454fcaad2e
 
 
-<<<<<<< HEAD
-            // Edit existing habit
-            //Get.to(() => HabitForm(habitToEdit: existingHabit));
-          },
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Icon(Icons.add, size: 30),
-=======
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
@@ -136,7 +80,6 @@ class Pages extends StatelessWidget {
               ),
             )
           ],
->>>>>>> a107f97ba60f985666c7b0f6bd5a11454fcaad2e
         ),
         body: Obx(
               () => IndexedStack(
