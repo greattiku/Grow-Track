@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
@@ -20,6 +21,8 @@ class HabitController extends GetxController {
 
   final _debounceTimers = <String, Timer>{};
 
+  final trackWithGoal = false.obs;
+
   // Form controllers
   final titleCtrl = TextEditingController();
   final descriptionCtrl = TextEditingController();
@@ -27,10 +30,13 @@ class HabitController extends GetxController {
   final targetCtrl = TextEditingController();
   final reminderMessageCtrl = TextEditingController();
 
-  final inputTargetAmountCtrl = <String, TextEditingController>{};
+  final inputTargetAmountCtrl = <String, TextEditingController>{}.obs;
+
+  //final inputTargetAmountCtrl = <String, TextEditingController>{}.obs;
 
   // Reactive form fields
-  final frequency = Rx<HabitFrequency>(HabitFrequency.daily);
+  final frequency = HabitFrequency.daily.obs;
+  //final frequency = Rx<HabitFrequency>(HabitFrequency.daily).obs;
   // Weekly (checkboxes) → weekdays (1 = Mon, 7 = Sun)
   final selectedWeekly = <int>[].obs; // 1 = Mon ... 7 = Sun
   // Monthly (day of the month, e.g. 15)
@@ -56,7 +62,29 @@ class HabitController extends GetxController {
   final habits = <Habit>[].obs;
 
   // Map to hold current period records for quick UI access: habitId -> HabitRecord?
-  final currentRecords = <String, HabitRecord?>{}.obs;
+  final currentRecords = <String, HabitRecord>{}.obs;
+
+  //Derived lists
+  List<Habit> get habitsWithGoal =>
+      habits.where((h) => h.measurement != null && h.targetAmount != null).toList();
+
+  List<Habit> get habitsWithoutGoal =>
+      habits.where((h) => h.measurement == null && h.targetAmount == null).toList();
+
+  Habit? findHabit(String habitId) =>
+      habits.where((h) => h.id == habitId).cast<Habit?>().firstOrNull;
+
+  List<Habit> get dailyHabits =>
+      habits.where((h) => h.frequency == HabitFrequency.daily).toList();
+
+  List<Habit> get weeklyHabits =>
+      habits.where((h) => h.frequency == HabitFrequency.weekly).toList();
+
+  List<Habit> get monthlyHabits =>
+      habits.where((h) => h.frequency == HabitFrequency.monthly).toList();
+
+  // Map to hold current period records for quick UI access: habitId -> HabitRecord?
+  //final currentRecords = <String, HabitRecord?>{}.obs;
 
   // Error messages
   final titleError = RxnString();
@@ -88,7 +116,16 @@ class HabitController extends GetxController {
   void onInit() {
     super.onInit();
     loadHabits();
+    loadRecords();
   }
+
+  Future<void> loadRecords() async{
+    final records = repo.getAllCurrentRecords();
+    currentRecords.assignAll({
+      for (var record in records) record.habitId: record,
+    });
+  }
+
 
   void ensureInputController(Habit habit, [HabitRecord? record]) {
     inputTargetAmountCtrl.putIfAbsent(
@@ -118,9 +155,29 @@ class HabitController extends GetxController {
     }
     for (final h in habits) {
       final record = currentRecords[h.id];
-      ensureInputController(h, record);
+      getInputController(h, record);
     }
   }
+
+  // void loadHabits() async{
+  //   final loaded = repo.getAllHabits();
+  //   habits.assignAll(loaded);
+  //   for (final h in loaded) {
+  //
+  //     final existing = repo.getCurrentRecordForHabit(h.id, DateTime.now());
+  //     if (existing != null) {
+  //       currentRecords[h.id] = await existing;
+  //     } else {
+  //       final newRecord = getOrCreateRecordForNow(h);
+  //       currentRecords[h.id] = newRecord;
+  //     }
+  //   }
+  //   for (final h in habits) {
+  //     final record = currentRecords[h.id];
+  //     //getInputController(h, record);
+  //   }
+  // }
+
   void setFrequency(HabitFrequency value) {
     frequency.value = value;
 
@@ -136,8 +193,15 @@ class HabitController extends GetxController {
     bool valid = true;
 
     titleError.value = titleCtrl.text.trim().isEmpty ? "Title is required" : null;
-    measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
-    targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
+    if (trackWithGoal.value) {
+      measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
+      targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
+    } else {
+      measurementError.value = null;
+      targetError.value = null;
+    }
+    // measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
+    // targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
     startDateError.value = startDate.value == null ? "Start date is required" : null;
     endDateError.value = endDate.value == null ? "End date is required" : null;
     reminderTimeError.value = (pickedDefault.value == null && customTime.value == null) ? "Reminder time is required" : null;
@@ -192,8 +256,10 @@ class HabitController extends GetxController {
       iconCode: iconCtrl.selectedIcon.value.codePoint,
       colorValue: colorCtrl.selectedColor.value?.toARGB32(),
       frequency: frequency.value,
-      measurement: measurementCtrl.text.trim(),
-      targetAmount: int.parse(targetCtrl.text.trim()),
+      measurement: trackWithGoal.value ? measurementCtrl.text.trim() : null,
+      targetAmount: trackWithGoal.value ? int.parse(targetCtrl.text.trim()) : null,
+      // measurement: measurementCtrl.text.trim(),
+      // targetAmount: int.parse(targetCtrl.text.trim()),
       startDate: startDate.value ?? DateTime.now(),
       endDate: endDate.value,
       reminderTime: pickedDefault.value ??
@@ -225,12 +291,55 @@ class HabitController extends GetxController {
   }
 
   /// Clear all form fields and reset to default values
+  // void clearForm() {
+  //   // Clear text controllers
+  //   titleCtrl.clear();
+  //   descriptionCtrl.clear();
+  //   measurementCtrl.clear();
+  //   targetCtrl.clear();
+  //   reminderMessageCtrl.clear();
+  //
+  //   // Reset reactive form fields
+  //   frequency.value = HabitFrequency.daily;
+  //   selectedWeekly.clear();
+  //   selectedMonthlyDay.value = null;
+  //
+  //   // Clear dates
+  //   startDate.value = null;
+  //   endDate.value = null;
+  //
+  //   // Clear reminder times
+  //   pickedDefault.value = null;
+  //   customTime.value = null;
+  //
+  //   // Clear error messages
+  //   titleError.value = null;
+  //   frequencyError.value = null;
+  //   measurementError.value = null;
+  //   targetError.value = null;
+  //   startDateError.value = null;
+  //   endDateError.value = null;
+  //   reminderTimeError.value = null;
+  //
+  //   // Reset icon and color controllers to defaults
+  //   try {
+  //     final iconCtrl = Get.find<IconPickerController>();
+  //     final colorCtrl = Get.find<ColorPickerController>();
+  //
+  //     // Reset to default icon
+  //     iconCtrl.selectedIcon.value = Icons.calendar_today; //preferred default
+  //     // Reset to default color
+  //     colorCtrl.selectedColor.value = const Color(0xFFDAD992); //preferred default
+  //   } catch (e) {
+  //     // Handle case where controllers might not be initialized
+  //     print('Error resetting icon/color controllers: $e');
+  //   }
+  // }
+
   void clearForm() {
     // Clear text controllers
     titleCtrl.clear();
     descriptionCtrl.clear();
-    measurementCtrl.clear();
-    targetCtrl.clear();
     reminderMessageCtrl.clear();
 
     // Reset reactive form fields
@@ -246,6 +355,13 @@ class HabitController extends GetxController {
     pickedDefault.value = null;
     customTime.value = null;
 
+    // ✅ Reset "track with goal" only if it was enabled
+    if (trackWithGoal.value) {
+      trackWithGoal.value = false;
+      measurementCtrl.clear();
+      targetCtrl.clear();
+    }
+
     // Clear error messages
     titleError.value = null;
     frequencyError.value = null;
@@ -260,12 +376,9 @@ class HabitController extends GetxController {
       final iconCtrl = Get.find<IconPickerController>();
       final colorCtrl = Get.find<ColorPickerController>();
 
-      // Reset to default icon
-      iconCtrl.selectedIcon.value = Icons.calendar_today; //preferred default
-      // Reset to default color
-      colorCtrl.selectedColor.value = const Color(0xFFDAD992); //preferred default
+      iconCtrl.selectedIcon.value = Icons.calendar_today; // preferred default
+      colorCtrl.selectedColor.value = const Color(0xFFDAD992); // preferred default
     } catch (e) {
-      // Handle case where controllers might not be initialized
       print('Error resetting icon/color controllers: $e');
     }
   }
@@ -273,8 +386,18 @@ class HabitController extends GetxController {
   void loadHabitForEdit(Habit habit) {
     titleCtrl.text = habit.title;
     descriptionCtrl.text = habit.description ?? '';
-    measurementCtrl.text = habit.measurement;
-    targetCtrl.text = habit.targetAmount.toString();
+    //handle measurement & target optional
+    if (habit.measurement != null && habit.targetAmount != null) {
+      trackWithGoal.value = true; // turn the switch ON
+      measurementCtrl.text = habit.measurement!;
+      targetCtrl.text = habit.targetAmount!.toString();
+    } else {
+      trackWithGoal.value = false; // turn the switch OFF
+      measurementCtrl.clear();
+      targetCtrl.clear();
+    }
+    // measurementCtrl.text = habit.measurement!;
+    // targetCtrl.text = habit.targetAmount!.toString();
     reminderMessageCtrl.text = habit.reminderMessage ?? '';
 
 
@@ -327,8 +450,10 @@ class HabitController extends GetxController {
       iconCode: iconCtrl.selectedIcon.value.codePoint,
       colorValue: colorCtrl.selectedColor.value?.toARGB32(),
       frequency: frequency.value,
-      measurement: measurementCtrl.text.trim(),
-      targetAmount: int.parse(targetCtrl.text.trim()),
+      measurement: trackWithGoal.value ? measurementCtrl.text.trim() : null,
+      targetAmount: trackWithGoal.value ? int.tryParse(targetCtrl.text.trim()) : null,
+      // measurement: measurementCtrl.text.trim(),
+      // targetAmount: int.parse(targetCtrl.text.trim()),
       startDate: startDate.value ?? habit.startDate,
       endDate: endDate.value ?? habit.endDate,
       reminderTime: pickedDefault.value ?? customTime.value ?? habit.reminderTime,
@@ -473,6 +598,26 @@ class HabitController extends GetxController {
     currentRecords.refresh();
   }
 
+  Future<void> toggleDone(HabitRecord record, bool value) async {
+    if (value) {
+      // ✅ user checked → finalize as achieved
+      record.achievedAmount = 1;
+      await finalizeRecord(record, 1);
+    } else {
+      //user unchecked → revoke achievement
+      await finalizeRecord(record, 1, revoke: true);
+      record.achieved = false;
+      record.streakCount = 0;
+      record.points = 0;
+      await repo.upsertRecord(record);
+    }
+
+    habits.refresh();
+    currentRecords[record.habitId] = record;
+    currentRecords.refresh();
+  }
+
+
   /// Replace the record's achievedAmount with [value] (used by the tiny input box).
   /// Value is clamped between 0 and target.
   Future<void> setRecordAmount(HabitRecord record, int value, int target) async {
@@ -519,30 +664,124 @@ class HabitController extends GetxController {
     return (record.achievedAmount / target).clamp(0.0, 1.0).toDouble();
   }
 
+  double calculateProgress(List<HabitRecord> records) {
+    if (records.isEmpty) return 0;
+    final achieved = records.where((r) => r.achieved).length;
+    return achieved / records.length;
+  }
+
+  /// Returns progress history for a given frequency (daily/weekly/monthly)
+  Map<String, List<double>> getProgressHistory(HabitFrequency frequency) {
+    final habitsForFreq = habits.where((h) => h.frequency == frequency).toList();
+
+    final Map<String, List<double>> data = {};
+
+    for (var habit in habitsForFreq) {
+      // All records of this habit, sorted by start date
+      final records = currentRecords.values
+          .where((r) => r.habitId == habit.id)
+          .toList()
+        ..sort((a, b) => a.periodStart.compareTo(b.periodStart));
+
+      // Convert each record into a percentage
+      final List<double> percentages = records.map((r) {
+        final progress = (r.achievedAmount / (habit.targetAmount ?? 1)) * 100;
+        return progress.clamp(0, 100).toDouble(); //cast to double
+      }).toList();
+
+      data[habit.title] = percentages;
+    }
+
+    return data;
+  }
+
+  // double getTabCompletion(HabitFrequency frequency) {
+  //   // Get all records for habits of this frequency
+  //   final records = currentRecords.values
+  //       .where((r) => findHabit(r.habitId)?.frequency == frequency)
+  //       .toList();
+  //
+  //   if (records.isEmpty) return 0;
+  //
+  //   double total = 0;
+  //
+  //   for (var record in records) {
+  //     final habit = findHabit(record.habitId);
+  //     if (habit == null) continue;
+  //
+  //     // Calculate progress % for this record
+  //     // final progress = (record.achievedAmount / habit.targetAmount ?? 1) * 100;
+  //     // total += progress;
+  //
+  //     if (habit.targetAmount != null && habit.targetAmount! > 0) {
+  //       final progress = (record.achievedAmount / habit.targetAmount!) * 100;
+  //       total += progress;
+  //     }
+  //
+  //   }
+  //
+  //   // Return average percentage
+  //   return total / records.length; //average completion %
+  // }
+
   /// Finalize a record when its period ends: make sure achieved flag is set correctly and persist.
-  Future<void> finalizeRecord(HabitRecord record, int target) async {
-    if (record.achievedAmount >= target) {
-      record.achieved = true;
-      record.streakCount += 1;
-      record.points += 10; // ✅ award 10 points per streak
-      // ✅ check the previous record for streak continuation
-      final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
-      if (last != null && last.achieved) {
-        record.streakCount = last.streakCount + 1;
-      } else {
-        record.streakCount = 1;
-      }
-    } else {
+  // Future<void> finalizeRecord(HabitRecord record, int target) async {
+  //   if (record.achievedAmount >= target) {
+  //     record.achieved = true;
+  //     record.streakCount += 1;
+  //     record.points = 10; //award 10 points per streak
+  //     //check the previous record for streak continuation
+  //     final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
+  //     if (last != null && last.achieved) {
+  //       record.streakCount = last.streakCount + 1;
+  //     } else {
+  //       record.streakCount = 1;
+  //     }
+  //   } else {
+  //     record.achieved = false;
+  //     record.streakCount = 0;
+  //     //record.points = 0;
+  //   }
+  //
+  //   await repo.upsertRecord(record);
+  //   currentRecords[record.habitId] = record;
+  //   currentRecords.refresh();
+  // }
+
+  Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false}) async {
+    if (revoke) {
+      // 🔄 Revoke achievement
       record.achieved = false;
+      record.achievedAmount = 0;
       record.streakCount = 0;
-      //record.points = 0;
+      record.points = 0; // reset awarded points
+    } else {
+      // ✅ Mark as achieved
+      if (record.achievedAmount >= target) {
+        record.achieved = true;
+
+        // check the previous record for streak continuation
+        final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
+        if (last != null && last.achieved) {
+          record.streakCount = last.streakCount + 1;
+        } else {
+          record.streakCount = 1;
+        }
+
+        record.points = 10 * record.streakCount;
+        // 👆 optionally cumulative (10 × streak length)
+        // or just: record.points = 10; if you want fixed award
+      } else {
+        record.achieved = false;
+        record.streakCount = 0;
+        record.points = 0;
+      }
     }
 
     await repo.upsertRecord(record);
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
   }
-
 
 /// Delete a single habit by its ID
 Future<void> deleteHabit(String habitId) async {

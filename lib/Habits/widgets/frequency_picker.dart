@@ -17,7 +17,8 @@ class FrequencyPicker extends StatelessWidget {
         //Frequency dropdown
         Obx(() {
           return DropdownButtonFormField<HabitFrequency>(
-            value: controller.frequency.value,
+              key: ValueKey(controller.frequency.value), // <-- forces recreate on change
+            initialValue: controller.frequency.value,
             isExpanded: true,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -47,7 +48,11 @@ class FrequencyPicker extends StatelessWidget {
             }).toList(),
             onChanged: (val) {
               if (val != null) controller.setFrequency(val);
+              controller.frequencyError.value = null; // <-- clear error immediately
             },
+              // onSaved: (val){
+              //   if (val != null) controller.setFrequency(val);
+              // },
             focusColor: Theme.of(context).colorScheme.onSecondaryContainer // background of dropdown menu
           );
         }),

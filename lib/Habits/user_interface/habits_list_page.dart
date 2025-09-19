@@ -38,10 +38,12 @@ class HabitListPage extends StatelessWidget {
           final record = habitCtrl.currentRecords[habit.id];
           final progress = record == null
               ? 0.0
-              : habitCtrl.progressPercent(record, habit.targetAmount);
+              : habitCtrl.progressPercent(record, habit.targetAmount!);
           final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
             habit.id,
-                () => TextEditingController(text: (record?.achievedAmount ?? 0).toString()),
+                () => TextEditingController(
+              text: (record?.achievedAmount ?? 0).toString(),
+            ),
           );
 
           final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
@@ -103,7 +105,7 @@ class HabitListPage extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall,),
                       IgnorePointer(
                         child: Checkbox(
-                          value: (record?.achievedAmount ?? 0) >= habit.targetAmount,
+                          value: (record?.achievedAmount ?? 0) >= habit.targetAmount!,
                           onChanged: (_) {}, // placeholder
                           visualDensity: VisualDensity.compact,
                         ),
@@ -166,7 +168,7 @@ class HabitListPage extends StatelessWidget {
                   GestureDetector(
                     onTap: record == null
                         ? null
-                        : () => habitCtrl.decrementRecord(record, habit.targetAmount),
+                        : () => habitCtrl.decrementRecord(record, habit.targetAmount!),
                     child: Container(
                       padding: EdgeInsets.all(2),
                       decoration: BoxDecoration(
@@ -189,7 +191,7 @@ class HabitListPage extends StatelessWidget {
                       onSubmitted: (val) async{
                         final parsed = int.tryParse(val) ?? 0;
                         if (record != null) {
-                          habitCtrl.setRecordAmount(record, parsed, habit.targetAmount);
+                          habitCtrl.setRecordAmount(record, parsed, habit.targetAmount!);
                           //await habitCtrl.finalizeRecord(record, habit.targetAmount);
                         }
                       },
@@ -198,7 +200,7 @@ class HabitListPage extends StatelessWidget {
                   GestureDetector(
                     onTap: record == null
                       ? null
-                      : () => habitCtrl.incrementRecord(record, habit.targetAmount),
+                      : () => habitCtrl.incrementRecord(record, habit.targetAmount!),
                     child: Container(
                       padding: EdgeInsets.all(2),
                       decoration: BoxDecoration(

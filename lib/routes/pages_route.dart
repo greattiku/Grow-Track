@@ -9,6 +9,7 @@ import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habit_preselection_page.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
@@ -32,6 +33,7 @@ abstract class Routes {
   static const profile = '/profile';
   static const cardStreak = '/cardStreak'; // Example of adding more routes
   static const loader = '/loader';
+  static const habitPreselection = '/habitPreselection';
 }
 
 class AppPages {
@@ -50,6 +52,11 @@ class AppPages {
       name: Routes.habitForm,
       page: () => HabitForm.fromRoute(), // Use the .fromRoute() constructor so that we can edit form page
       binding: AppBindings(), // Bindings are defined per route
+    ),
+    GetPage(
+      name: Routes.habitPreselection,
+      page: () => HabitPreselectionPage(),
+      binding: AppBindings(),
     ),
     // GetPage(
     //   name: Routes.home,

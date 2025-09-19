@@ -153,6 +153,7 @@ class ReminderTimePicker extends StatelessWidget {
 
                     controller.customTime.value =
                         DateTime(0, 1, 1, newHour, custom.minute);
+                    //controller.reminderTimeError.value = null;
                   }
                   controller.pickedDefault.value = null;
                 },

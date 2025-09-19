@@ -29,17 +29,49 @@ class HabitForm extends StatelessWidget {
     final bool isEditing = habitToEdit != null;
 
     // Initialize form with existing data if editing - using GetX reactive approach
-    if (isEditing) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    // if (isEditing) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     habitCtrl.loadHabitForEdit(habitToEdit!);
+    //   });
+    // }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isEditing) {
+        // Check if we have arguments with a pre-filled title
+        final args = Get.arguments;
+        if (args != null && args['preFilledTitle'] != null) {
+          final preFilledTitle = args['preFilledTitle'] as String;
+          // Only set if the title field is currently empty
+          if (habitCtrl.titleCtrl.text.isEmpty ||
+              habitCtrl.titleCtrl.text != preFilledTitle) {
+            habitCtrl.titleCtrl.text = preFilledTitle;
+          }
+        }
+      } else {
+        // Existing edit logic
         habitCtrl.loadHabitForEdit(habitToEdit!);
-      });
-    }
+      }
+    });
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         leading: IconButton(
           onPressed: () {
+
+            // Check if we came from habit selection
+            final args = Get.arguments;
+            final fromHabitSelection = args != null && args['fromHabitSelection'] == true;
+
+            if (fromHabitSelection) {
+              // We came from habit selection, go to home
+              Get.offAllNamed(Routes.pages); // or Get.offAllNamed(Routes.pages);
+            } else {
+              // Normal back navigation
+              Get.back();
+            }
+
+            //Get.until((route) => Get.currentRoute == Routes.pages);
             Get.back();
           },
           icon: Icon(Icons.arrow_back),
@@ -71,6 +103,11 @@ class HabitForm extends StatelessWidget {
             CustomTextfield(
               controller: habitCtrl.titleCtrl,
               hintText: 'Give a title to your habit',
+              onChanged: (value) {
+                if (habitCtrl.titleError.value != null && value.isNotEmpty) {
+                  habitCtrl.titleError.value = null; // clear error as soon as user types
+                }
+              },
             ),
             const SizedBox(height: 30),
             Text(
@@ -116,69 +153,143 @@ class HabitForm extends StatelessWidget {
             //Frequency Dropdown
             FrequencyPicker(controller: habitCtrl),
             const SizedBox(height: 30),
-            Text(
-              'Track with a Goal',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
+            Obx(() => SwitchListTile(
+              contentPadding: EdgeInsets.only(left: 1),
+              title: Text(
+                'Track with a Goal',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSecondary,
+                ),
               ),
-            ),
+              value: habitCtrl.trackWithGoal.value,
+              onChanged: (val) => habitCtrl.trackWithGoal.value = val,
+            )),
+            // Text(
+            //   'Track with a Goal',
+            //   style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSecondary,
+            //   ),
+            // ),
             const SizedBox(height: 8),
-            Text(
-              'Track your progress with a measurable target',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            Text(
-              '(e.g., 8 cups, 30 minutes, 50 reps)',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 30),
-            Text(
-              'Measurement Unit (What are you measuring?)',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
-              ),
-            ),
-            SizedBox(height: 5),
             Obx((){
-              return habitCtrl.measurementError.value != null
-                  ? Text(
-                habitCtrl.measurementError.value!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              )
-                  : SizedBox();}
-            ),
-            CustomTextfield(
-              controller: habitCtrl.measurementCtrl,
-              hintText: 'e.g., cups, minutes, reps',
-            ),
-            const SizedBox(height: 30),
-            Text(
-              'Target Amount (How much do you want to do?)',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
-              ),
-            ),
-            SizedBox(height: 5),
-            Obx((){
-              return habitCtrl.targetError.value != null
-                  ? Text(
-                habitCtrl.targetError.value!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              )
-                  : SizedBox();}
-            ),
-            CustomTextfield(
-              controller: habitCtrl.targetCtrl,
-              hintText: 'e.g., 8, 30, 50',
-            ),
+              if (!habitCtrl.trackWithGoal.value) return SizedBox.shrink();
+              return Column(
+                children: [
+                  Text(
+                    'Track your progress with a measurable target e.g., 8 cups, 30 minutes, 50 reps',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  // Text(
+                  //   '(e.g., 8 cups, 30 minutes, 50 reps)',
+                  //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  //     color: Theme.of(context).colorScheme.onSurface,
+                  //   ),
+                  // ),
+                  const SizedBox(height: 30),
+                  Text(
+                    'Measurement Unit (What are you measuring?)',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Obx((){
+                    return habitCtrl.measurementError.value != null
+                        ? Text(
+                      habitCtrl.measurementError.value!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                        : SizedBox();
+                  }),
+                  CustomTextfield(
+                    controller: habitCtrl.measurementCtrl,
+                    hintText: 'e.g., cups, minutes, reps',
+                  ),
+                  const SizedBox(height: 30),
+                  Text(
+                    'Target Amount (How much do you want to do?)',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Obx((){
+                    return habitCtrl.targetError.value != null
+                        ? Text(
+                      habitCtrl.targetError.value!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                        : SizedBox();}
+                  ),
+                  CustomTextfield(
+                    controller: habitCtrl.targetCtrl,
+                    hintText: 'e.g., 8, 30, 50',
+                  ),
+                ],
+              );
+            }),
+            // Text(
+            //   'Track your progress with a measurable target',
+            //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSurface,
+            //   ),
+            // ),
+            // Text(
+            //   '(e.g., 8 cups, 30 minutes, 50 reps)',
+            //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSurface,
+            //   ),
+            // ),
+            // const SizedBox(height: 30),
+            // Text(
+            //   'Measurement Unit (What are you measuring?)',
+            //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSecondary,
+            //   ),
+            // ),
+            // SizedBox(height: 5),
+            // Obx((){
+            //   return habitCtrl.measurementError.value != null
+            //       ? Text(
+            //     habitCtrl.measurementError.value!,
+            //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            //       color: Theme.of(context).colorScheme.error,
+            //     ),
+            //   )
+            //       : SizedBox();
+            // }),
+            // CustomTextfield(
+            //   controller: habitCtrl.measurementCtrl,
+            //   hintText: 'e.g., cups, minutes, reps',
+            // ),
+            // const SizedBox(height: 30),
+            // Text(
+            //   'Target Amount (How much do you want to do?)',
+            //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSecondary,
+            //   ),
+            // ),
+            // SizedBox(height: 5),
+            // Obx((){
+            //   return habitCtrl.targetError.value != null
+            //       ? Text(
+            //     habitCtrl.targetError.value!,
+            //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            //       color: Theme.of(context).colorScheme.error,
+            //     ),
+            //   )
+            //       : SizedBox();}
+            // ),
+            // CustomTextfield(
+            //   controller: habitCtrl.targetCtrl,
+            //   hintText: 'e.g., 8, 30, 50',
+            // ),
             SizedBox(height: 30),
             Text(
               'Set a Start Day',
@@ -318,7 +429,21 @@ class HabitForm extends StatelessWidget {
                   //
                   // // ✅ Then close the HabitForm page
                   // Get.back();
-                  Get.until((route) => Get.currentRoute == Routes.pages); // final fallback
+
+                  // Check if we came from habit selection
+                  final args = Get.arguments;
+                  final fromHabitSelection = args != null && args['fromHabitSelection'] == true;
+
+                  if (fromHabitSelection) {
+                    // We came from habit selection, go to home
+                    Get.offAllNamed(Routes.pages); // or Get.offAllNamed(Routes.pages);
+                  } else {
+                    // Normal back navigation
+                    Get.until((route) => Get.currentRoute == Routes.pages); // final fallback
+                  }
+
+
+                  //Get.until((route) => Get.currentRoute == Routes.pages); // final fallback
                 } catch (e) {
                   Get.snackbar(
                     'Error',

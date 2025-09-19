@@ -15,6 +15,11 @@ class HabitRepository {
         Habit.fromJson(Map<String, dynamic>.from(element))).toList();
   }
 
+  List<HabitRecord> getAllCurrentRecords() {
+    return _habitRecordBox.values.map((element) =>
+        HabitRecord.fromJson(Map<String, dynamic>.from(element))).toList();
+  }
+
   /// Add a habit
   Future<void> addHabit(Habit habit) async {
     await _habitBox.put(habit.id, habit.toJson());
@@ -54,6 +59,49 @@ class HabitRepository {
       record.achievedAmount = 0;
       record.achieved =  false;
       await _habitRecordBox.put(recordId, record.toJson());
+    }
+  }
+
+  Future<HabitRecord?> getCurrentRecordForHabit(String habitId, DateTime now) async {
+    // Pull all records for this habit
+    final allRecords = _habitRecordBox.values
+        .whereType<Map>() // make sure only maps are processed
+        .map((e) => HabitRecord.fromJson(Map<String, dynamic>.from(e)))
+        .where((record) => record.habitId == habitId)
+        .toList();
+
+    if (allRecords.isEmpty) return null;
+
+    // Look for the one that covers "now"
+    for (final record in allRecords) {
+      final periodEnd = _computePeriodEnd(record); // <-- we’ll define this helper
+      if (now.isAfter(record.periodStart) && now.isBefore(periodEnd)) {
+        return record;
+      }
+    }
+
+    return null;
+  }
+
+  DateTime _computePeriodEnd(HabitRecord record) {
+    // You need access to the habit’s frequency & reminderTime
+    // So ideally you’d pass the Habit too, not just the record
+    final habit = getById(record.habitId);
+    if (habit == null) return record.periodStart;
+
+    switch (habit.frequency) {
+      case HabitFrequency.daily:
+        return DateTime(
+          record.periodStart.year,
+          record.periodStart.month,
+          record.periodStart.day,
+          habit.reminderTime.hour,
+          habit.reminderTime.minute,
+        ).add(const Duration(days: 1));
+      case HabitFrequency.weekly:
+        return record.periodStart.add(const Duration(days: 7));
+      case HabitFrequency.monthly:
+        return DateTime(record.periodStart.year, record.periodStart.month + 1, record.periodStart.day);
     }
   }
 

@@ -24,7 +24,7 @@ class CustomBottomNavBar extends StatelessWidget {
               BottomNavItem(icon: Icons.bar_chart, label: "Progress", index: 1),
               SizedBox(width: 40), // space for FAB
               BottomNavItem(icon: Icons.calendar_month_outlined, label: "Habits", index: 2),
-              BottomNavItem(icon: Icons.person, label: "Profile", index: 3),
+              BottomNavItem(icon: Icons.person, label: "Account", index: 3),
             ],
           ),
         ),
