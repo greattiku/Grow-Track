@@ -7,7 +7,9 @@ import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
 import 'package:uuid/uuid.dart';
+import '../models/app_notification.dart';
 import '../models/habit_log.dart';
 import '../models/habit_model.dart';
 import '../repos/habit_repository.dart';
@@ -17,8 +19,12 @@ import '../services/habits_notification_service.dart';
 class HabitController extends GetxController {
   final HabitRepository repo;
   final HabitsNotificationService notificationService;
+  final NotificationRepository notificationRepository;
 
-  HabitController(this.repo, this.notificationService); //this.notificationService);
+  HabitController(this.repo, this.notificationService, this.notificationRepository); //this.notificationService);
+
+  var unreadCount = 0.obs;
+  var notifications = <AppNotification>[].obs;
 
   final _debounceTimers = <String, Timer>{};
 
@@ -123,11 +129,39 @@ class HabitController extends GetxController {
     super.onInit();
     loadHabits();
     loadRecords();
+    loadNotifications();
   }
 
-  Future<void> loadReminders() async {
-    final reminders = await notificationService.fetchReminders();
-    print("📌 Reminders from server: $reminders");
+  // Future<void> loadReminders() async {
+  //   final reminders = await notificationService.fetchReminders();
+  //   print("📌 Reminders from server: $reminders");
+  // }
+
+  Future<void> loadNotifications() async {
+    final all = notificationRepository.getAllNotifications();
+    notifications.assignAll(all.reversed.toList());
+    unreadCount.value = all.where((n) => !n.read).length;
+  }
+
+  Future<void> markAsRead(AppNotification n) async {
+    await notificationRepository.markAsRead(n.id);
+    await loadNotifications();
+  }
+  void deleteNotification(String id) async {
+    await notificationRepository.deleteNotification(id);
+    notifications.removeWhere((n) => n.id == id);
+  }
+  void markAllAsRead() async {
+    for (final n in notifications) {
+      await notificationRepository.markAsRead(n.id);
+    }
+    await loadNotifications();
+
+  }
+
+  void clearAll() async {
+    await notificationRepository.clearAll();
+    notifications.clear();
   }
 
   Future<void> loadRecords() async{
@@ -301,6 +335,8 @@ class HabitController extends GetxController {
 
     await repo.addHabit(habit);
 
+    await notificationService.scheduleHabitReminder(habit);
+
     // await notificationService.scheduleHabitReminder(
     //   habitId: habit.id,
     //   habitName: habit.title,
@@ -318,10 +354,13 @@ class HabitController extends GetxController {
     currentRecords[habit.id] = newRecord;
     final box = await Hive.openBox('habitBox');
     final box2 = await Hive.openBox('habitRecordBox');
+    final box3 = await Hive.openBox('notificationBox');
     print("📦 Hive habits count: ${box.length}");
     print("📦 Hive habits: ${box.values.toList()}");
     print("📦 Hive habits count: ${box2.length}");
     print("📦 Hive habits: ${box2.values.toList()}");
+    print("📦 Hive habits count: ${box3.length}");
+    print("📦 Hive habits: ${box3.values.toList()}");
   }
 
   /// Clear all form fields and reset to default values
@@ -556,6 +595,19 @@ class HabitController extends GetxController {
 
     // Persist updated habit in repository
     await repo.updateHabit(updatedHabit); // <-- make sure your repo has an updateHabit method
+
+    await notificationService.scheduleHabitReminder(habit);
+
+    // await notificationService.scheduleHabitReminder(
+    //   habitId: habit.id,
+    //   title: habit.title,
+    //   body: "Don't forget your habit!",
+    //   repeatType: RepeatType.weekly,
+    //   weekdays: [1, 3, 5], // example Mon, Wed, Fri
+    //   reminderTime: habit.reminderTime,
+    //   startDate: habit.startDate,
+    //   endDate: habit.endDate,
+    // );
 
     // Update reactive list
     final index = habits.indexWhere((h) => h.id == habit.id);

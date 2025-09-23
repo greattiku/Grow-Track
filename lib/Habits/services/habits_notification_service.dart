@@ -1,83 +1,201 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:workmanager/workmanager.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:flutter_timezone/flutter_timezone.dart';
+
+import '../models/app_notification.dart';
+import '../models/habit_model.dart';
+import '../repos/notification_repo.dart';
+
+enum RepeatType { daily, weekly, monthly }
 
 class HabitsNotificationService {
-  final String baseUrl; // e.g. "https://yourapi.com"
+  static final FlutterLocalNotificationsPlugin _notifications =
+  FlutterLocalNotificationsPlugin();
 
-  HabitsNotificationService(this.baseUrl);
+  /// Initialize both Workmanager and Local Notifications
+  Future<void> initialize() async {
 
-  // POST → schedule notification
-  Future<void> scheduleHabitReminder({
-    required String habitId,
-    required String habitName,
-  }) async {
-    final url = Uri.parse("$baseUrl/create_habit_reminder_endpoint_notifications_habit_reminder_post");
+    //initialize timezone package
+    tzdata.initializeTimeZones();
+    final String localtz = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(localtz));
 
-    final body = {
-      "habit_id": habitId,
-      "habit_name": habitName,
-    };
+    const AndroidNotificationChannel workmanagerChannel = AndroidNotificationChannel(
+      'habits_reminder_workmanager_channel',
+      'Habits Reminder WorkManager Notifications',
+      description: 'Notifications triggered by WorkManager',
+      importance: Importance.high,
+      enableVibration: true,
+      playSound: true,
+    );
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(body),
+    final androidPlugin = _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin != null) {
+      await androidPlugin.createNotificationChannel(workmanagerChannel);
+    }
+
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const ios = DarwinInitializationSettings();
+
+    const initSettings = InitializationSettings(
+      android: android,
+      iOS: ios,
+    );
+
+    await _notifications.initialize(
+      initSettings,
+    );
+    // // Local notifications setup
+    // const androidSettings = AndroidInitializationSettings(
+    //     '@mipmap/ic_launcher');
+    // const initSettings = InitializationSettings(android: androidSettings);
+    // await _notifications.initialize(initSettings);
+
+    await requestPermissions();
+  }
+
+  Future<void> requestPermissions() async {
+    // Request Android 13+ notification permissions
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin != null) {
+      await androidPlugin.requestNotificationsPermission();
+      await androidPlugin.requestExactAlarmsPermission();
+    }
+    // Request iOS permissions
+    final iosPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (iosPlugin != null) {
+      await iosPlugin.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
       );
-
-      if (response.statusCode == 200) {
-        print("✅ Notification scheduled for $habitName");
-      } else {
-        print("❌ Failed to schedule: ${response.statusCode} - ${response.body}");
-      }
-    } catch (e) {
-      print("⚠️ Error scheduling notification: $e");
     }
   }
 
-  /// Cancel by habit ID when editing
+  /// General scheduler
+  Future<void> scheduleHabitReminder(Habit habit) async {
+
+    final tz.TZDateTime scheduled = tz.TZDateTime.from(habit.reminderTime!, tz.local);
+    final now = tz.TZDateTime.now(tz.local);
+
+    final scheduledTime = habit.reminderTime!;
+
+    final delay = scheduledTime.difference(now);
+    final uniqueName = 'habit_reminder_${habit.id}';
+
+    await Workmanager().registerOneOffTask(
+      uniqueName,
+      'habitNotificationTask',
+      initialDelay: delay,
+      inputData: {
+        'habitId': habit.id,
+        'title': 'Reminder: ${habit.title}',
+        'body': habit.reminderMessage ?? 'Don’t forget your habit!',
+        'frequency': habit.frequency.name, // daily, weekly, monthly
+      },
+      constraints: Constraints(
+        networkType: NetworkType.notRequired,
+        requiresBatteryNotLow: false,
+        requiresCharging: false,
+        requiresDeviceIdle: false,
+        requiresStorageNotLow: false,
+      ),
+    );
+  }
+
+  /// Cancel reminders for a habit (edit/delete)
   Future<void> cancelHabitReminder(String habitId) async {
-    final url = Uri.parse("$baseUrl/cancel");
+    final uniqueName = 'habit_reminder_$habitId';
+    await Workmanager().cancelByUniqueName(uniqueName);
+  }
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"habit_id": habitId}),
+}
+
+/// Worker callback
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+
+    await Hive.initFlutter();
+    final notifBox = await Hive.openBox('notificationBox');
+    final notificationStore = NotificationRepository(notifBox);
+    final notifications = FlutterLocalNotificationsPlugin();
+
+    //final notifications = FlutterLocalNotificationsPlugin();
+
+    // 🔹 MUST initialize before showing
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidSettings);
+    await notifications.initialize(initSettings);
+
+    if (task == 'habitNotificationTask') {
+      final title = inputData?['title'] ?? 'Habit Reminder';
+      final body = inputData?['body'] ?? '';
+      final habitId = inputData?['habitId'] ?? 0;
+      final frequency = inputData?['frequency'];
+
+      const androidDetails = AndroidNotificationDetails(
+        'habit_channel',
+        'Habit reminders',
+        channelDescription: 'Remind users of habits',
+        importance: Importance.high,
+        priority: Priority.high,
+      );
+      const details = NotificationDetails(android: androidDetails);
+
+      await notifications.show(
+        habitId.hashCode,
+        title,
+        body,
+        details,
       );
 
-      if (response.statusCode == 200) {
-        print("✅ Reminder cancelled for habit $habitId");
-      } else {
-        print("❌ Cancel failed: ${response.statusCode} - ${response.body}");
+    // ✅ Save notification in Hive
+      final appNotification = AppNotification(
+        title: title,
+        body: body,
+        timestamp: DateTime.now(),
+        read: false,
+      );
+      await notificationStore.addNotification(appNotification);
+      print("📌 Notification saved: ${appNotification.toJson()}");
+//
+
+      // 🔄 Reschedule if recurring
+      if (frequency != null) {
+        Duration nextDelay;
+        switch (frequency) {
+          case 'daily':
+            nextDelay = const Duration(days: 1);
+            break;
+          case 'weekly':
+            nextDelay = const Duration(days: 7);
+            break;
+          case 'monthly':
+            nextDelay = const Duration(days: 30); // simplify monthly
+            break;
+          default:
+            return Future.value(true);
+        }
+
+        await Workmanager().registerOneOffTask(
+          'habit_reminder_$habitId',
+          'habitNotificationTask',
+          initialDelay: nextDelay,
+          inputData: inputData,
+        );
       }
-    } catch (e) {
-      print("⚠️ Error cancelling: $e");
     }
-  }
 
-  // GET → fetch notifications/reminders
-  Future<List<Map<String, dynamic>>> fetchReminders() async {
-    final url = Uri.parse("$baseUrl/get_popup_notifications_notifications_popups_get"); // adjust to your actual GET endpoint
-
-    try {
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-
-        // If your API returns a list
-        return List<Map<String, dynamic>>.from(data);
-
-        // If it returns an object like { "reminders": [...] }
-        // return List<Map<String, dynamic>>.from(data['reminders']);
-      } else {
-        print("❌ Failed to fetch reminders: ${response.statusCode} - ${response.body}");
-        return [];
-      }
-    } catch (e) {
-      print("⚠️ Error fetching reminders: $e");
-      return [];
-    }
-  }
+    return Future.value(true);
+  });
 }
+

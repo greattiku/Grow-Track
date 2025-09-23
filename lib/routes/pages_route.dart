@@ -11,6 +11,7 @@ import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_log_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_preselection_page.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/notification_page.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
@@ -36,6 +37,7 @@ abstract class Routes {
   static const loader = '/loader';
   static const habitPreselection = '/habitPreselection';
   static const habitLog = '/habitLog';
+  static const notificationsPage = '/notificationsPage';
 }
 
 class AppPages {
@@ -63,6 +65,11 @@ class AppPages {
     GetPage(
       name: Routes.habitLog,
       page: () => HabitLogPage(habit: Get.arguments),
+      binding: AppBindings(),
+    ),
+    GetPage(
+      name: Routes.notificationsPage,
+      page: () => NotificationPage(),
       binding: AppBindings(),
     ),
     // GetPage(

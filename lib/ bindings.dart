@@ -8,6 +8,7 @@ import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
 import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
 
@@ -17,6 +18,7 @@ class AppBindings extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<AuthService>(() => AuthService());
+    Get.lazyPut<NotificationRepository>(()=> NotificationRepository(Hive.box('notificationBox')));
     Get.lazyPut<BottomNavController>(() => BottomNavController());
     Get.lazyPut<IconPickerController>(() => IconPickerController(), fenix: true);
     Get.lazyPut<ColorPickerController>(() => ColorPickerController());
@@ -26,7 +28,7 @@ class AppBindings extends Bindings {
     );
     Get.lazyPut<CalendarController>(()=> CalendarController());
     Get.lazyPut<HabitController>(() => HabitController(Get.find<HabitRepository>(),
-    Get.find<HabitsNotificationService>()));
+    Get.find<HabitsNotificationService>(), Get.find<NotificationRepository>()));
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
     Get.lazyPut<AuthController>(
       () => AuthController(Get.find<UserRepository>()),
