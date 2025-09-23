@@ -46,127 +46,132 @@ class HabitListView extends StatelessWidget {
         final darker = darken(baseColor, 0.34);
         final midShade = Color.lerp(lighter, darker, 0.1)!;
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-          decoration: BoxDecoration(
-            color: midShade,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Icon
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: baseColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  IconData(
-                    habit.iconCode ?? Icons.flag.codePoint,
-                    fontFamily: 'MaterialIcons',
+        return GestureDetector(
+          onTap: (){
+            Get.toNamed(Routes.habitLog, arguments: habit);
+          },
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            decoration: BoxDecoration(
+              color: midShade,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Icon
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: baseColor,
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  color: darker,
+                  child: Icon(
+                    IconData(
+                      habit.iconCode ?? Icons.flag.codePoint,
+                      fontFamily: 'MaterialIcons',
+                    ),
+                    color: darker,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
+                const SizedBox(width: 12),
 
-              // Right side
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title + edit/delete
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
+                // Right side
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title + edit/delete
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Text(habit.title,
+                                    style: Theme.of(context).textTheme.labelLarge),
+                                const SizedBox(width: 10),
+                                // GestureDetector(
+                                //   onTap: () => Get.toNamed(
+                                //     Routes.habitForm,
+                                //     arguments: {'habitToEdit': habit},
+                                //   ),
+                                //   child: const Icon(Icons.edit, size: 17),
+                                // ),
+                                // const SizedBox(width: 10),
+                                // GestureDetector(
+                                //   onTap: () async {
+                                //     await habitCtrl.deleteHabit(habit.id);
+                                //   },
+                                //   child: Icon(
+                                //     Icons.delete,
+                                //     size: 20,
+                                //     color: Theme.of(context).colorScheme.error,
+                                //   ),
+                                // ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            habitCtrl.formatReminderTime(habit.reminderTime!),
+                            style: const TextStyle(fontSize: 10, color: Colors.black),
+                          ),
+                        ],
+                      ),
+
+                      // If goal habit → show progress UI
+                      if (habit.targetAmount != null && habit.measurement != null)
+                        _buildGoalProgress(
+                          context, record, habit, darker, inputCtrl, progress,
+                        )
+                      else
+                      // Otherwise → show "without goal" UI
+                        _buildNoGoalProgress(
+                          context, record, habit, darker, progress,
+                        ),
+
+                      const SizedBox(height: 5),
+
+                      // Bottom row
+                      Row(
+                        children: [
+                          Row(
                             children: [
-                              Text(habit.title,
-                                  style: Theme.of(context).textTheme.labelLarge),
-                              const SizedBox(width: 10),
-                              GestureDetector(
-                                onTap: () => Get.toNamed(
-                                  Routes.habitForm,
-                                  arguments: {'habitToEdit': habit},
-                                ),
-                                child: const Icon(Icons.edit, size: 17),
-                              ),
-                              const SizedBox(width: 10),
-                              GestureDetector(
-                                onTap: () async {
-                                  await habitCtrl.deleteHabit(habit.id);
-                                },
-                                child: Icon(
-                                  Icons.delete,
-                                  size: 20,
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
+                              const Icon(Icons.trending_up, size: 12),
+                              Text(
+                                "${record?.streakCount ?? 0} "
+                                    "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
                           ),
-                        ),
-                        Text(
-                          habitCtrl.formatReminderTime(habit.reminderTime),
-                          style: const TextStyle(fontSize: 10, color: Colors.black),
-                        ),
-                      ],
-                    ),
-
-                    // If goal habit → show progress UI
-                    if (habit.targetAmount != null && habit.measurement != null)
-                      _buildGoalProgress(
-                        context, record, habit, darker, inputCtrl, progress,
-                      )
-                    else
-                    // Otherwise → show "without goal" UI
-                      _buildNoGoalProgress(
-                        context, record, habit, darker, progress,
+                          const SizedBox(width: 30),
+                          Row(
+                            children: [
+                              const Icon(Icons.local_fire_department, size: 12),
+                              Text("${record?.points ?? 0} pts",
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ],
+                          ),
+                          const SizedBox(width: 30),
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_today, size: 12),
+                              Text(
+                                habit.frequency.name[0].toUpperCase() +
+                                    habit.frequency.name.substring(1),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-
-                    const SizedBox(height: 5),
-
-                    // Bottom row
-                    Row(
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.trending_up, size: 12),
-                            Text(
-                              "${record?.streakCount ?? 0} "
-                                  "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 30),
-                        Row(
-                          children: [
-                            const Icon(Icons.star, size: 12),
-                            Text("${record?.points ?? 0} pts",
-                                style: Theme.of(context).textTheme.bodySmall),
-                          ],
-                        ),
-                        const SizedBox(width: 30),
-                        Row(
-                          children: [
-                            const Icon(Icons.calendar_today, size: 12),
-                            Text(
-                              habit.frequency.name[0].toUpperCase() +
-                                  habit.frequency.name.substring(1),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -346,10 +351,13 @@ class HabitListView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text("Done", style: Theme
+                          (record?.achieved ?? false)? Text("Done", style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium),
+                              .bodyMedium) : Text("Not Done", style: Theme
+                             .of(context)
+                             .textTheme
+                             .bodyMedium),
                           const SizedBox(width: 15,),
                           readOnly ? SizedBox()
                               :

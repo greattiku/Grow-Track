@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/%20bindings.dart';
+import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/utils.dart';
@@ -13,6 +14,10 @@ void main() async {
   Get.put(ThemeController()); // Initialize ThemeController
   // Initialize Hive
   await Hive.initFlutter();
+  
+  final notificationService = HabitsNotificationService('https://smart-habit-be.onrender.com/docs#/notifications');
+
+  Get.put<HabitsNotificationService>(notificationService, permanent: true);
 
   // Open box for storing todos as JSON maps
   await Hive.openBox('habitBox');

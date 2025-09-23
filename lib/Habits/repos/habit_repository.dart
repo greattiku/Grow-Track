@@ -9,6 +9,8 @@ class HabitRepository {
 
   HabitRepository(this._habitBox, this._habitRecordBox);
 
+
+
   /// Get all habits
   List<Habit> getAllHabits() {
     return _habitBox.values.map((element) =>
@@ -95,8 +97,8 @@ class HabitRepository {
           record.periodStart.year,
           record.periodStart.month,
           record.periodStart.day,
-          habit.reminderTime.hour,
-          habit.reminderTime.minute,
+          habit.reminderTime!.hour,
+          habit.reminderTime!.minute,
         ).add(const Duration(days: 1));
       case HabitFrequency.weekly:
         return record.periodStart.add(const Duration(days: 7));

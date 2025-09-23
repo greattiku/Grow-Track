@@ -155,14 +155,31 @@ class HabitForm extends StatelessWidget {
             const SizedBox(height: 30),
             Obx(() => SwitchListTile(
               contentPadding: EdgeInsets.only(left: 1),
-              title: Text(
-                'Track with a Goal',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondary,
-                ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Track with a Goal',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  Text(
+                    'Track your progress with a measurable target e.g., 8 cups, 30 minutes, 50 reps',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ],
               ),
               value: habitCtrl.trackWithGoal.value,
-              onChanged: (val) => habitCtrl.trackWithGoal.value = val,
+              onChanged: (val){
+                habitCtrl.trackWithGoal.value = val;
+                //clear error when toggled off
+                if (!val) habitCtrl.measurementError.value = null;
+                if (!val) habitCtrl.targetError.value = null;
+              },
+              //onChanged: (val) => habitCtrl.trackWithGoal.value = val,
             )),
             // Text(
             //   'Track with a Goal',
@@ -175,12 +192,7 @@ class HabitForm extends StatelessWidget {
               if (!habitCtrl.trackWithGoal.value) return SizedBox.shrink();
               return Column(
                 children: [
-                  Text(
-                    'Track your progress with a measurable target e.g., 8 cups, 30 minutes, 50 reps',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
+
                   // Text(
                   //   '(e.g., 8 cups, 30 minutes, 50 reps)',
                   //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -291,69 +303,217 @@ class HabitForm extends StatelessWidget {
             //   hintText: 'e.g., 8, 30, 50',
             // ),
             SizedBox(height: 30),
-            Text(
-              'Set a Start Day',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
+            Obx(()=> SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Set a Start Day',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Set the day your journey begins',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Set the day your journey begins',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
-              ),
-            ),
+              value: habitCtrl.enableStartDate.value,
+              onChanged: (val) {
+                habitCtrl.enableStartDate.value = val;
+                // clear error when toggled off
+                if (!val) habitCtrl.startDateError.value = null;
+              },
+            )),
             const SizedBox(height: 15),
             Obx((){
-              return habitCtrl.startDateError.value != null
-                  ? Text(
-                habitCtrl.startDateError.value!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              )
-                  : SizedBox();}
-            ),
-            DateInputField(date: habitCtrl.startDate),
+              if (!habitCtrl.enableStartDate.value) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Obx((){
+                    return habitCtrl.startDateError.value != null
+                        ? Text(
+                      habitCtrl.startDateError.value!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                        : SizedBox();}
+                  ),
+                  DateInputField(date: habitCtrl.startDate),
+
+                ],
+              );
+            }),
             const SizedBox(height: 30),
-            Text(
-              'Set an End Date',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
+            Obx(()=>SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Set an End Date',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Mark the day you complete this challenge',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Mark the day you complete this challenge',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
-              ),
-            ),
+              value: habitCtrl.enableEndDate.value,
+              onChanged: (val) {
+                habitCtrl.enableEndDate.value = val;
+                if (!val) habitCtrl.endDateError.value = null;
+              },
+            )),
             const SizedBox(height: 15),
-          Obx((){
-            return habitCtrl.endDateError.value != null
-                ? Text(
-              habitCtrl.endDateError.value!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            )
-                : SizedBox();}
-          ),
-            DateInputField(date: habitCtrl.endDate),
-            SizedBox(height: 30),
             Obx((){
-              return habitCtrl.reminderTimeError.value != null
-                  ? Text(
-                habitCtrl.reminderTimeError.value!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              )
-                  : SizedBox();}
-            ),
-            ReminderTimePicker(controller: habitCtrl),
+              if (!habitCtrl.enableEndDate.value) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Obx((){
+                    return habitCtrl.endDateError.value != null
+                        ? Text(
+                      habitCtrl.endDateError.value!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                        : SizedBox();}
+                  ),
+                  DateInputField(date: habitCtrl.endDate),
+                ],
+              );
+            }),
+            SizedBox(height: 30),
+            Obx(()=>SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Reminders',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Reminders help you build steady progress',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              value: habitCtrl.enableReminder.value,
+              onChanged: (val) {
+                habitCtrl.enableReminder.value = val;
+                if (!val) {
+                  // clear any selected time if turning off
+                  habitCtrl.pickedDefault.value = null;
+                  habitCtrl.customTime.value = null;
+                  habitCtrl.reminderTimeError.value = null;
+                }
+              },
+            )),
+            Obx((){
+              if (!habitCtrl.enableReminder.value) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Obx((){
+                    return habitCtrl.reminderTimeError.value != null
+                        ? Text(
+                      habitCtrl.reminderTimeError.value!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    )
+                        : SizedBox();}
+                  ),
+                  ReminderTimePicker(controller: habitCtrl),
+
+                ],
+              );
+            }),
+
+            // Text(
+            //   'Set a Start Day',
+            //   style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSecondary,
+            //   ),
+            // ),
+            // const SizedBox(height: 8),
+            // Text(
+            //   'Set the day your journey begins',
+            //   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            //     color: Theme.of(context).colorScheme.onSecondary,
+            //   ),
+            // ),
+            // const SizedBox(height: 15),
+            // Obx((){
+            //   return habitCtrl.startDateError.value != null
+            //       ? Text(
+            //     habitCtrl.startDateError.value!,
+            //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            //       color: Theme.of(context).colorScheme.error,
+            //     ),
+            //   )
+            //       : SizedBox();}
+            // ),
+            // DateInputField(date: habitCtrl.startDate),
+          //   const SizedBox(height: 30),
+          //   Text(
+          //     'Set an End Date',
+          //     style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          //       color: Theme.of(context).colorScheme.onSecondary,
+          //     ),
+          //   ),
+          //   const SizedBox(height: 8),
+          //   Text(
+          //     'Mark the day you complete this challenge',
+          //     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          //       color: Theme.of(context).colorScheme.onSecondary,
+          //     ),
+          //   ),
+          //   const SizedBox(height: 15),
+          // Obx((){
+          //   return habitCtrl.endDateError.value != null
+          //       ? Text(
+          //     habitCtrl.endDateError.value!,
+          //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          //       color: Theme.of(context).colorScheme.error,
+          //     ),
+          //   )
+          //       : SizedBox();}
+          // ),
+          //   DateInputField(date: habitCtrl.endDate),
+          //   SizedBox(height: 30),
+          //   Obx((){
+          //     return habitCtrl.reminderTimeError.value != null
+          //         ? Text(
+          //       habitCtrl.reminderTimeError.value!,
+          //       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          //         color: Theme.of(context).colorScheme.error,
+          //       ),
+          //     )
+          //         : SizedBox();}
+          //   ),
+          //   ReminderTimePicker(controller: habitCtrl),
             const SizedBox(height: 30),
             Text(
               'Reminder Message',
@@ -440,6 +600,7 @@ class HabitForm extends StatelessWidget {
                   } else {
                     // Normal back navigation
                     Get.until((route) => Get.currentRoute == Routes.pages); // final fallback
+
                   }
 
 
