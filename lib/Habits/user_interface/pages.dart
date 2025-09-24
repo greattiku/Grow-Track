@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
@@ -13,6 +15,9 @@ import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart'
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
+import 'package:uuid/uuid.dart';
+
+import '../models/app_notification.dart';
 
 
 
@@ -64,8 +69,9 @@ class Pages extends StatelessWidget {
             ),
           ),
           actions: [
-            Obx((){
-              final unread = habitCtrl.unreadCount;
+            Obx(() {
+              final habitCtrl = Get.find<HabitController>();
+              final unread = habitCtrl.unreadCount.value;
               return Stack(
                 children: [
                   GestureDetector(
@@ -74,14 +80,14 @@ class Pages extends StatelessWidget {
                       Get.toNamed(Routes.notificationsPage);
                     },
                     child: Padding(
-                      padding: const EdgeInsets.only(right: 25,),
+                      padding: const EdgeInsets.only(right: 25),
                       child: Container(
-                        padding: EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            color: Theme.of(context).colorScheme.onSecondaryContainer
+                          borderRadius: BorderRadius.circular(30),
+                          color: Theme.of(context).colorScheme.onSecondaryContainer,
                         ),
-                        child: Icon(Icons.notifications, color: Color(0xFF6888E5),),
+                        child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
                       ),
                     ),
                   ),
@@ -100,7 +106,7 @@ class Pages extends StatelessWidget {
                     ),
                 ],
               );
-            })
+            }),
           ],
         ),
         body: Obx(

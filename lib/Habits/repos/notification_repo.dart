@@ -13,6 +13,9 @@ class NotificationRepository {
         Map<String, dynamic>.from(element)))
         .toList();
   }
+  Stream watchNotifications() {
+    return _notificationBox.watch();
+  }
 
   /// Add a notification
   Future<void> addNotification(AppNotification notification) async {
@@ -28,12 +31,21 @@ class NotificationRepository {
 
   /// Mark as read
   Future<void> markAsRead(String id) async {
-    final data = _notificationBox.get(id);
-    if (data != null) {
-      final notif =
-      AppNotification.fromJson(Map<String, dynamic>.from(data));
-      notif.read = true;
-      await _notificationBox.put(id, notif.toJson());
+    final raw = _notificationBox.get(id);
+    if (raw == null) return;
+    final data = Map<String, dynamic>.from(raw);
+    data['read'] = true;
+    await _notificationBox.put(id, data);
+  }
+
+  Future<void> markAllAsRead() async {
+    for (final key in _notificationBox.keys) {
+      final raw = _notificationBox.get(key);
+      if (raw == null) continue;
+      final data = Map<String, dynamic>.from(raw);
+      if (data['read'] == true) continue;
+      data['read'] = true;
+      await _notificationBox.put(key, data);
     }
   }
 

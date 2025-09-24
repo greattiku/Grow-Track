@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+
+import '../models/app_notification.dart';
+import 'package:uuid/uuid.dart';
 
 
 class NotificationPage extends StatelessWidget {
   const NotificationPage({super.key});
+
+  // Future<void> addTestNotification() async {
+  //   final box = Hive.box('notificationBox');
+  //
+  //   final id = const Uuid().v4();
+  //   final testNotification = AppNotification(
+  //     id: id,
+  //     title: "Test Notification",
+  //     body: "This is a simulated notification.",
+  //     timestamp: DateTime.now(),
+  //     read: false,
+  //   );
+  //
+  //   await box.put(id, testNotification.toJson());
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +80,10 @@ class NotificationPage extends StatelessWidget {
           },
         );
       }),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: addTestNotification, // 👈 adds fake notification
+      //   child: const Icon(Icons.add),
+      // ),
     );
   }
 }

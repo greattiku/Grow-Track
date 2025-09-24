@@ -16,7 +16,7 @@ import '../repos/habit_repository.dart';
 import '../services/habits_notification_service.dart';
 
 
-class HabitController extends GetxController {
+class HabitController extends GetxController with WidgetsBindingObserver {
   final HabitRepository repo;
   final HabitsNotificationService notificationService;
   final NotificationRepository notificationRepository;
@@ -25,6 +25,8 @@ class HabitController extends GetxController {
 
   var unreadCount = 0.obs;
   var notifications = <AppNotification>[].obs;
+
+  Timer? _pollTimer;
 
   final _debounceTimers = <String, Timer>{};
 
@@ -125,11 +127,43 @@ class HabitController extends GetxController {
   }
 
   @override
-  void onInit() {
+  void onInit() async{
     super.onInit();
     loadHabits();
     loadRecords();
+    WidgetsBinding.instance.addObserver(this);
     loadNotifications();
+
+    // start short polling while app is foregrounded
+    _startPolling();
+  }
+
+  @override
+  void onClose() {
+    _stopPolling();
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
+  }
+  // App lifecycle listener: refresh on resume
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      loadNotifications();
+      _startPolling(); // ensure polling running
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _stopPolling();
+    }
+  }
+  void _startPolling() {
+    _pollTimer?.cancel();
+    // Poll every 3 seconds (demo-friendly). Increase if you prefer less frequent IO.
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => loadNotifications());
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
   }
 
   // Future<void> loadReminders() async {
@@ -138,30 +172,34 @@ class HabitController extends GetxController {
   // }
 
   Future<void> loadNotifications() async {
+    // read from repo (reads from the Hive box)
     final all = notificationRepository.getAllNotifications();
+    // reverse so newest first if you want
     notifications.assignAll(all.reversed.toList());
-    unreadCount.value = all.where((n) => !n.read).length;
+    unreadCount.value = notifications.where((n) => !n.read).length;
   }
+  // Future<void> refreshNotifications() async {
+  //   await loadNotifications(); // 👈 call this after background save
+  // }
 
   Future<void> markAsRead(AppNotification n) async {
     await notificationRepository.markAsRead(n.id);
     await loadNotifications();
   }
-  void deleteNotification(String id) async {
+  Future<void> deleteNotification(String id) async {
     await notificationRepository.deleteNotification(id);
     notifications.removeWhere((n) => n.id == id);
+    unreadCount.value = notifications.where((n) => !n.read).length;
   }
-  void markAllAsRead() async {
-    for (final n in notifications) {
-      await notificationRepository.markAsRead(n.id);
-    }
+  Future<void> markAllAsRead() async {
+    await notificationRepository.markAllAsRead();
     await loadNotifications();
-
   }
 
-  void clearAll() async {
+  Future<void> clearAll() async {
     await notificationRepository.clearAll();
     notifications.clear();
+    unreadCount.value = 0;
   }
 
   Future<void> loadRecords() async{

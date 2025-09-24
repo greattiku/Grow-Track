@@ -36,4 +36,23 @@ class AppNotification {
       read: json['read'] ?? false,
     );
   }
+
+  /// ✅ Add this so we can do `.copyWith(read: true)`
+  AppNotification copyWith({
+    String? id,
+    String? title,
+    String? body,
+    DateTime? timestamp,
+    bool? read,
+  }) {
+    return AppNotification(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      timestamp: timestamp ?? this.timestamp,
+      read: read ?? this.read,
+    );
+  }
 }
+
+
