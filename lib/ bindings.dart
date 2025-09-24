@@ -29,6 +29,7 @@ class AppBindings extends Bindings {
     Get.lazyPut<CalendarController>(()=> CalendarController());
     Get.lazyPut<HabitController>(() => HabitController(Get.find<HabitRepository>(),
     Get.find<HabitsNotificationService>(), Get.find<NotificationRepository>()));
+
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
     Get.lazyPut<AuthController>(
       () => AuthController(Get.find<UserRepository>()),
