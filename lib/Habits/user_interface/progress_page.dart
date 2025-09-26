@@ -226,7 +226,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   ],
                 ),
                 SizedBox(
-                  width: 150,
+                  width: 160,
                   height: 38,
                   child: DropdownButtonFormField<String>(
                     value: selectedValue,
@@ -435,7 +435,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   ],
                 ),
                 SizedBox(
-                 width: 150,
+                 width: 160,
                 height: 38,
                   child: DropdownButtonFormField<String>(
                     value: selectedValue2,
@@ -629,7 +629,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: SizedBox(
-                    width: 128,
+                    width: 160,
                   height: 38,
                     child: DropdownButtonFormField<String>(
                       value: selectedValue3,
