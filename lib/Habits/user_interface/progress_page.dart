@@ -138,7 +138,7 @@ class _ProgressPageState extends State<ProgressPage> {
               children: const [
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text("Daily", style: TextStyle(fontSize: 16),),
+                  child: Text("Daily", style: TextStyle(fontSize: 16,),),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -668,8 +668,8 @@ class _ProgressPageState extends State<ProgressPage> {
 
           // Line Chart
           SizedBox(
-              height: 198,
-              width:265,
+              height: 250,
+              width: 400,
               child: LineChart(
                 LineChartData(
                   minY: 0,
@@ -714,7 +714,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             .labelLarge,),
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 10,
+                        reservedSize: 30,
                         getTitlesWidget: (value, meta) {
                           // show streak steps in 15s
                           return Text("${(value / 20).toInt()}");
