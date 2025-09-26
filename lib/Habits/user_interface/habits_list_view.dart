@@ -31,6 +31,8 @@ class HabitListView extends StatelessWidget {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
       itemCount: habits.length,
       itemBuilder: (context, i) {
         final habit = habits[i];
