@@ -94,7 +94,7 @@ class _ProgressPageState extends State<ProgressPage> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(3.0),
       child: Column(
         children: [
           const SizedBox(height: 8),
@@ -181,6 +181,11 @@ class _ProgressPageState extends State<ProgressPage> {
           .toList();
       final progress = dailyRecords.isNotEmpty ? dailyRecords.where((r) => r.achieved == true).length / dailyRecords.length : 0.0;
       //final progress = habitCtrl.calculateProgress(dailyRecords);
+
+      if (dailyHabits.isEmpty) {
+        return const Center(child: Text("No daily habits yet"));
+      }
+
       return Column(
         children: [
           const SizedBox(height: 12),
@@ -195,63 +200,66 @@ class _ProgressPageState extends State<ProgressPage> {
                   .textTheme
                   .bodyLarge),
           const SizedBox(height: 15,),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
-                              .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
-                ],
-              ),
-              SizedBox(
-                width: 128,
-                height: 38,
-                child: DropdownButtonFormField<String>(
-                  value: selectedValue,
-                  decoration: InputDecoration(
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey)
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                  ),
-                  items: options.map((day) {
-                    return DropdownMenuItem(
-                      value: day,
-                      child: Text(day, style: Theme
-                          .of(context)
-                          .textTheme
-                          .bodyLarge,),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue = value!;
-                    });
-                  },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text("${(progress * 100).toStringAsFixed(0)}%",
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                            color: Theme
+                                .of(context)
+                                .colorScheme
+                                .primary)),
+                    const SizedBox(width: 6,),
+                    Text('habit success', style:
+                    Theme
+                        .of(context)
+                        .textTheme
+                        .bodyLarge,)
+                  ],
                 ),
-              )
-            ],
+                SizedBox(
+                  width: 150,
+                  height: 38,
+                  child: DropdownButtonFormField<String>(
+                    value: selectedValue,
+                    decoration: InputDecoration(
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey)
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 6),
+                    ),
+                    items: options.map((day) {
+                      return DropdownMenuItem(
+                        value: day,
+                        child: Text(day, style: Theme
+                            .of(context)
+                            .textTheme
+                            .bodyLarge,),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedValue = value!;
+                      });
+                    },
+                  ),
+                )
+              ],
+            ),
           ),
           const SizedBox(height: 20,),
           // Circular progress
@@ -383,7 +391,7 @@ class _ProgressPageState extends State<ProgressPage> {
       final progress = habitCtrl.calculateProgress(weeklyRecords);
 
       if (weeklyHabits.isEmpty) {
-        return const Center(child: Text("No daily habits yet"));
+        return const Center(child: Text("No weekly habits yet"));
       }
 
 
@@ -401,63 +409,66 @@ class _ProgressPageState extends State<ProgressPage> {
                   .textTheme
                   .bodyLarge),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
-                              .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
-                ],
-              ),
-              SizedBox(
-               width: 128,
-              height: 38,
-                child: DropdownButtonFormField<String>(
-                  value: selectedValue2,
-                  decoration: InputDecoration(
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey)
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                  ),
-                  items: options2.map((day) {
-                    return DropdownMenuItem(
-                      value: day,
-                      child: Text(day, style: Theme
-                          .of(context)
-                          .textTheme
-                          .bodyLarge,),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue2 = value!;
-                    });
-                  },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text("${(progress * 100).toStringAsFixed(0)}%",
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                            color: Theme
+                                .of(context)
+                                .colorScheme
+                                .primary)),
+                    const SizedBox(width: 6,),
+                    Text('habit success', style:
+                    Theme
+                        .of(context)
+                        .textTheme
+                        .bodyLarge,)
+                  ],
                 ),
-              )
-            ],
+                SizedBox(
+                 width: 150,
+                height: 38,
+                  child: DropdownButtonFormField<String>(
+                    value: selectedValue2,
+                    decoration: InputDecoration(
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey)
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 6),
+                    ),
+                    items: options2.map((day) {
+                      return DropdownMenuItem(
+                        value: day,
+                        child: Text(day, style: Theme
+                            .of(context)
+                            .textTheme
+                            .bodyLarge,),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedValue2 = value!;
+                      });
+                    },
+                  ),
+                )
+              ],
+            ),
           ),
 
           // Line Chart
@@ -572,7 +583,7 @@ class _ProgressPageState extends State<ProgressPage> {
       final progress = habitCtrl.calculateProgress(monthlyRecords);
 
       if (monthlyHabits.isEmpty) {
-        return const Center(child: Text("No daily habits yet"));
+        return const Center(child: Text("No monthly habits yet"));
       }
 
 
@@ -590,66 +601,69 @@ class _ProgressPageState extends State<ProgressPage> {
                   .textTheme
                   .bodyLarge),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
-                              .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: SizedBox(
-                  width: 128,
-                height: 38,
-                  child: DropdownButtonFormField<String>(
-                    value: selectedValue3,
-                    decoration: InputDecoration(
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey)
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 6),
-                    ),
-                    items: options3.map((day) {
-                      return DropdownMenuItem(
-                        value: day,
-                        child: Text(day, style: Theme
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text("${(progress * 100).toStringAsFixed(0)}%",
+                        style: Theme
                             .of(context)
                             .textTheme
-                            .bodyLarge,),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedValue3 = value!;
-                      });
-                    },
-                  ),
+                            .headlineMedium
+                            ?.copyWith(
+                            color: Theme
+                                .of(context)
+                                .colorScheme
+                                .primary)),
+                    const SizedBox(width: 6,),
+                    Text('habit success', style:
+                    Theme
+                        .of(context)
+                        .textTheme
+                        .bodyLarge,)
+                  ],
                 ),
-              )
-            ],
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: SizedBox(
+                    width: 128,
+                  height: 38,
+                    child: DropdownButtonFormField<String>(
+                      value: selectedValue3,
+                      decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey)
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
+                      ),
+                      items: options3.map((day) {
+                        return DropdownMenuItem(
+                          value: day,
+                          child: Text(day, style: Theme
+                              .of(context)
+                              .textTheme
+                              .bodyLarge,),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedValue3 = value!;
+                        });
+                      },
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
 
           // Line Chart

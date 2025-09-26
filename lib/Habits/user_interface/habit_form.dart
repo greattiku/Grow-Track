@@ -154,6 +154,7 @@ class HabitForm extends StatelessWidget {
             FrequencyPicker(controller: habitCtrl),
             const SizedBox(height: 30),
             Obx(() => SwitchListTile(
+              //inactiveTrackColor: Theme.of(context).scaffoldBackgroundColor,
               contentPadding: EdgeInsets.only(left: 1),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,6 +182,7 @@ class HabitForm extends StatelessWidget {
               },
               //onChanged: (val) => habitCtrl.trackWithGoal.value = val,
             )),
+
             // Text(
             //   'Track with a Goal',
             //   style: Theme.of(context).textTheme.labelLarge?.copyWith(

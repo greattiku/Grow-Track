@@ -36,7 +36,7 @@ class IconPicker extends StatelessWidget {
               Expanded(
                 child: IconOption(
                   icon: controller.selectedIcon.value, isSelected: true, color: controller.getIconColor(controller.selectedIcon.value),
-                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
                   onTap: () => controller.selectedIcon.value = controller.selectedIcon.value,
                 ),
               ),
@@ -44,7 +44,7 @@ class IconPicker extends StatelessWidget {
               Expanded(
                 child: IconOption(
                   icon: Icons.school, isSelected: controller.selectedIcon.value == Icons.school, color: controller.getIconColor(Icons.school),
-                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   onTap: () => controller.selectedIcon.value = Icons.school,
                 ),
               ),
@@ -52,7 +52,7 @@ class IconPicker extends StatelessWidget {
               Expanded(
                 child: IconOption(
                   icon: Icons.music_note, isSelected: controller.selectedIcon.value == Icons.music_note, color: controller.getIconColor(Icons.music_note),
-                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   onTap: () => controller.selectedIcon.value = Icons.music_note,
                 ),
               ),
@@ -60,7 +60,7 @@ class IconPicker extends StatelessWidget {
               Expanded(
                 child: IconOption(
                   icon: Icons.favorite, isSelected: controller.selectedIcon.value == Icons.favorite, color: controller.getIconColor(Icons.favorite),
-                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+                  size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   onTap: () => controller.selectedIcon.value = Icons.favorite,
                 ),
               ),

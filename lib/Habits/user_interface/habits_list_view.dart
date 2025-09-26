@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import '../../controllers/theme_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../../routes/pages_route.dart';
 import '../models/habit_model.dart';
@@ -45,6 +46,8 @@ class HabitListView extends StatelessWidget {
         final lighter = lighten(baseColor, 0.2);
         final darker = darken(baseColor, 0.34);
         final midShade = Color.lerp(lighter, darker, 0.1)!;
+        final themeController = Get.find<ThemeController>();
+        final isDarkMode = themeController.isDarkMode.value;
 
         return GestureDetector(
           onTap: (){
@@ -56,7 +59,7 @@ class HabitListView extends StatelessWidget {
              // margin: EdgeInsets.symmetric(vertical: 8),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: midShade,
+                color: isDarkMode? Color(0XFF242629):midShade,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Row(
@@ -92,7 +95,9 @@ class HabitListView extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(habit.title,
-                                      style: Theme.of(context).textTheme.labelLarge),
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                        color: Color(0xFF000000)
+                                      )),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
@@ -117,7 +122,7 @@ class HabitListView extends StatelessWidget {
                             ),
                             Text(
                               habitCtrl.formatReminderTime(habit.reminderTime!),
-                              style: const TextStyle(fontSize: 10, color: Colors.black),
+                              style: const TextStyle(fontSize: 10, color: Color(0xFF000000)),
                             ),
                           ],
                         ),
@@ -144,26 +149,30 @@ class HabitListView extends StatelessWidget {
                                 Text(
                                   "${record?.streakCount ?? 0} "
                                       "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Color(0xFF000000))
                                 ),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.local_fire_department, size: 12),
+                                const Icon(Icons.local_fire_department, size: 12, color: Color(0xFF000000),),
                                 Text("${record?.points ?? 0} pts",
-                                    style: Theme.of(context).textTheme.bodySmall),
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Color(0xFF000000)
+                                    )),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today, size: 12),
+                                const Icon(Icons.calendar_today, size: 12, color: Color(0xFF000000),),
                                 Text(
                                   habit.frequency.name[0].toUpperCase() +
                                       habit.frequency.name.substring(1),
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Color(0xFF000000)
+                                  ),
                                 ),
                               ],
                             ),
@@ -203,7 +212,9 @@ class HabitListView extends StatelessWidget {
                     children: [
                       Text(
                         "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Color(0xFF000000)
+                        ),
                       ),
                       IgnorePointer(
                         child: Checkbox(
@@ -324,7 +335,7 @@ class HabitListView extends StatelessWidget {
                     style: Theme
                         .of(context)
                         .textTheme
-                        .bodySmall,
+                        .bodySmall?.copyWith(color: Color(0xFF000000)),
                   ),
                   // Progress bar + Done row
                   Row(

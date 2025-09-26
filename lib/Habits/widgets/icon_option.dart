@@ -26,15 +26,17 @@ class IconOption extends StatelessWidget {
         padding: padding,
         decoration: BoxDecoration(
           border: Border.all(
-            color: isSelected ? Colors.blue : Colors.grey.shade300,
+            color: isSelected ? Colors.blue : Theme.of(context).colorScheme.onSurface,
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(
-          icon,
-          size: size,
-          color: color,
+        child: Center(
+          child: Icon(
+            icon,
+            size: size,
+            color: color,
+          ),
         ),
       ),
     );

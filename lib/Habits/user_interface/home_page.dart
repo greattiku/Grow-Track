@@ -402,7 +402,9 @@ if (habits.isEmpty) {
                                     habit.title,
                                     style: Theme.of(
                                       context,
-                                    ).textTheme.titleMedium,
+                                    ).textTheme.titleMedium?.copyWith(
+                                      color: Color(0xFF000000)
+                                    ),
                                   ),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
@@ -430,7 +432,7 @@ if (habits.isEmpty) {
                             ),
                             Text(
                               "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}",
-                              style: Theme.of(context).textTheme.bodyMedium,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Color(0xFF000000)),
                             ),
                           ],
                         ),
@@ -527,7 +529,7 @@ if (habits.isEmpty) {
                                     "${value.round()}%",
                                     style: Theme.of(
                                       context,
-                                    ).textTheme.bodyMedium,
+                                    ).textTheme.bodyMedium?.copyWith(color: Color(0xFF000000)),
                                   ),
                                 ),
                                 // Text('${(progress * 100).round()}%',
