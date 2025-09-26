@@ -35,10 +35,11 @@ void main() async {
   await Hive.openBox('habitRecordBox');
   await Hive.openBox<Map>('gamificationBox');
   await Hive.openBox<Map>('chartBox');
-  await Hive.openBox<Map>('userBox');
+  await Hive.openBox('userBox');
   await Hive.openBox<Map>('syncBox');
   await Hive.openBox('userSettings');
   await Hive.openBox('notificationBox');
+  await Hive.openBox('gameBox');
 
   runApp(MyApp());
 }

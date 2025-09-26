@@ -150,25 +150,28 @@ class Pages extends StatelessWidget {
           ),
         ),
         floatingActionButton: Transform.translate(
-        offset: const Offset(0, 28), // tweak: 6–12
-        child: FloatingActionButton(
-          onPressed: () {
-            print('i ust tapped');
-            habitCtrl.clearForm();
-            print('about to route=====');
-            Get.toNamed(Routes.habitForm);
-print('i routed');
-            // Create new habit
-            //Get.to(() => const HabitForm());
-
-            // Edit existing habit
-            //Get.to(() => HabitForm(habitToEdit: existingHabit));
-          },
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
+        offset: const Offset(0, 18), // tweak: 6–12
+        child: Padding(
+          padding: const EdgeInsets.only(top: 40),
+          child: FloatingActionButton(
+            onPressed: () {
+              print('i ust tapped');
+              habitCtrl.clearForm();
+              print('about to route=====');
+              Get.toNamed(Routes.habitForm);
+          print('i routed');
+              // Create new habit
+              //Get.to(() => const HabitForm());
+          
+              // Edit existing habit
+              //Get.to(() => HabitForm(habitToEdit: existingHabit));
+            },
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Icon(Icons.add, size: 30),
           ),
-          child: Icon(Icons.add, size: 30),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

@@ -1,4 +1,7 @@
+import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:smart_habit_tracker/Gamification/game_log.dart';
+import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
 import '../models/habit_model.dart';
 
@@ -7,8 +10,7 @@ class HabitRepository {
   final Box _habitBox;
   final Box _habitRecordBox;
 
-  HabitRepository(this._habitBox, this._habitRecordBox);
-
+  HabitRepository(this._habitBox, this._habitRecordBox, );
 
 
   /// Get all habits
@@ -44,25 +46,61 @@ class HabitRepository {
   }
 
   //Records
-  List<HabitRecord> recordsForHabit(String habitId) {
-    return _habitRecordBox.values.map((element) =>
-        HabitRecord.fromJson(Map<String, dynamic>.from(element)))
-        .where((record) => record.id == habitId).toList();
-  }
+  // List<HabitRecord> recordsForHabit(String habitId) {
+  //   return _habitRecordBox.values.map((element) =>
+  //       HabitRecord.fromJson(Map<String, dynamic>.from(element)))
+  //       .where((record) => record.habitId == habitId).toList();
+  //       // .where((record) => record.id == habitId).toList();
+  // }
 
   Future<HabitRecord> upsertRecord(HabitRecord record) async{
     await _habitRecordBox.put(record.id, record.toJson());
     return record;
   }
 
-  Future<void> resetRecordForPeriod(String recordId) async{
-    final record = _habitRecordBox.get(recordId);
-    if(record != null){
-      record.achievedAmount = 0;
-      record.achieved =  false;
-      await _habitRecordBox.put(recordId, record.toJson());
-    }
+  // Future<void> resetRecordForPeriod(String recordId) async{
+  //   final record = _habitRecordBox.get(recordId);
+  //   if(record != null){
+  //     record.achievedAmount = 0;
+  //     record.achieved =  false;
+  //     await _habitRecordBox.put(recordId, record.toJson());
+  //   }
+  // }
+
+
+// ✅ Corrected recordsForHabit
+List<HabitRecord> recordsForHabit(String habitId) {
+  return _habitRecordBox.values
+      .map((element) => HabitRecord.fromJson(Map<String, dynamic>.from(element)))
+      .where((record) => record.habitId == habitId)
+      .toList();
+}
+
+// ✅ Corrected resetRecordForPeriod
+Future<void> resetRecordForPeriod(String recordId) async {
+  final data = _habitRecordBox.get(recordId);
+  if (data != null) {
+    final record = HabitRecord.fromJson(Map<String, dynamic>.from(data));
+    record.achievedAmount = 0;
+    record.achieved = false;
+    await _habitRecordBox.put(recordId, record.toJson());
   }
+}
+
+ final Box gameBox = Hive.box('gameBox');
+ Future<void> addGameLog(GameLog log) async {
+  await gameBox.put(log.id, log.toJson());
+  }
+
+  List<GameLog> getAllLogs() {
+    return gameBox.values
+        .map((e) => GameLog.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+
+
+
 
   Future<HabitRecord?> getCurrentRecordForHabit(String habitId, DateTime now) async {
     // Pull all records for this habit

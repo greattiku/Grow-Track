@@ -5,6 +5,7 @@ class Habit {
   final String title;
   final String? description;
   final HabitFrequency frequency;
+   final String? iconFontFamily; 
 
   // Reminder
   final bool hasReminder;
@@ -47,6 +48,7 @@ class Habit {
     this.monthlyDay,
     this.iconCode,
     this.colorValue,
+    this.iconFontFamily
   }) : id = id ?? const Uuid().v4();
 
   /// ✅ Convert Habit to JSON (for API or local storage)
@@ -69,6 +71,7 @@ class Habit {
       'monthlyDay': monthlyDay,
       'iconCode': iconCode,
       'colorValue': colorValue,
+      'iconFontFamily': iconFontFamily,
     };
   }
 
@@ -78,6 +81,7 @@ class Habit {
       id: json['id'],
       title: json['title'],
       description: json['description'],
+      iconFontFamily: json['iconFontFamily'],
       frequency: HabitFrequency.values.firstWhere(
             (e) => e.name == json['frequency'],
         orElse: () => HabitFrequency.daily,

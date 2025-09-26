@@ -24,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).colorScheme.secondary,
+            color: Theme.of(context).colorScheme.onSecondary,
           ),
           onPressed: () => Get.back(),
         ),
@@ -129,7 +129,7 @@ class ProfileScreen extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSecondary,
                         fontWeight: FontWeight.w400,
-                        fontSize: 14,
+                        fontSize: 16,
                       ),
                       initialValue:
                           authController.userDetails.value?.fullName ?? "",
@@ -145,7 +145,7 @@ class ProfileScreen extends StatelessWidget {
                           fontStyle: FontStyle.normal,
                           color: theme.colorScheme.onSecondary,
                           fontWeight: FontWeight.w400,
-                          fontSize: 14,
+                          fontSize: 16,
                         ),
                       ),
                     ),
@@ -157,7 +157,7 @@ class ProfileScreen extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSecondary,
                         fontWeight: FontWeight.w400,
-                        fontSize: 14,
+                        fontSize: 16,
                       ),
                       initialValue:
                           authController.userDetails.value?.email ?? "",
@@ -174,7 +174,7 @@ class ProfileScreen extends StatelessWidget {
                           fontStyle: FontStyle.normal,
                           color: theme.colorScheme.onSecondary,
                           fontWeight: FontWeight.w400,
-                          fontSize: 14,
+                          fontSize: 16,
                         ),
                       ),
                     ),

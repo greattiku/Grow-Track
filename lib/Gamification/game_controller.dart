@@ -247,7 +247,7 @@ var unlockCounter = 0;
             final log = GameLog(
         id: _generateId(),
         date: now,
-        source: 'badge_unlock:${badge.id}',
+        source: 'badge unlocked: ${badge.id}',
         points: 100,
         assetPath: badge.iconPath
       );
@@ -284,7 +284,7 @@ var unlockCounter = 0;
         final log = GameLog(
           id: _generateId(),
           date: now,
-          source: 'milestone_unlock:${milestone.id}',
+          source: 'milestone unlock: ${milestone.id}',
           points: 100,
           assetPath: milestone.iconPath,
         );

@@ -5,9 +5,13 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_habit_tracker/Gamification/game_controller.dart';
+import 'package:smart_habit_tracker/Gamification/game_log.dart';
+import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
+import 'package:smart_habit_tracker/utils/images.dart';
 import 'package:uuid/uuid.dart';
 import '../models/app_notification.dart';
 import '../models/habit_log.dart';
@@ -834,6 +838,8 @@ class HabitController extends GetxController {
     if (record.achievedAmount >= target) {
       // Reached the target, finalize streak
       await finalizeRecord(record, target);
+       // ✅ Give points
+    _addGameLog(record, points: 10); 
     } else {
       record.achieved = false;
       record.streakCount = 0; // reset if target not met
@@ -859,6 +865,8 @@ class HabitController extends GetxController {
       record.streakCount = 0;
       record.points = 0;
       await repo.upsertRecord(record);
+
+      _addGameLog(record, points: -10);
     }
 
     habits.refresh();
@@ -871,6 +879,8 @@ class HabitController extends GetxController {
       // ✅ user checked → finalize as achieved
       record.achievedAmount = 1;
       await finalizeRecord(record, 1);
+      // ✅ Checked → add points
+    _addGameLog(record, points: 10);
     } else {
       //user unchecked → revoke achievement
       await finalizeRecord(record, 1, revoke: true);
@@ -878,12 +888,78 @@ class HabitController extends GetxController {
       record.streakCount = 0;
       record.points = 0;
       await repo.upsertRecord(record);
+        // ❌ Unchecked → subtract points
+    _addGameLog(record, points: -10);
     }
 
     habits.refresh();
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
   }
+
+
+
+// void _addGameLog(HabitRecord record, {required int points}) async {
+//   final gameController = Get.find<GameController>();
+//   final GameRepository _repo = GameRepository();
+
+//   final log = GameLog(
+//     id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
+//     date: DateTime.now(),
+//     source: 'habit:${record.habitId}',
+//     points: points,
+//     // if habit uses Icon → save its codePoint; if asset → save asset path
+//   assetPath: record.iconFontFamily ?? AppImages.book
+//   );
+
+//   gameController.logs.add(log);
+//   await _repo.saveLogs(gameController.logs);
+
+//   gameController.totalPoints.value += points;
+// }
+// void _addGameLog(HabitRecord record, Habit habit, {required int points}) async {
+//   final gameController = Get.find<GameController>();
+//   final GameRepository _repo = GameRepository();
+
+//   final log = GameLog(
+//     id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
+//     date: DateTime.now(),
+//     source: 'habit:${record.habitId}',
+//     points: points,
+//     iconCode: habit.iconCode,
+//     iconFontFamily: habit.iconFontFamily ?? 'MaterialIcons',
+//     assetPath: habit.iconCode == null ? habit.iconFontFamily?? AppImages.pngGoldCoin : null,
+//   );
+
+//   gameController.logs.add(log);
+//   await _repo.saveLogs(gameController.logs);
+
+//   gameController.totalPoints.value += points;
+// }
+
+void _addGameLog(HabitRecord record, {Habit? habit, required int points}) async {
+  final gameController = Get.find<GameController>();
+  final GameRepository _repo = GameRepository();
+
+  final log = GameLog(
+    id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
+    date: DateTime.now(),
+    source: 'habit:${record.id}',
+    points: points,
+    iconCode: habit?.iconCode,
+    iconFontFamily: habit?.iconFontFamily ?? 'MaterialIcons',
+    assetPath: habit?.iconCode == null 
+        ? habit?.iconFontFamily ?? AppImages.pngGoldCoin 
+        : null,
+  );
+print('${log.source},${log.iconCode}=======');
+  gameController.logs.add(log);
+  await _repo.saveLogs(gameController.logs);
+
+  gameController.totalPoints.value += points;
+}
+
+
 
   // In your HabitController class...
   // void duplicateHabit(Habit originalHabit) {

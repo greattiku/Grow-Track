@@ -224,7 +224,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
     // Main badge animation
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1300),
     );
 
     _scaleAnim = CurvedAnimation(

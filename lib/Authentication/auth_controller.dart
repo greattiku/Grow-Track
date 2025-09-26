@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
 import 'package:smart_habit_tracker/Authentication/responses.dart';
@@ -22,7 +23,7 @@ class AuthController extends GetxController {
 
   // Mode flag
   // var isSignUpMode = false;
-
+    final box = Hive.box('userBox');
   // Loading state
   var isLoading = false.obs;
   var isChecked = false.obs;
@@ -74,8 +75,17 @@ class AuthController extends GetxController {
     clearOtpFields();
     timeLeft.value = 60;
     confirmNewPasswordController.addListener(_checkNewPasswordMatch);
-    //fetchUserDetails();
+    _loadUserFromStorage();
   }
+// load on startup (in onInit)
+void _loadUserFromStorage() {
+  final data = box.get('currentUser');
+  if (data != null) {
+    final map = Map<String, dynamic>.from(data);
+    final user = UserDetails.fromMap(map);
+    setUser(user);
+  }
+}
 
   @override
   void onClose() {
@@ -340,50 +350,7 @@ class AuthController extends GetxController {
 
   // ----------------- OTP VALIDATION -----------------
 
-  Future<void> verifyOtp() async {
-    String otpValue = '';
-    for (var controller in otpControllers) {
-      otpValue += controller.text;
-    }
 
-    if (otpValue.isEmpty || otpValue.length != otpControllers.length) {
-      otpError.value = true;
-      isOtpCorrect.value = false;
-      otpErrorMessage.value = "Please enter a valid OTP.";
-      return;
-    }
-
-    isLoading.value = true;
-    try {
-      final response = await _userRepository.verifyOtp(
-        emailController.text.trim(),
-        otpValue,
-      );
-
-      if (response['success'] == true) {
-        otpError.value = false;
-        isOtpCorrect.value = true;
-        otpErrorMessage.value = '';
-        Get.snackbar(
-          "Success",
-          response['message'] ?? "OTP verified successfully!",
-        );
-        Get.toNamed(Routes.secureAccount);
-      } else {
-        otpError.value = true;
-        isOtpCorrect.value = false;
-        otpErrorMessage.value = response['message'] ?? "Invalid OTP.";
-        clearOtpFields();
-        Get.snackbar("Error", otpErrorMessage.value);
-      }
-    } catch (e) {
-      otpError.value = true;
-      otpErrorMessage.value = "Request failed: $e";
-      Get.snackbar("Error", "Request Failed");
-    } finally {
-      isLoading.value = false;
-    }
-  }
   // bool validateOtp() {
   //   otpError.value = false;
   //   isOtpCorrect.value = false;
@@ -474,6 +441,50 @@ class AuthController extends GetxController {
     }
   }
 
+  Future<void> verifyOtp() async {
+    String otpValue = '';
+    for (var controller in otpControllers) {
+      otpValue += controller.text;
+    }
+
+    if (otpValue.isEmpty || otpValue.length != otpControllers.length) {
+      otpError.value = true;
+      isOtpCorrect.value = false;
+      otpErrorMessage.value = "Please enter a valid OTP.";
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final response = await _userRepository.verifyOtp(
+        emailController.text.trim(),
+        otpValue,
+      );
+
+      if (response['success'] == true) {
+        otpError.value = false;
+        isOtpCorrect.value = true;
+        otpErrorMessage.value = '';
+        Get.snackbar(
+          "Success",
+          response['message'] ?? "OTP verified successfully!",
+        );
+        Get.toNamed(Routes.secureAccount);
+      } else {
+        otpError.value = true;
+        isOtpCorrect.value = false;
+        otpErrorMessage.value = response['message'] ?? "Invalid OTP.";
+        clearOtpFields();
+        Get.snackbar("Error", otpErrorMessage.value);
+      }
+    } catch (e) {
+      otpError.value = true;
+      otpErrorMessage.value = "Request failed: $e";
+      Get.snackbar("Error", "Request Failed");
+    } finally {
+      isLoading.value = false;
+    }
+  }
   // ----------------- NEWPASSWORD VALIDATION -----------------
 
   // --- New Password Validation ---
@@ -578,6 +589,8 @@ class AuthController extends GetxController {
       //   print('${fullNameController.text} is fullname');
       // emailController.text = response.user!.email;
       setUser(response.user!);
+  
+      box.put('currentUser', response.user!.toMap());
     } else {
       Get.snackbar("Error", response.message ?? "Could not load profile");
     }
@@ -586,50 +599,6 @@ class AuthController extends GetxController {
   }
 
   var userDetail = Rxn<User>();
-
-  /// Update profile
-  // Future<void> updateProfile() async {
-  //   if (!validateEmail(emailController.text)) return;
-
-  //   try {
-  //     isLoading.value = true;
-  //     Get.to(() => LoadingScreen(text: 'Updating account...'));
-
-  //     final token = await TokenStorage.getToken();
-
-  //     if (token == null) {
-  //       isLoading.value = false;
-  //       Get.snackbar("Session Expired", "Please log in again.");
-  //       Get.offAllNamed(Routes.signIn);
-  //       return;
-  //     }
-
-  //     final updatedUser = await _userRepository.updateProfile(
-  //       token,
-  //       User(
-  //         fullName: fullNameController.text.trim(),
-  //         email: emailController.text.trim(),
-  //         password: passwordController.text.trim().isEmpty
-  //             ? null
-  //             : passwordController.text.trim(),
-  //       ),
-  //     );
-
-  //     if (updatedUser != null) {
-  //       userDetails.value = updatedUser.toUserDetails(); // ✅ refresh state
-  //       Get.back(); // close loading screen
-  //       Get.snackbar("Success", "Profile updated successfully!");
-  //     } else {
-  //       Get.back(); // close loading screen
-  //     }
-  //   } catch (e) {
-  //     Get.back();
-  //     Get.snackbar("Error", "Something went wrong: $e");
-  //   } finally {
-  //     isLoading.value = false;
-  //   }
-  // }
-
   Future<void> updateProfile() async {
   // --- Validate inputs ---
   validateFullName(fullNameController.text);
@@ -691,11 +660,8 @@ class AuthController extends GetxController {
 
   void logout() {
     _userRepository.profileRepo.logout();
-
-    // ✅ clear saved profile image
-    final profileController = Get.find<ProfileController>();
-   
-
+// ✅ Remove persisted user
+  Hive.box('userBox').delete('currentUser');
     Get.offAllNamed(Routes.signIn); // or Routes.login, depending on your flow
   }
 

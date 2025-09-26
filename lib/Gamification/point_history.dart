@@ -9,6 +9,7 @@ import 'package:smart_habit_tracker/Gamification/point_history_card.dart';
 import 'package:smart_habit_tracker/Gamification/point_history_model.dart';
 import 'package:smart_habit_tracker/Gamification/recent_activities.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+import 'package:smart_habit_tracker/Habits/habit_model.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -44,60 +45,100 @@ class _PointHistoryScreenState extends State<PointHistoryScreen> {
     );
   }
 
-  List<RecentActivity> _buildRecentActivities() {
-    final activities = <RecentActivity>[];
 
-    // Habit logs
-    for (final record in habitController.currentRecords.values) {
-      final habit = habitController.findHabit(record.habitId);
-      if (habit == null || record.points == 0) continue;
 
-      activities.add(RecentActivity(
-        title: habit.title,
-        points: record.points,
-        date: record.periodStart,
-        source: 'habit',
-        assetPath: habit.iconCode != null
-            ? 'assets/icons/${habit.title.toLowerCase().replaceAll(' ', '_')}.png'
-            : AppImages.pngGoldCoin,
-      ));
-    }
+// List<RecentActivity> _buildRecentActivities() {
+//   final activities = <RecentActivity>[];
 
-    // Game logs
-    for (final log in gameController.logs) {
-      if (log.points == null || log.points == 0) continue;
+//   for (final log in gameController.logs) {
+//     if (log.points == 0) continue;
 
-final assetPath = log.assetPath;
+//     activities.add(RecentActivity(
+//       title: log.source ?? 'dummy',
+//       points: log.points ?? 0,
+//       date: log.date ?? DateTime.now(),
+//       source: log.source!.contains('habit') ? 'habit' : 'game',
+//       icon: log.iconCode != null
+//           ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
+//           : null,
+//       assetPath: log.assetPath,
+//     ));
 
-      activities.add(RecentActivity(
-        title: log.source ?? 'Unknown',
-        points: log.points!,
-        date: log.date ?? DateTime.now(),
-        source: log.source ?? 'game',
-        assetPath: assetPath ?? '',
-      ));
-    }
+//   }
+//  // ✅ Only pull from gameController.logs
+//   for (final log in gameController.logs) {
+//     if (log.points == null || log.points == 0) continue;
 
-    // Apply sorting/filtering
-    switch (_currentSort) {
-      case SortOption.newest:
-        activities.sort((a, b) => b.date.compareTo(a.date));
-        break;
-      case SortOption.highestPoints:
-        activities.sort((a, b) => b.points.compareTo(a.points));
-        break;
-      case SortOption.habitOnly:
-        activities.retainWhere((a) => a.source == 'habit');
-        activities.sort((a, b) => b.date.compareTo(a.date));
-        break;
-      case SortOption.gameOnly:
-        activities.retainWhere((a) => a.source != 'habit');
-        activities.sort((a, b) => b.date.compareTo(a.date));
-        break;
-    }
+//     activities.add(RecentActivity(
+//       title: log.source ?? 'Unknown',
+//       points: log.points!,
+//       date: log.date ?? DateTime.now(),
+//       source: log.source ?? 'game',
+//       icon: log.iconCode != null
+//           ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
+//           : null,
+//       assetPath: log.assetPath,
+//     ));
+//   }
+//   // apply sorting
+//   switch (_currentSort) {
+//     case SortOption.newest:
+//       activities.sort((a, b) => b.date.compareTo(a.date));
+//       break;
+//     case SortOption.highestPoints:
+//       activities.sort((a, b) => b.points.compareTo(a.points));
+//       break;
+//     case SortOption.habitOnly:
+//       activities.retainWhere((a) => a.source == 'habit');
+//       break;
+//     case SortOption.gameOnly:
+//       activities.retainWhere((a) => a.source == 'game');
+//       break;
+//   }
 
-    return activities;
+//   return activities;
+// }
+List<RecentActivity> _buildRecentActivities() {
+  final activities = <RecentActivity>[];
+
+  for (final log in gameController.logs) {
+    if (log.points == null || log.points == 0) continue;
+
+    final normalizedSource = (log.source?.contains('habit') ?? false)
+        ? 'habit'
+        : 'game';
+
+    activities.add(RecentActivity(
+      title: log.source ?? 'Unknown',
+      points: log.points!,
+      date: log.date ?? DateTime.now(),
+      source: normalizedSource, // ✅ consistent
+      icon: log.iconCode != null
+          ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
+          : null,
+      assetPath: log.assetPath,
+    ));
   }
+
+  // apply sorting
+  switch (_currentSort) {
+    case SortOption.newest:
+      activities.sort((a, b) => b.date.compareTo(a.date));
+      break;
+    case SortOption.highestPoints:
+      activities.sort((a, b) => b.points.compareTo(a.points));
+      break;
+    case SortOption.habitOnly:
+      activities.retainWhere((a) => a.source == 'habit');
+      break;
+    case SortOption.gameOnly:
+      activities.retainWhere((a) => a.source == 'game');
+      break;
+  }
+
+  return activities;
+}
+
 
   void _showSortMenu() async {
     final selected = await showMenu<SortOption>(
@@ -243,9 +284,16 @@ final assetPath = log.assetPath;
                         borderRadius: BorderRadius.circular(4),
                         color: theme.colorScheme.surface
                       ),
-                      child: activity.assetPath.endsWith('.svg')
-                          ? SvgPicture.asset(activity.assetPath, height: 28, width: 28)
-                          : Image.asset(activity.assetPath, height: 28, width: 28),
+                      child:_buildActivityIcon(activity),
+                      //  activity.assetPath.endsWith('.svg')
+                      //     ? SvgPicture.asset(activity.assetPath, height: 28, width: 28)
+                      //     : Image.asset(activity.assetPath, height: 28, width: 28),
+
+//                       return ListTile(
+//   leading: _buildLogIcon(log.assetPath),
+//   title: Text(log.source ?? ''),
+//   subtitle: Text('${log.points} pts'),
+// );
                     ),
                     title: Text(activity.title,style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -288,4 +336,22 @@ String _formatTime(DateTime date) {
   final period = date.hour < 12 ? 'AM' : 'PM';
   return '$hour:$minute $period';
 }
+
+Widget _buildActivityIcon(RecentActivity activity) {
+  if (activity.icon != null) {print('ativity title${activity.title}====');
+    return Icon(activity.icon, size: 28);
+  }
+
+  if (activity.assetPath != null) {
+    if (activity.assetPath!.endsWith('.svg')) {
+      return SvgPicture.asset(activity.assetPath!, height: 28, width: 28);
+    } else {
+      return Image.asset(activity.assetPath!, height: 28, width: 28);
+    }
+  }
+
+  // fallback
+  return const Icon(Icons.help_outline, size: 28);
+}
+
 }

@@ -252,8 +252,7 @@ Future<User?> updateProfile({
             Uri.parse("$baseUrl/auth/forgot-password"),
             headers: {"Content-Type": "application/json"},
             body: jsonEncode({"email": email}),
-          )
-          .timeout(const Duration(seconds: 15));
+          ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         print('${response.statusCode}');
@@ -268,7 +267,9 @@ Future<User?> updateProfile({
         };
       }
     } catch (e) {
+      print('error $e');
       return {"success": false, "message": "Error: $e"};
+      
     }
   }
 
