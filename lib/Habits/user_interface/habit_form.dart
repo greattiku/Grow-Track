@@ -5,7 +5,9 @@ import 'package:smart_habit_tracker/Habits/widgets/frequency_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/reminder_time_picker.dart';
 import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import '../../controllers/theme_controller.dart';
 import '../../routes/pages_route.dart';
+import '../../utils/colors.dart';
 import '../controllers/color_picker_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../controllers/icon_picker_controller.dart';
@@ -25,6 +27,7 @@ class HabitForm extends StatelessWidget {
     final habitCtrl = Get.find<HabitController>();
     final iconCtrl = Get.find<IconPickerController>();
     final colorCtrl = Get.find<ColorPickerController>();
+    final theme = Theme.of(context);
 
     final bool isEditing = habitToEdit != null;
 
@@ -52,6 +55,18 @@ class HabitForm extends StatelessWidget {
         habitCtrl.loadHabitForEdit(habitToEdit!);
       }
     });
+
+    final themeController = Get.find<ThemeController>();
+    final isDarkMode = themeController.isDarkMode.value;
+    Color activeThumbColor = theme.primaryColorDark;
+    Color activeTrackColor = theme
+        .scaffoldBackgroundColor; // A lighter shade of blue for the track
+    Color inactiveThumbColor = isDarkMode
+        ? AppColors.whiteTextColor
+        : AppColors.borderLight;
+    Color inactiveTrackColor = isDarkMode
+        ? theme.scaffoldBackgroundColor
+        : AppColors.whiteTextColor;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -153,35 +168,45 @@ class HabitForm extends StatelessWidget {
             //Frequency Dropdown
             FrequencyPicker(controller: habitCtrl),
             const SizedBox(height: 30),
-            Obx(() => SwitchListTile(
-              //inactiveTrackColor: Theme.of(context).scaffoldBackgroundColor,
-              contentPadding: EdgeInsets.only(left: 1),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Track with a Goal',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+            Obx((){
+              return SwitchListTile(
+                trackOutlineColor: WidgetStateProperty.all(
+                  theme.primaryColorDark,
+                ), // Removes the border
+                //trackOutlineWidth: WidgetStateProperty.all(0.5),
+                activeThumbColor: activeThumbColor,
+                activeTrackColor: activeTrackColor,
+                inactiveTrackColor: inactiveTrackColor,
+                inactiveThumbColor: inactiveThumbColor,
+                //inactiveTrackColor: Theme.of(context).scaffoldBackgroundColor,
+                contentPadding: EdgeInsets.zero,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Track with a Goal',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'Track your progress with a measurable target e.g., 8 cups, 30 minutes, 50 reps',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
+                    Text(
+                      'Track your progress with a measurable target e.g., 8 cups, 30 minutes, 50 reps',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              value: habitCtrl.trackWithGoal.value,
-              onChanged: (val){
-                habitCtrl.trackWithGoal.value = val;
-                //clear error when toggled off
-                if (!val) habitCtrl.measurementError.value = null;
-                if (!val) habitCtrl.targetError.value = null;
-              },
-              //onChanged: (val) => habitCtrl.trackWithGoal.value = val,
-            )),
+                  ],
+                ),
+                value: habitCtrl.trackWithGoal.value,
+                onChanged: (val){
+                  habitCtrl.trackWithGoal.value = val;
+                  //clear error when toggled off
+                  if (!val) habitCtrl.measurementError.value = null;
+                  if (!val) habitCtrl.targetError.value = null;
+                },
+                //onChanged: (val) => habitCtrl.trackWithGoal.value = val,
+              );
+            }),
 
             // Text(
             //   'Track with a Goal',
@@ -305,33 +330,43 @@ class HabitForm extends StatelessWidget {
             //   hintText: 'e.g., 8, 30, 50',
             // ),
             SizedBox(height: 30),
-            Obx(()=> SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Set a Start Day',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+            Obx((){
+              return SwitchListTile(
+                trackOutlineColor: WidgetStateProperty.all(
+                  theme.primaryColorDark,
+                ), // Removes the border
+                //trackOutlineWidth: WidgetStateProperty.all(0.5),
+                activeThumbColor: activeThumbColor,
+                activeTrackColor: activeTrackColor,
+                inactiveTrackColor: inactiveTrackColor,
+                inactiveThumbColor: inactiveThumbColor,
+                contentPadding: EdgeInsets.zero,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Set a Start Day',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Set the day your journey begins',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                    const SizedBox(height: 8),
+                    Text(
+                      'Set the day your journey begins',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              value: habitCtrl.enableStartDate.value,
-              onChanged: (val) {
-                habitCtrl.enableStartDate.value = val;
-                // clear error when toggled off
-                if (!val) habitCtrl.startDateError.value = null;
-              },
-            )),
+                  ],
+                ),
+                value: habitCtrl.enableStartDate.value,
+                onChanged: (val) {
+                  habitCtrl.enableStartDate.value = val;
+                  // clear error when toggled off
+                  if (!val) habitCtrl.startDateError.value = null;
+                },
+              );
+            }),
             const SizedBox(height: 15),
             Obx((){
               if (!habitCtrl.enableStartDate.value) return const SizedBox.shrink();
@@ -354,32 +389,42 @@ class HabitForm extends StatelessWidget {
               );
             }),
             const SizedBox(height: 30),
-            Obx(()=>SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Set an End Date',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+            Obx((){
+              return SwitchListTile(
+                trackOutlineColor: WidgetStateProperty.all(
+                  theme.primaryColorDark,
+                ), // Removes the border
+                //trackOutlineWidth: WidgetStateProperty.all(0.5),
+                activeThumbColor: activeThumbColor,
+                activeTrackColor: activeTrackColor,
+                inactiveTrackColor: inactiveTrackColor,
+                inactiveThumbColor: inactiveThumbColor,
+                contentPadding: EdgeInsets.zero,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Set an End Date',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Mark the day you complete this challenge',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mark the day you complete this challenge',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              value: habitCtrl.enableEndDate.value,
-              onChanged: (val) {
-                habitCtrl.enableEndDate.value = val;
-                if (!val) habitCtrl.endDateError.value = null;
-              },
-            )),
+                  ],
+                ),
+                value: habitCtrl.enableEndDate.value,
+                onChanged: (val) {
+                  habitCtrl.enableEndDate.value = val;
+                  if (!val) habitCtrl.endDateError.value = null;
+                },
+              );
+            }),
             const SizedBox(height: 15),
             Obx((){
               if (!habitCtrl.enableEndDate.value) return const SizedBox.shrink();
@@ -402,6 +447,14 @@ class HabitForm extends StatelessWidget {
             }),
             SizedBox(height: 30),
             Obx(()=>SwitchListTile(
+              trackOutlineColor: WidgetStateProperty.all(
+                theme.primaryColorDark,
+              ), // Removes the border
+              //trackOutlineWidth: WidgetStateProperty.all(0.5),
+              activeThumbColor: activeThumbColor,
+              activeTrackColor: activeTrackColor,
+              inactiveTrackColor: inactiveTrackColor,
+              inactiveThumbColor: inactiveThumbColor,
               contentPadding: EdgeInsets.zero,
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

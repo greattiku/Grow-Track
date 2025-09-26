@@ -119,7 +119,6 @@ class _ProgressPageState extends State<ProgressPage> {
               // selected background
               selectedColor: Colors.white,
               // selected text
-              color: Colors.black54,
               // unselected text
               isSelected: [
                 _selectedIndex == 0,
