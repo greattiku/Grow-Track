@@ -61,7 +61,7 @@ class HabitListView extends StatelessWidget {
              // margin: EdgeInsets.symmetric(vertical: 8),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: isDarkMode? Color(0XFF242629):midShade,
+                color: midShade,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Row(
@@ -257,7 +257,9 @@ class HabitListView extends StatelessWidget {
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                   builder: (context, value, _) =>
-                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium),
+                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.black
+                      )),
                 ),
                 const SizedBox(width: 4),
                 _circleButton(Icons.remove, () {
@@ -370,10 +372,10 @@ class HabitListView extends StatelessWidget {
                           (record?.achieved ?? false)? Text("Done", style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium) : Text("Not Done", style: Theme
+                              .bodyMedium?.copyWith(color: Colors.black)) : Text("Not Done", style: Theme
                              .of(context)
                              .textTheme
-                             .bodyMedium),
+                             .bodyMedium?.copyWith(color: Colors.black)),
                           const SizedBox(width: 15,),
                           readOnly ? SizedBox()
                               :

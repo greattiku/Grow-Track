@@ -167,7 +167,7 @@ class HabitForm extends StatelessWidget {
             ),
             //Frequency Dropdown
             FrequencyPicker(controller: habitCtrl),
-            const SizedBox(height: 30),
+            const SizedBox(height: 8),
             Obx((){
               return SwitchListTile(
                 trackOutlineColor: WidgetStateProperty.all(
@@ -226,7 +226,7 @@ class HabitForm extends StatelessWidget {
                   //     color: Theme.of(context).colorScheme.onSurface,
                   //   ),
                   // ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 10),
                   Text(
                     'Measurement Unit (What are you measuring?)',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -329,7 +329,7 @@ class HabitForm extends StatelessWidget {
             //   controller: habitCtrl.targetCtrl,
             //   hintText: 'e.g., 8, 30, 50',
             // ),
-            SizedBox(height: 30),
+            SizedBox(height: 5),
             Obx((){
               return SwitchListTile(
                 trackOutlineColor: WidgetStateProperty.all(
@@ -388,7 +388,7 @@ class HabitForm extends StatelessWidget {
                 ],
               );
             }),
-            const SizedBox(height: 30),
+            const SizedBox(height: 8),
             Obx((){
               return SwitchListTile(
                 trackOutlineColor: WidgetStateProperty.all(
@@ -445,7 +445,7 @@ class HabitForm extends StatelessWidget {
                 ],
               );
             }),
-            SizedBox(height: 30),
+            SizedBox(height: 3),
             Obx(()=>SwitchListTile(
               trackOutlineColor: WidgetStateProperty.all(
                 theme.primaryColorDark,
@@ -569,7 +569,7 @@ class HabitForm extends StatelessWidget {
           //         : SizedBox();}
           //   ),
           //   ReminderTimePicker(controller: habitCtrl),
-            const SizedBox(height: 30),
+            const SizedBox(height: 8),
             Text(
               'Reminder Message',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
