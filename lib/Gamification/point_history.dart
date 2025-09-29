@@ -109,7 +109,8 @@ List<RecentActivity> _buildRecentActivities() {
         : 'game';
 
     activities.add(RecentActivity(
-      title: log.source ?? 'Unknown',
+      title: log.habitTitle ??
+      log.source ?? 'Unknown',
       points: log.points!,
       date: log.date ?? DateTime.now(),
       source: normalizedSource, // ✅ consistent
@@ -211,7 +212,8 @@ List<RecentActivity> _buildRecentActivities() {
       ],
       [
         PointHistory(
-          title: 'Runner up Singing',
+          title: 'Total Habit Points:',
+          total: '${gameController.totalHabitPoints}',
           subTitlte: 'Points',
           icon: Image.asset(AppImages.pngGoldCoin, height: 34),
         ),

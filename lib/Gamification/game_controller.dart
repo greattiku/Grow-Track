@@ -30,6 +30,15 @@ class GameController extends GetxController {
     _loadFromRepo();
   }
 
+  var logged = <GameLog>[].obs;
+
+  int get totalHabitPoints {
+    return logged
+        .where((log) => (log.source?.contains('habit') ?? false))
+        .map((log) => log.points ?? 0)
+        .fold(0, (sum, points) => sum + points);
+  }
+
   // Future<void> _loadFromRepo() async {
   //   dailyClaim.value = await _repo.loadDailyClaim();
   //   logs.assignAll(await _repo.loadLogs());
@@ -409,4 +418,9 @@ extension GameControllerStats on GameController {
 
   /// Current streak
   int get currentStreak => dailyClaim.value?.consecutiveDays ?? 0;
+
+
+
+
+
 }

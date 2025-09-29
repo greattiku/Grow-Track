@@ -19,6 +19,7 @@ class HabitRepository {
         Habit.fromJson(Map<String, dynamic>.from(element))).toList();
   }
 
+  ///Return *all current* records
   List<HabitRecord> getAllCurrentRecords() {
     return _habitRecordBox.values.map((element) =>
         HabitRecord.fromJson(Map<String, dynamic>.from(element))).toList();
@@ -53,6 +54,8 @@ class HabitRepository {
   //       // .where((record) => record.id == habitId).toList();
   // }
 
+
+  ///Insert or update a record
   Future<HabitRecord> upsertRecord(HabitRecord record) async{
     await _habitRecordBox.put(record.id, record.toJson());
     return record;
@@ -67,7 +70,7 @@ class HabitRepository {
   //   }
   // }
 
-
+  ///Get all records for one habit
 // ✅ Corrected recordsForHabit
 List<HabitRecord> recordsForHabit(String habitId) {
   return _habitRecordBox.values
@@ -76,6 +79,7 @@ List<HabitRecord> recordsForHabit(String habitId) {
       .toList();
 }
 
+  ///Reset record for a given ID (keep record, clear achievement)
 // ✅ Corrected resetRecordForPeriod
 Future<void> resetRecordForPeriod(String recordId) async {
   final data = _habitRecordBox.get(recordId);
@@ -101,7 +105,7 @@ Future<void> resetRecordForPeriod(String recordId) async {
 
 
 
-
+  ///Find the *current active* record for habit at [now]
   Future<HabitRecord?> getCurrentRecordForHabit(String habitId, DateTime now) async {
     // Pull all records for this habit
     final allRecords = _habitRecordBox.values
