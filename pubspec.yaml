@@ -59,6 +59,26 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^5.0.0
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+
+  # Android adaptive icon setup
+  adaptive_icon_background: "#4169E1"   # Royal Blue
+  adaptive_icon_foreground: "assets/images/png/Smart_App_logoandroid_logo.png"
+
+  # iOS full square version
+  image_path_ios: "assets/images/png/Smart_App_logologo_ios.png"
+
+  # Fallback (required to avoid config errors)
+  image_path: "assets/images/png/smart_app_logo_ios.png"
+
+  remove_alpha_ios: true
+
+
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

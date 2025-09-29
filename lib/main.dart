@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -16,15 +17,20 @@ void main() async {
   // Initialize Hive
   await Hive.initFlutter();
 
-
   final notificationService = HabitsNotificationService();
 
+  if (!kIsWeb) {
+    // ⭐ Initialize WorkManager
+    await Workmanager().initialize(
+      callbackDispatcher,
+      isInDebugMode: true, // Set to false for production
+    );
+  }
   // Initialize Work manager first
-  await Workmanager().initialize(
-    callbackDispatcher,
-    isInDebugMode: true,
-  );
-  
+  // await Workmanager().initialize(
+  //   callbackDispatcher,
+  //   isInDebugMode: true,
+  // );
 
   await notificationService.initialize();
 

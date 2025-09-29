@@ -310,7 +310,10 @@ List<RecentActivity> _buildRecentActivities() {
       children: [
         SvgPicture.asset(AppImages.goldCoin, height: 19),
         Text(
-          '+${activity.points} Pts',
+          activity.points > 0
+          ?
+          '+${activity.points} Pts'
+          :'${activity.points} Pts',
           style: theme.textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 12

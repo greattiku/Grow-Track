@@ -1,7 +1,7 @@
 // lib/repositories/profile_repository.dart
 import 'package:hive/hive.dart';
+import 'package:smart_habit_tracker/Authentication/token_storage.dart';
 import 'package:smart_habit_tracker/Profile/profile_service.dart';
-
 
 import 'dart:typed_data';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -44,7 +44,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 // }
 // }
 
-
 class ProfileRepository {
   static const _profileImagePathKey = 'profileImagePath';
   final Box _userBox = Hive.box('userSettings');
@@ -67,9 +66,10 @@ class ProfileRepository {
   void setLoggedIn(bool value) => _userBox.put('isLoggedIn', value);
   void setOnboarded(bool value) => _userBox.put('hasOnboarded', value);
 
-  void logout() {
+  void logout() async {
     _userBox.put('isLoggedIn', false);
-    _userBox.put('hasOnboarded', false);
-    // optionally clear other user data here
+  //  await clearProfileImage();
+    await TokenStorage.clearToken();
+   // setOnboarded(true);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Profile/profile_repo.dart';
 import 'package:smart_habit_tracker/Widgets/rounded_button.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
@@ -55,6 +56,8 @@ class _OnboardingViewState extends State<OnboardingView> {
         _currentPage = _pageController.page?.round() ?? 0;
       });
     });
+    final hasonboarded = Get.find<ProfileRepository>();
+     hasonboarded.setOnboarded(true);
   }
 
   @override
@@ -139,7 +142,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         minimumSize: Size.fromHeight(48),
-                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                         side: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                         ),

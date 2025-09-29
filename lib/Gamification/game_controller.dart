@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/badges.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim.dart';
@@ -5,7 +6,7 @@ import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_service.dart';
 import 'package:smart_habit_tracker/Gamification/game_log.dart';
 import 'dart:math';
-
+import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Gamification/milestone.dart';
 import 'package:smart_habit_tracker/utils/app_constant.dart';
@@ -28,14 +29,9 @@ class GameController extends GetxController {
     super.onInit();
 
     _loadFromRepo();
+
   }
 
-  // Future<void> _loadFromRepo() async {
-  //   dailyClaim.value = await _repo.loadDailyClaim();
-  //   logs.assignAll(await _repo.loadLogs());
-  //   _recalculateTotals();
-  // //  await _syncUnlocks();
-  // }
   Future<void> _loadFromRepo() async {
     dailyClaim.value = await _repo.loadDailyClaim();
     logs.assignAll(await _repo.loadLogs());
@@ -57,7 +53,7 @@ class GameController extends GetxController {
 
     _recalculateTotals();
   }
-
+  
   // ------------------- Computed getters -------------------
 
   /// ✅ Total points (all-time balance)

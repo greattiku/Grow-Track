@@ -295,58 +295,119 @@ void _loadUserFromStorage() {
 
   // ----------------- SIGN IN -----------------
 
+  // Future<void> signIn() async {
+  //   if (!_validateSignIn()) return;
+
+  //   isLoading.value = true;
+  //   Get.to(() => LoadingScreen(text: 'Signing in...'));
+  //   try {
+  //     SignInResponse response = await _userRepository.signIn(
+  //       emailController.text,
+  //       passwordController.text,
+  //     );
+
+  //     if (response.success) {
+  //       final profileRepo = Get.find<ProfileRepository>();
+  //       profileRepo.setLoggedIn(true);
+  //       if (profileRepo.hasOnboarded) {
+  //         Get.offAllNamed(Routes.pages);
+  //       } else {
+  //         Get.offAllNamed(Routes.habitPreselection);
+  //       }
+  //       // ✅ Now fetch user details using the token just saved
+  //       await fetchUserDetails();
+
+  //       Get.snackbar("Success", response.message ?? "Sign in successful!");
+  //       // Get.offAllNamed(Routes.habitPreselection);
+  //       clearTextField();
+  //     } else {
+  //       Get.back();
+  //       switch (response.code) {
+  //         case "EMAIL_NOT_FOUND":
+  //           Get.snackbar("Error", "Email not found.");
+  //           break;
+  //         case "SIGNIN_FAILED":
+  //           Get.snackbar("Error", "Signin failed plese try again.");
+  //           break;
+  //         case "INVALID_CREDENTIALS":
+  //           Get.snackbar("Error", "Invalid email or password.");
+  //           break;
+  //         default:
+  //           Get.snackbar(
+  //             "Error",
+  //             response.message ?? "Unknown error occurred.",
+  //           );
+  //         // Get.back();
+  //       }
+  //     }
+  //   } catch (e) {
+  //     Get.back();
+  //     Get.snackbar("Error", "Something went wrong: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
+
   Future<void> signIn() async {
-    if (!_validateSignIn()) return;
+  if (!_validateSignIn()) return;
 
-    isLoading.value = true;
-    Get.to(() => LoadingScreen(text: 'Signing in...'));
-    try {
-      SignInResponse response = await _userRepository.signIn(
-        emailController.text,
-        passwordController.text,
-      );
+  isLoading.value = true;
+  Get.to(() => LoadingScreen(text: 'Signing in...'));
+  try {
+    SignInResponse response = await _userRepository.signIn(
+      emailController.text,
+      passwordController.text,
+    );
 
-      if (response.success) {
-        final profileRepo = Get.find<ProfileRepository>();
-        profileRepo.setLoggedIn(true);
-        if (profileRepo.hasOnboarded) {
-          Get.offAllNamed(Routes.pages);
-        } else {
-          Get.offAllNamed(Routes.habitPreselection);
-        }
-        // ✅ Now fetch user details using the token just saved
-        await fetchUserDetails();
+    if (response.success) {
+      final profileRepo = Get.find<ProfileRepository>();
 
-        Get.snackbar("Success", response.message ?? "Sign in successful!");
-        // Get.offAllNamed(Routes.habitPreselection);
-        clearTextField();
-      } else {
-        Get.back();
-        switch (response.code) {
-          case "EMAIL_NOT_FOUND":
-            Get.snackbar("Error", "Email not found.");
-            break;
-          case "SIGNIN_FAILED":
-            Get.snackbar("Error", "Signin failed plese try again.");
-            break;
-          case "INVALID_CREDENTIALS":
-            Get.snackbar("Error", "Invalid email or password.");
-            break;
-          default:
-            Get.snackbar(
-              "Error",
-              response.message ?? "Unknown error occurred.",
-            );
-          // Get.back();
-        }
+      // ✅ Save token securely
+      if (response.token != null) {
+        await TokenStorage.saveToken(response.token!);
       }
-    } catch (e) {
+
+      profileRepo.setLoggedIn(true);
+
+      // ✅ Route based on onboarding state
+      if (profileRepo.hasOnboarded) {
+        Get.offAllNamed(Routes.pages);
+      } else {
+        Get.offAllNamed(Routes.habitPreselection);
+      }
+
+      // ✅ Fetch user details with the new token
+      await fetchUserDetails();
+
+      Get.snackbar("Success", response.message ?? "Sign in successful!");
+      clearTextField();
+    } else {
       Get.back();
-      Get.snackbar("Error", "Something went wrong: $e");
-    } finally {
-      isLoading.value = false;
+      switch (response.code) {
+        case "EMAIL_NOT_FOUND":
+          Get.snackbar("Error", "Email not found.");
+          break;
+        case "SIGNIN_FAILED":
+          Get.snackbar("Error", "Signin failed please try again.");
+          break;
+        case "INVALID_CREDENTIALS":
+          Get.snackbar("Error", "Invalid email or password.");
+          break;
+        default:
+          Get.snackbar(
+            "Error",
+            response.message ?? "Unknown error occurred.",
+          );
+      }
     }
+  } catch (e) {
+    Get.back();
+    Get.snackbar("Error", "Something went wrong: $e");
+  } finally {
+    isLoading.value = false;
   }
+}
+
 
   // ----------------- OTP VALIDATION -----------------
 
