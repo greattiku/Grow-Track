@@ -12,6 +12,7 @@ class IconBottomSheet extends StatelessWidget {
   static void show(BuildContext context, IconPickerController controller) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

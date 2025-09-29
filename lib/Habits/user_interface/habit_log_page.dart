@@ -65,9 +65,8 @@ class HabitLogPage extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F1F1),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF1F1F1),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -80,7 +79,15 @@ class HabitLogPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
+            icon: Container(
+              height: 30,
+              width: 30,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.onSurface,
+                borderRadius: BorderRadius.circular(20)
+              ),
+                child: const Icon(Icons.more_vert, color: Colors.black,)
+            ),
             onSelected: (String result) {
               switch (result) {
                 case 'edit':
@@ -187,48 +194,54 @@ class HabitLogPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 15, vertical: 10),
-                decoration: BoxDecoration(
-                  color: darkerColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  IconData(
-                    habit.iconCode ?? Icons.flag.codePoint,
-                    fontFamily: 'MaterialIcons',
-                  ),
-                  color: cardColor,
-                  size: 20,
-                ),
-              ),
-              Column(
+              Row(
                 children: [
-                  Text(
-                    habit.title,
-                    style: Theme
-                        .of(context)
-                        .textTheme
-                        .titleLarge!
-                        .copyWith(fontWeight: FontWeight.bold),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: darkerColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      IconData(
+                        habit.iconCode ?? Icons.flag.codePoint,
+                        fontFamily: 'MaterialIcons',
+                      ),
+                      color: cardColor,
+                      size: 20,
+                    ),
                   ),
-                  Text(
-                    habit.description ?? '',
-                    style: Theme
-                        .of(context)
-                        .textTheme
-                        .bodyMedium,
+                  const SizedBox(width: 15,),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        habit.title,
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .titleLarge!
+                            .copyWith(fontWeight: FontWeight.bold, color: Color(0xFF000000)),
+                      ),
+                      Text(
+                          habit.description ?? '',
+                          style: Theme
+                              .of(context)
+                              .textTheme
+                              .bodyMedium?.copyWith(color: Color(0xFF000000))
+                      ),
+                    ],
                   ),
                 ],
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Habit Type:'),
+                  Text('Habit Type:', style: TextStyle(color: Color(0xFF000000)),),
                   (habit.targetAmount != null && habit.measurement != null)
-                      ? Text('Target Goal')
-                      : Text('Action Task')
+                      ? Text('Target Goal', style: TextStyle(color: Color(0xFF000000)),)
+                      : Text('Action Task', style: TextStyle(color: Color(0xFF000000)),)
                 ],
               )
             ],
@@ -241,8 +254,11 @@ class HabitLogPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildDetailRow(Icons.access_time_filled, "Reminder Time:",
-                  habitCtrl.formatReminderTime(habit.reminderTime!)),
+              _buildDetailRow(Icons.access_time_filled, "Reminder Time: ${habitCtrl.formatReminderTime(habit.reminderTime!)}",
+                  habit.frequency.name == 'WEEKLY'? "${habit.weekDays}"
+              : habit.frequency.name == 'MONTHLY' ? "${habit.monthlyDay}"
+              : "${habit.weekDays}"),
+                  //habitCtrl.formatReminderTime(habit.reminderTime!)),
               _buildDetailRow(Icons.star, "Best Streak:",
                   "${record?.streakCount ?? 0} " "-Day Streak"),
             ],
@@ -273,13 +289,15 @@ class HabitLogPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Log your Progress",
-          style: Theme
-              .of(context)
-              .textTheme
-              .titleMedium!
-              .copyWith(fontWeight: FontWeight.bold),
+        Center(
+          child: Text(
+            "Log your Progress",
+            style: Theme
+                .of(context)
+                .textTheme
+                .titleMedium!
+                .copyWith(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 12),
         Center(
@@ -293,10 +311,10 @@ class HabitLogPage extends StatelessWidget {
                     if (record != null) {
                       habitCtrl.decrementRecord(record, habit.targetAmount!);
                     }
-                  }, darkerColor),
+                  }, darkerColor, context),
                   const SizedBox(width: 16),
                   SizedBox(
-                    height: 50,
+                    height: 55,
                     width: 100,
                     child: TextField(
                       controller: TextEditingController(
@@ -315,14 +333,14 @@ class HabitLogPage extends StatelessWidget {
                       ),
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: Theme.of(context).scaffoldBackgroundColor,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.grey, width: 2),
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 3),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: darkerColor, width: 2),
+                          borderSide: BorderSide(color: darkerColor, width: 3),
                         ),
                       ),
                       onSubmitted: (val) {
@@ -339,7 +357,7 @@ class HabitLogPage extends StatelessWidget {
                     if (record != null) {
                       habitCtrl.incrementRecord(record, habit.targetAmount!);
                     }
-                  }, darkerColor),
+                  }, darkerColor, context),
                 ],
               ),
               const SizedBox(height: 12),
@@ -352,30 +370,42 @@ class HabitLogPage extends StatelessWidget {
                     style: Theme
                         .of(context)
                         .textTheme
-                        .bodySmall,
+                        .bodyMedium,
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0, end: progress),
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                            builder: (context, value, _) =>
-                                LinearProgressIndicator(
-                                  value: value,
-                                  color: darkerColor,
-                                  backgroundColor: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  minHeight: 12,
-                                ),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2), // shadow color
+                                blurRadius: 6, // softness
+                                offset: const Offset(2, 4), // position of shadow
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: 0, end: progress),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              builder: (context, value, _) =>
+                                  LinearProgressIndicator(
+                                    value: value,
+                                    color: darkerColor,
+                                    backgroundColor: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    minHeight: 18,
+                                  ),
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 20),
                       TweenAnimationBuilder<double>(
                         tween: Tween<double>(begin: 0, end: progress * 100),
                         duration: const Duration(milliseconds: 300),
@@ -384,15 +414,16 @@ class HabitLogPage extends StatelessWidget {
                             Text("${value.round()}%", style: Theme
                                 .of(context)
                                 .textTheme
-                                .bodyMedium),
+                                .bodyLarge),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text("Nice Progress", style: Theme
+                  Text(record?.achieved ?? false? "Completed! Great Job"
+                      : "Nice Progress", style: Theme
                       .of(context)
                       .textTheme
-                      .bodySmall),
+                      .bodyMedium),
                 ],
               ),
             ],
@@ -407,13 +438,15 @@ class HabitLogPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Log your Progress",
-          style: Theme
-              .of(context)
-              .textTheme
-              .titleMedium!
-              .copyWith(fontWeight: FontWeight.bold),
+        Center(
+          child: Text(
+            "Log your Progress",
+            style: Theme
+                .of(context)
+                .textTheme
+                .titleMedium!
+                .copyWith(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 12),
         Center(
@@ -503,13 +536,13 @@ class HabitLogPage extends StatelessWidget {
           break;
         case HabitFrequency.weekly:
           records = weeklyRecords;
-          itemCount = 12; // Show 12 weeks for weekly
-          crossAxisCount = 4;
+          itemCount = 28; // Show 12 weeks for weekly
+          crossAxisCount = 7;
           break;
         case HabitFrequency.monthly:
           records = monthlyRecords;
-          itemCount = 12; // Show 12 months for monthly
-          crossAxisCount = 4;
+          itemCount = 28; // Show 12 months for monthly
+          crossAxisCount = 7;
           break;
         default:
           records = [];
@@ -522,20 +555,23 @@ class HabitLogPage extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "Your Progress History",
-            style: Theme
-                .of(context)
-                .textTheme
-                .titleMedium!
-                .copyWith(fontWeight: FontWeight.bold),
+          Center(
+            child: Text(
+              "Your Progress History",
+              style: Theme
+                  .of(context)
+                  .textTheme
+                  .titleMedium!
+                  .copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Theme.of(context).colorScheme.onSurface),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
@@ -555,7 +591,7 @@ class HabitLogPage extends StatelessWidget {
                       children: [
                         const Text(
                           "Overall Percentage Completion",
-                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                          style: TextStyle(fontSize: 12,),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -566,21 +602,41 @@ class HabitLogPage extends StatelessWidget {
                                 style: Theme
                                     .of(context)
                                     .textTheme
-                                    .headlineSmall!
+                                    .titleLarge!
                                     .copyWith(fontWeight: FontWeight.bold)),
                             const SizedBox(width: 4),
-                            Text("2.3%",
-                                style: TextStyle(
-                                    fontSize: 10, color: darkerColor)),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 3, horizontal: 5),
+                              decoration: BoxDecoration(
+                                color: Color(0xFFB5E9D8),
+                                borderRadius: BorderRadius.circular(6)
+                              ),
+                              child: Row(
+                                children: [
+                                  Text("2.3%",
+                                      style: TextStyle(
+                                          fontSize: 10, color: Color(0xFF0B835C))),
+                                  const SizedBox(width: 2),
+                                  Icon(Icons.arrow_forward, size: 12,color: Color(0xFF0B835C))
+                                ],
+                              )
+                            ),
                           ],
                         ),
                       ],
                     ),
-                    const Icon(Icons.more_vert),
+                    Container(
+                      padding: EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Theme.of(context).colorScheme.onSurface)
+                      ),
+                        child: const Icon(Icons.more_horiz)
+                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                _buildHeatmapWithLabels(context, baseColor, records,
+                SizedBox(height: 4,),
+                _buildHeatmapWithLabels(context, baseColor, darkerColor, records,
                     itemCount, crossAxisCount),
               ],
             ),
@@ -590,8 +646,8 @@ class HabitLogPage extends StatelessWidget {
     });
   }
 
-  Widget _buildHeatmapWithLabels(BuildContext context, Color baseColor, List<HabitRecord> records, int itemCount, int crossAxisCount) {
-    final List<String> weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  Widget _buildHeatmapWithLabels(BuildContext context, Color baseColor, Color darkerColor, List<HabitRecord> records, int itemCount, int crossAxisCount) {
+    final List<String> weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,25 +655,24 @@ class HabitLogPage extends StatelessWidget {
         // Week labels (hidden for now, but good practice to keep the column)
         const Column(
           children: [
-            SizedBox(height: 20), // Align with day labels
+            //SizedBox(height: 20), // Align with day labels
             Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
-              child: Text("W1", style: TextStyle(fontSize: 10, color: Colors.black54)),
+              child: Text("Week 1", style: TextStyle(fontSize: 10,)),
             ),
-            SizedBox(height: 20),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
-              child: Text("W2", style: TextStyle(fontSize: 10, color: Colors.black54)),
+              child: Text("Week 2", style: TextStyle(fontSize: 10,)),
             ),
-            SizedBox(height: 20),
+            SizedBox(height: 5),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
-              child: Text("W3", style: TextStyle(fontSize: 10, color: Colors.black54)),
+              child: Text("Week 3", style: TextStyle(fontSize: 10,)),
             ),
-            SizedBox(height: 20),
+            //SizedBox(height: 5),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
-              child: Text("W4", style: TextStyle(fontSize: 10, color: Colors.black54)),
+              child: Text("Week 4", style: TextStyle(fontSize: 10,)),
             ),
           ],
         ),
@@ -626,13 +681,13 @@ class HabitLogPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _buildHeatmapGrid(context, baseColor, darkerColor, records, itemCount, crossAxisCount),
               // Day of week labels
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: weekDays.map((day) => Text(day, style: const TextStyle(fontSize: 10, color: Colors.black54))).toList(),
+                children: weekDays.map((day) => Text(day, style: const TextStyle(fontSize: 10,))).toList(),
               ),
-              const SizedBox(height: 8),
-              _buildHeatmapGrid(context, baseColor, records, itemCount, crossAxisCount),
+
             ],
           ),
         ),
@@ -640,14 +695,14 @@ class HabitLogPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeatmapGrid(BuildContext context, Color baseColor,
+  Widget _buildHeatmapGrid(BuildContext context, Color baseColor, Color darkerColor,
       List<HabitRecord> records, int itemCount, int crossAxisCount) {
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        childAspectRatio: 1,
+        childAspectRatio: 1.3,
         crossAxisSpacing: 4,
         mainAxisSpacing: 4,
       ),
@@ -668,12 +723,11 @@ class HabitLogPage extends StatelessWidget {
         }
 
         final squareColor = Color.lerp(
-            Colors.grey.shade200, baseColor, progress)!;
+            baseColor, darkerColor, progress)!;
 
         return Container(
           decoration: BoxDecoration(
             color: squareColor,
-            borderRadius: BorderRadius.circular(4),
           ),
         );
       },
@@ -684,9 +738,9 @@ class HabitLogPage extends StatelessWidget {
   Widget _buildStatChip(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 16),
+        Icon(icon, size: 16, color: Color(0xFF000000),),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 14)),
+        Text(text, style: const TextStyle(fontSize: 14, color: Color(0xFF000000))),
       ],
     );
   }
@@ -694,21 +748,23 @@ class HabitLogPage extends StatelessWidget {
   Widget _buildDetailRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 30),
+        Icon(icon, size: 30, color: Color(0xFF000000),),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 14)),
+            Text(label,
+                style: const TextStyle(fontSize: 12,
+                    color: Color(0xFF000000))),
             Text(value,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF000000))),
           ],
         ),
       ],
     );
   }
 
-  Widget _circleButton(IconData icon, VoidCallback onTap, Color color) {
+  Widget _circleButton(IconData icon, VoidCallback onTap, Color color, BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -716,9 +772,9 @@ class HabitLogPage extends StatelessWidget {
         height: 55,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: Colors.grey,
+          color: Colors.grey.shade600,
         ),
-        child: Icon(icon, size: 35, color: Colors.white),
+        child: Icon(icon, size: 49, color: Theme.of(context).scaffoldBackgroundColor),
       ),
     );
   }

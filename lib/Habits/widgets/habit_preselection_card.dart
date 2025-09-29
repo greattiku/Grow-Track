@@ -21,7 +21,7 @@ class HabitPreselectionCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected? Theme.of(context).colorScheme.primary :habit.backgroundColor,
+          color: isSelected? Theme.of(context).primaryColorDark :habit.backgroundColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -33,7 +33,7 @@ class HabitPreselectionCard extends StatelessWidget {
               habit.title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: isSelected? Colors.white
-                      :Theme.of(context).colorScheme.onSecondary
+                      :Colors.black
               ),
 
 

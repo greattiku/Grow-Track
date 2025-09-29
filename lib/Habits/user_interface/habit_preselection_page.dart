@@ -56,7 +56,7 @@ class _HabitPreselectionPageState extends State<HabitPreselectionPage> {
             child: Text(
               'Skip',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).primaryColorDark,
                   fontWeight: FontWeight.bold),
             ),
           ),
@@ -71,7 +71,7 @@ class _HabitPreselectionPageState extends State<HabitPreselectionPage> {
             Text(
               'Choose the first habit you want to build',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary),
+                  color: Theme.of(context).primaryColorDark),
             ),
             const SizedBox(height: 30),
             Expanded(
@@ -110,7 +110,7 @@ class _HabitPreselectionPageState extends State<HabitPreselectionPage> {
         }
             : null,
         backgroundColor:
-        selectedIndex != null ? const Color(0xFF4285F4) : Colors.grey,
+        selectedIndex != null ? Theme.of(context).primaryColorDark : Colors.grey,
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );

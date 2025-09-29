@@ -94,7 +94,7 @@ class _ProgressPageState extends State<ProgressPage> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(3.0),
       child: Column(
         children: [
           const SizedBox(height: 8),
@@ -119,7 +119,6 @@ class _ProgressPageState extends State<ProgressPage> {
               // selected background
               selectedColor: Colors.white,
               // selected text
-              color: Colors.black54,
               // unselected text
               isSelected: [
                 _selectedIndex == 0,
@@ -138,7 +137,7 @@ class _ProgressPageState extends State<ProgressPage> {
               children: const [
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text("Daily", style: TextStyle(fontSize: 16),),
+                  child: Text("Daily", style: TextStyle(fontSize: 16,),),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -181,124 +180,132 @@ class _ProgressPageState extends State<ProgressPage> {
           .toList();
       final progress = dailyRecords.isNotEmpty ? dailyRecords.where((r) => r.achieved == true).length / dailyRecords.length : 0.0;
       //final progress = habitCtrl.calculateProgress(dailyRecords);
-      return Column(
-        children: [
-          const SizedBox(height: 12),
-          Text("You're on track 💪",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          Text("Another check keeps the streak alive",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          const SizedBox(height: 15,),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+
+      if (dailyHabits.isEmpty) {
+        return const Center(child: Text("No daily habits yet"));
+      }
+
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Text("You're on track 💪",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            Text("Another check keeps the streak alive",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            const SizedBox(height: 15,),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
+                  Row(
+                    children: [
+                      Text("${(progress * 100).toStringAsFixed(0)}%",
+                          style: Theme
+                              .of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
+                              color: Theme
+                                  .of(context)
+                                  .colorScheme
+                                  .primary)),
+                      const SizedBox(width: 6,),
+                      Text('habit success', style:
+                      Theme
                           .of(context)
                           .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
+                          .bodyLarge,)
+                    ],
+                  ),
+                  SizedBox(
+                    width: 160,
+                    height: 38,
+                    child: DropdownButtonFormField<String>(
+                      value: selectedValue,
+                      decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey)
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
+                      ),
+                      items: options.map((day) {
+                        return DropdownMenuItem(
+                          value: day,
+                          child: Text(day, style: Theme
                               .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
+                              .textTheme
+                              .bodyLarge,),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedValue = value!;
+                        });
+                      },
+                    ),
+                  )
                 ],
               ),
-              SizedBox(
-                width: 128,
-                height: 38,
-                child: DropdownButtonFormField<String>(
-                  value: selectedValue,
-                  decoration: InputDecoration(
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey)
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                  ),
-                  items: options.map((day) {
-                    return DropdownMenuItem(
-                      value: day,
-                      child: Text(day, style: Theme
-                          .of(context)
-                          .textTheme
-                          .bodyLarge,),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue = value!;
-                    });
-                  },
-                ),
-              )
-            ],
-          ),
-          const SizedBox(height: 20,),
-          // Circular progress
-          SizedBox(
-            height: 200,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PieChart(
-                  PieChartData(
-                    centerSpaceRadius: 80,
-                    sectionsSpace: 20,
-                    startDegreeOffset: -90,
-                    sections: _buildDailyPieChartData(dailyHabits, dailyRecords),
-                  ),
-                ),
-                Container(
-                  height: 110,
-                  width: 110,
-                 // padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                  decoration: BoxDecoration(
-                    color: Color(0xFF6888E5),
-                    borderRadius: BorderRadius.circular(80),
-                  ),
-                  // Percentage Text
-                  child: Center(
-                    child: Text(
-                      "${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+            ),
+            const SizedBox(height: 20,),
+            // Circular progress
+            SizedBox(
+                height: 200,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PieChart(
+                      PieChartData(
+                        centerSpaceRadius: 80,
+                        sectionsSpace: 20,
+                        startDegreeOffset: -90,
+                        sections: _buildDailyPieChartData(dailyHabits, dailyRecords),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            )
-          ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: Obx(() =>
-                HabitListView(
-                  habits: habitCtrl.dailyHabits,
-                  readOnly: true,
-                )),
-          ),
-        ],
+                    Container(
+                      height: 110,
+                      width: 110,
+                      // padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                      decoration: BoxDecoration(
+                        color: Color(0xFF6888E5),
+                        borderRadius: BorderRadius.circular(80),
+                      ),
+                      // Percentage Text
+                      child: Center(
+                        child: Text(
+                          "${(progress * 100).toStringAsFixed(0)}%",
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+            ),
+            const SizedBox(height: 20),
+            Obx(() =>
+                  HabitListView(
+                    habits: habitCtrl.dailyHabits,
+                    readOnly: true,
+                  )),
+          ],
+        ),
       );
     });
   }
@@ -383,175 +390,178 @@ class _ProgressPageState extends State<ProgressPage> {
       final progress = habitCtrl.calculateProgress(weeklyRecords);
 
       if (weeklyHabits.isEmpty) {
-        return const Center(child: Text("No daily habits yet"));
+        return const Center(child: Text("No weekly habits yet"));
       }
 
 
-      return Column(
-        children: [
-          const SizedBox(height: 12),
-          Text("Solid, You crushed the 7-days Streak.",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          Text("Keep going!",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Text("Solid, You crushed the 7-days Streak.",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            Text("Keep going!",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
-                              .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
-                ],
-              ),
-              SizedBox(
-               width: 128,
-              height: 38,
-                child: DropdownButtonFormField<String>(
-                  value: selectedValue2,
-                  decoration: InputDecoration(
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey)
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                  ),
-                  items: options2.map((day) {
-                    return DropdownMenuItem(
-                      value: day,
-                      child: Text(day, style: Theme
-                          .of(context)
-                          .textTheme
-                          .bodyLarge,),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue2 = value!;
-                    });
-                  },
-                ),
-              )
-            ],
-          ),
-
-          // Line Chart
-          SizedBox(
-              height: 250,
-              width: 400,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: 50, //force Y-axis to go up to 50
-                  titlesData: FlTitlesData(
-                    bottomTitles: AxisTitles(
-                      axisNameWidget: Text("Habits",
+                  Row(
+                    children: [
+                      Text("${(progress * 100).toStringAsFixed(0)}%",
                           style: Theme
                               .of(context)
                               .textTheme
-                              .labelLarge),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 40, // ✅ leaves space for labels
-                        interval: 1, // <-- ensure 1 label per habit
-                        getTitlesWidget: (value, meta) {
-                          final habits = habitCtrl.habits
-                              .where((h) =>
-                          h.frequency == HabitFrequency.weekly)
-                              .toList();
-
-                          if (value.toInt() < 0 ||
-                              value.toInt() >= habits.length) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
-                            child: Text(
-                              habits[value.toInt()].title, // habit title
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    leftTitles: AxisTitles(
-                      axisNameWidget: Text("Streak",
-                        style: Theme
-                            .of(context)
-                            .textTheme
-                            .labelLarge,),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 30,
-                        getTitlesWidget: (value, meta) {
-                          // show streak steps in 15s
-                          return Text("${(value / 20).toInt()}");
-                        },
-                      ),
-                    ),
+                              .headlineMedium
+                              ?.copyWith(
+                              color: Theme
+                                  .of(context)
+                                  .colorScheme
+                                  .primary)),
+                      const SizedBox(width: 6,),
+                      Text('habit success', style:
+                      Theme
+                          .of(context)
+                          .textTheme
+                          .bodyLarge,)
+                    ],
                   ),
-                  lineBarsData: [
-                    for (int i = 0; i < weeklyHabits.length; i++)
-                      LineChartBarData(
-                        spots: _buildWeeklySpots(habitCtrl),
-                        isCurved: true,
-                        barWidth: 3,
-                        dotData: FlDotData(
-                          show: true,
-                          getDotPainter: (spot, percent, barData, index) {
-                            final habitColor = Color(
-                                weeklyHabits[index].colorValue!);
-                            final darker = darken(habitColor, 0.34);
-                            return FlDotCirclePainter(
-                              radius: 5,
-                              color: darker,
-                              strokeWidth: 1.5,
-                              strokeColor: darker,
+                  SizedBox(
+                   width: 160,
+                  height: 38,
+                    child: DropdownButtonFormField<String>(
+                      value: selectedValue2,
+                      decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey)
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
+                      ),
+                      items: options2.map((day) {
+                        return DropdownMenuItem(
+                          value: day,
+                          child: Text(day, style: Theme
+                              .of(context)
+                              .textTheme
+                              .bodyLarge,),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedValue2 = value!;
+                        });
+                      },
+                    ),
+                  )
+                ],
+              ),
+            ),
+
+            // Line Chart
+            SizedBox(
+                height: 250,
+                width: 400,
+                child: LineChart(
+                  LineChartData(
+                    minY: 0,
+                    maxY: 50, //force Y-axis to go up to 50
+                    titlesData: FlTitlesData(
+                      bottomTitles: AxisTitles(
+                        axisNameWidget: Text("Habits",
+                            style: Theme
+                                .of(context)
+                                .textTheme
+                                .labelLarge),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 40, // ✅ leaves space for labels
+                          interval: 1, // <-- ensure 1 label per habit
+                          getTitlesWidget: (value, meta) {
+                            final habits = habitCtrl.habits
+                                .where((h) =>
+                            h.frequency == HabitFrequency.weekly)
+                                .toList();
+
+                            if (value.toInt() < 0 ||
+                                value.toInt() >= habits.length) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                habits[value.toInt()].title, // habit title
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             );
                           },
                         ),
-                        color: Colors.blue,
                       ),
-                  ],
-                ),
-              )
-          ),
+                      leftTitles: AxisTitles(
+                        axisNameWidget: Text("Streak",
+                          style: Theme
+                              .of(context)
+                              .textTheme
+                              .labelLarge,),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 30,
+                          getTitlesWidget: (value, meta) {
+                            // show streak steps in 15s
+                            return Text("${(value / 20).toInt()}");
+                          },
+                        ),
+                      ),
+                    ),
+                    lineBarsData: [
+                      for (int i = 0; i < weeklyHabits.length; i++)
+                        LineChartBarData(
+                          spots: _buildWeeklySpots(habitCtrl),
+                          isCurved: true,
+                          barWidth: 3,
+                          dotData: FlDotData(
+                            show: true,
+                            getDotPainter: (spot, percent, barData, index) {
+                              final habitColor = Color(
+                                  weeklyHabits[index].colorValue!);
+                              final darker = darken(habitColor, 0.34);
+                              return FlDotCirclePainter(
+                                radius: 5,
+                                color: darker,
+                                strokeWidth: 1.5,
+                                strokeColor: darker,
+                              );
+                            },
+                          ),
+                          color: Colors.blue,
+                        ),
+                    ],
+                  ),
+                )
+            ),
 
-          Obx(() {
-            return Expanded(
-              child: HabitListView(
-                habits: habitCtrl.weeklyHabits,
-                readOnly: true,
-              ),
-            );
-          })
-        ],
+            Obx(() {
+              return HabitListView(
+                  habits: habitCtrl.weeklyHabits,
+                  readOnly: true,
+                );
+            })
+          ],
+        ),
       );
     });
   }
@@ -572,177 +582,180 @@ class _ProgressPageState extends State<ProgressPage> {
       final progress = habitCtrl.calculateProgress(monthlyRecords);
 
       if (monthlyHabits.isEmpty) {
-        return const Center(child: Text("No daily habits yet"));
+        return const Center(child: Text("No monthly habits yet"));
       }
 
 
-      return Column(
-        children: [
-          const SizedBox(height: 12),
-          Text("Solid, You crushed the 7-days Streak.",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          Text("Keep going!",
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .bodyLarge),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Text("Solid, You crushed the 7-days Streak.",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            Text("Keep going!",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("${(progress * 100).toStringAsFixed(0)}%",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                          color: Theme
-                              .of(context)
-                              .colorScheme
-                              .primary)),
-                  const SizedBox(width: 6,),
-                  Text('habit success', style:
-                  Theme
-                      .of(context)
-                      .textTheme
-                      .bodyLarge,)
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: SizedBox(
-                  width: 128,
-                height: 38,
-                  child: DropdownButtonFormField<String>(
-                    value: selectedValue3,
-                    decoration: InputDecoration(
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey)
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 6),
-                    ),
-                    items: options3.map((day) {
-                      return DropdownMenuItem(
-                        value: day,
-                        child: Text(day, style: Theme
-                            .of(context)
-                            .textTheme
-                            .bodyLarge,),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedValue3 = value!;
-                      });
-                    },
-                  ),
-                ),
-              )
-            ],
-          ),
-
-          // Line Chart
-          SizedBox(
-              height: 198,
-              width:265,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: 50, //force Y-axis to go up to 50
-                  titlesData: FlTitlesData(
-                    bottomTitles: AxisTitles(
-                      axisNameWidget: Text("Habits",
+                  Row(
+                    children: [
+                      Text("${(progress * 100).toStringAsFixed(0)}%",
                           style: Theme
                               .of(context)
                               .textTheme
-                              .labelLarge),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 40, // ✅ leaves space for labels
-                        interval: 1, // <-- ensure 1 label per habit
-                        getTitlesWidget: (value, meta) {
-                          final habits = habitCtrl.habits
-                              .where((h) =>
-                          h.frequency == HabitFrequency.monthly)
-                              .toList();
-              
-                          if (value.toInt() < 0 ||
-                              value.toInt() >= habits.length) {
-                            return const SizedBox.shrink();
-                          }
-              
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
-                            child: Text(
-                              habits[value.toInt()].title, // habit title
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    leftTitles: AxisTitles(
-                      axisNameWidget: Text("Streak",
-                        style: Theme
-                            .of(context)
-                            .textTheme
-                            .labelLarge,),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 10,
-                        getTitlesWidget: (value, meta) {
-                          // show streak steps in 15s
-                          return Text("${(value / 20).toInt()}");
-                        },
-                      ),
-                    ),
+                              .headlineMedium
+                              ?.copyWith(
+                              color: Theme
+                                  .of(context)
+                                  .colorScheme
+                                  .primary)),
+                      const SizedBox(width: 6,),
+                      Text('habit success', style:
+                      Theme
+                          .of(context)
+                          .textTheme
+                          .bodyLarge,)
+                    ],
                   ),
-                  lineBarsData: [
-                    for (int i = 0; i < monthlyHabits.length; i++)
-                      LineChartBarData(spots: _buildMonthlySpots(habitCtrl),
-                        isCurved: true,
-                        barWidth: 3,
-                        dotData: FlDotData(
-                          show: true,
-                          getDotPainter: (spot, percent, barData, index) {
-                            final habitColor = Color(
-                                monthlyHabits[index].colorValue!);
-                            final darker = darken(habitColor, 0.34);
-                            return FlDotCirclePainter(
-                              radius: 5,
-                              color: darker,
-                              strokeWidth: 1.5,
-                              strokeColor: darker,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: SizedBox(
+                      width: 160,
+                    height: 38,
+                      child: DropdownButtonFormField<String>(
+                        value: selectedValue3,
+                        decoration: InputDecoration(
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.grey)
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 6),
+                        ),
+                        items: options3.map((day) {
+                          return DropdownMenuItem(
+                            value: day,
+                            child: Text(day, style: Theme
+                                .of(context)
+                                .textTheme
+                                .bodyLarge,),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedValue3 = value!;
+                          });
+                        },
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
+
+            // Line Chart
+            SizedBox(
+                height: 250,
+                width: 400,
+                child: LineChart(
+                  LineChartData(
+                    minY: 0,
+                    maxY: 50, //force Y-axis to go up to 50
+                    titlesData: FlTitlesData(
+                      bottomTitles: AxisTitles(
+                        axisNameWidget: Text("Habits",
+                            style: Theme
+                                .of(context)
+                                .textTheme
+                                .labelLarge),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 40, // ✅ leaves space for labels
+                          interval: 1, // <-- ensure 1 label per habit
+                          getTitlesWidget: (value, meta) {
+                            final habits = habitCtrl.habits
+                                .where((h) =>
+                            h.frequency == HabitFrequency.monthly)
+                                .toList();
+
+                            if (value.toInt() < 0 ||
+                                value.toInt() >= habits.length) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                habits[value.toInt()].title, // habit title
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             );
                           },
                         ),
-                        color: Colors.blue,
                       ),
-                  ],
-                ),
-              )
-          ),
+                      leftTitles: AxisTitles(
+                        axisNameWidget: Text("Streak",
+                          style: Theme
+                              .of(context)
+                              .textTheme
+                              .labelLarge,),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 30,
+                          getTitlesWidget: (value, meta) {
+                            // show streak steps in 15s
+                            return Text("${(value / 20).toInt()}");
+                          },
+                        ),
+                      ),
+                    ),
+                    lineBarsData: [
+                      for (int i = 0; i < monthlyHabits.length; i++)
+                        LineChartBarData(spots: _buildMonthlySpots(habitCtrl),
+                          isCurved: true,
+                          barWidth: 3,
+                          dotData: FlDotData(
+                            show: true,
+                            getDotPainter: (spot, percent, barData, index) {
+                              final habitColor = Color(
+                                  monthlyHabits[index].colorValue!);
+                              final darker = darken(habitColor, 0.34);
+                              return FlDotCirclePainter(
+                                radius: 5,
+                                color: darker,
+                                strokeWidth: 1.5,
+                                strokeColor: darker,
+                              );
+                            },
+                          ),
+                          color: Colors.blue,
+                        ),
+                    ],
+                  ),
+                )
+            ),
 
-          Obx(() {
-            return Expanded(
-              child: HabitListView(
-                habits: habitCtrl.monthlyHabits,
-                readOnly: true,
-              ),
-            );
-          })
-        ],
+            Obx(() {
+              return HabitListView(
+                  habits: habitCtrl.monthlyHabits,
+                  readOnly: true,
+                );
+            })
+          ],
+        ),
       );
     });
   }

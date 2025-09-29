@@ -11,8 +11,10 @@ class HabitsWithGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() =>
-        HabitListView(habits: habitCtrl.habitsWithGoal));
+    return SingleChildScrollView(
+      child: Obx(() =>
+          HabitListView(habits: habitCtrl.habitsWithGoal)),
+    );
   }
 }
 
@@ -23,7 +25,9 @@ class HabitsWithoutGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() =>
-        HabitListView(habits: habitCtrl.habitsWithoutGoal));
+    return SingleChildScrollView(
+      child: Obx(() =>
+          HabitListView(habits: habitCtrl.habitsWithoutGoal)),
+    );
   }
 }

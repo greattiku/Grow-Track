@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import '../../controllers/theme_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../../routes/pages_route.dart';
 import '../models/habit_model.dart';
@@ -30,6 +31,8 @@ class HabitListView extends StatelessWidget {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
       itemCount: habits.length,
       itemBuilder: (context, i) {
         final habit = habits[i];
@@ -45,6 +48,8 @@ class HabitListView extends StatelessWidget {
         final lighter = lighten(baseColor, 0.2);
         final darker = darken(baseColor, 0.34);
         final midShade = Color.lerp(lighter, darker, 0.1)!;
+        final themeController = Get.find<ThemeController>();
+        final isDarkMode = themeController.isDarkMode.value;
 
         return GestureDetector(
           onTap: (){
@@ -92,7 +97,9 @@ class HabitListView extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(habit.title,
-                                      style: Theme.of(context).textTheme.labelLarge),
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                        color: Color(0xFF000000)
+                                      )),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
@@ -117,7 +124,7 @@ class HabitListView extends StatelessWidget {
                             ),
                             Text(
                               habitCtrl.formatReminderTime(habit.reminderTime!),
-                              style: const TextStyle(fontSize: 10, color: Colors.black),
+                              style: const TextStyle(fontSize: 10, color: Color(0xFF000000)),
                             ),
                           ],
                         ),
@@ -144,26 +151,30 @@ class HabitListView extends StatelessWidget {
                                 Text(
                                   "${record?.streakCount ?? 0} "
                                       "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Color(0xFF000000))
                                 ),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.local_fire_department, size: 12),
+                                const Icon(Icons.local_fire_department, size: 12, color: Color(0xFF000000),),
                                 Text("${record?.points ?? 0} pts",
-                                    style: Theme.of(context).textTheme.bodySmall),
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Color(0xFF000000)
+                                    )),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today, size: 12),
+                                const Icon(Icons.calendar_today, size: 12, color: Color(0xFF000000),),
                                 Text(
                                   habit.frequency.name[0].toUpperCase() +
                                       habit.frequency.name.substring(1),
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Color(0xFF000000)
+                                  ),
                                 ),
                               ],
                             ),
@@ -203,7 +214,9 @@ class HabitListView extends StatelessWidget {
                     children: [
                       Text(
                         "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Color(0xFF000000)
+                        ),
                       ),
                       IgnorePointer(
                         child: Checkbox(
@@ -244,7 +257,9 @@ class HabitListView extends StatelessWidget {
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                   builder: (context, value, _) =>
-                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium),
+                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.black
+                      )),
                 ),
                 const SizedBox(width: 4),
                 _circleButton(Icons.remove, () {
@@ -324,7 +339,7 @@ class HabitListView extends StatelessWidget {
                     style: Theme
                         .of(context)
                         .textTheme
-                        .bodySmall,
+                        .bodySmall?.copyWith(color: Color(0xFF000000)),
                   ),
                   // Progress bar + Done row
                   Row(
@@ -357,10 +372,10 @@ class HabitListView extends StatelessWidget {
                           (record?.achieved ?? false)? Text("Done", style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium) : Text("Not Done", style: Theme
+                              .bodyMedium?.copyWith(color: Colors.black)) : Text("Not Done", style: Theme
                              .of(context)
                              .textTheme
-                             .bodyMedium),
+                             .bodyMedium?.copyWith(color: Colors.black)),
                           const SizedBox(width: 15,),
                           readOnly ? SizedBox()
                               :

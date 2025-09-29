@@ -211,6 +211,7 @@ class HabitController extends GetxController {
     currentRecords.assignAll({
       for (var record in records) record.habitId: record,
     });
+    //currentRecords.refresh();
   }
 
 
@@ -796,6 +797,9 @@ class HabitController extends GetxController {
       periodStart: periodStart,
       achievedAmount: 0,
       achieved: false,
+      habitTitle: h.title,
+      habitIconCode: h.iconCode,
+      habitIconFontFamily: h.iconFontFamily,
     );
 
     // use repository to persist (works whether you use HiveObjects or not)
@@ -826,6 +830,9 @@ class HabitController extends GetxController {
       periodStart: periodStart,
       achievedAmount: 0,
       achieved: false,
+      habitTitle: h.title,
+      habitIconCode: h.iconCode,
+      habitIconFontFamily: h.iconFontFamily,
     );
     await repo.upsertRecord(newRecord);
     return newRecord;
@@ -946,8 +953,11 @@ void _addGameLog(HabitRecord record, {Habit? habit, required int points}) async 
     date: DateTime.now(),
     source: 'habit:${record.id}',
     points: points,
-    iconCode: habit?.iconCode,
-    iconFontFamily: habit?.iconFontFamily ?? 'MaterialIcons',
+    habitTitle: record.habitTitle,
+    iconCode: record.habitIconCode,
+    iconFontFamily: record.habitIconFontFamily,
+    //iconCode: habit?.iconCode,
+    //iconFontFamily: habit?.iconFontFamily ?? 'MaterialIcons',
     assetPath: habit?.iconCode == null 
         ? habit?.iconFontFamily ?? AppImages.pngGoldCoin 
         : null,

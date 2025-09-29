@@ -54,13 +54,13 @@ class ReminderTimePicker extends StatelessWidget {
                             side: BorderSide(color: isSelected? Theme.of(context).colorScheme.primary
                             :Theme.of(context).colorScheme.onSurface)
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
-                        backgroundColor: isSelected? Theme.of(context).colorScheme.primary: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 2),
+                        backgroundColor: isSelected? Theme.of(context).colorScheme.primary: Theme.of(context).scaffoldBackgroundColor,
                         //foregroundColor: isSelected? Colors.white : Theme.of(context).colorScheme.onSecondary
                       ),
                       child: Center(
                           child: Text(label,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: isSelected? Colors.white: Theme.of(context).colorScheme.onSecondary,
                               fontWeight: FontWeight.w400,
                             ),
@@ -137,7 +137,7 @@ class ReminderTimePicker extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12), // Rounded corners
                 fillColor: const Color(0xFF60646C),      // Background color when selected
                 selectedColor: Colors.white,             // Text color when selected
-                color: Colors.black,                     // Text color when not selected
+                color: Theme.of(context).scaffoldBackgroundColor,                     // Text color when not selected
                 borderColor: Theme.of(context).colorScheme.onSurface, // Optional: border color
                 isSelected: [amPm == "AM", amPm == "PM"],
                 onPressed: (i) {
