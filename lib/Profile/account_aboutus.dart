@@ -26,11 +26,11 @@ class AccountAboutus extends StatelessWidget {
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
             Text(
-              'At GrowTrack, we believe that small, consistent steps create the biggest transformations. \n Our mission is simple: to help you build better habits and live a more focused, motivated, and balanced life.',
+              'At GrowTrack, we believe that small, consistent steps create the biggest transformations. \nOur mission is simple: to help you build better habits and live a more focused, motivated, and balanced life.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -57,7 +57,7 @@ class AccountAboutus extends StatelessWidget {
             ),
             SizedBox(height: 10),
             Text(
-              'Because at the end of the day, it’s not just about tracking habits. \n It’s about creating a lifestyle you love, one day at a time.',
+              'Because at the end of the day, it’s not just about tracking habits. \nIt’s about creating a lifestyle you love, one day at a time.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

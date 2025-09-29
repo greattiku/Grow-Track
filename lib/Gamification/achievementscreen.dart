@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/achievement.dart';
@@ -46,7 +44,9 @@ class _AchievementsScreenState extends State<AchievementsScreen>
 
   // Use the gameController to get the latest milestone
   Milestone? getLatestMilestone() {
-    final unlocked = gameController.milestones.where((m) => m.unlocked).toList();
+    final unlocked = gameController.milestones
+        .where((m) => m.unlocked)
+        .toList();
     if (unlocked.isEmpty) return null;
     unlocked.sort((a, b) => b.unlockedTime!.compareTo(a.unlockedTime!));
     return unlocked.first;
@@ -57,13 +57,22 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-       centerTitle: true,
-       title: Text('Achievements',style: theme.textTheme.headlineMedium?.copyWith(
-        color: theme.colorScheme.onSecondary,
-        fontWeight: FontWeight.w700,
-        fontSize: 18
-       )),
-       leading: IconButton(onPressed: (){Get.back();}, icon: Icon(Icons.arrow_back),color: theme.colorScheme.onSecondary,),
+        centerTitle: true,
+        title: Text(
+          'Achievements',
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: theme.colorScheme.onSecondary,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+        leading: IconButton(
+          onPressed: () {
+            Get.back();
+          },
+          icon: Icon(Icons.arrow_back),
+          color: theme.colorScheme.onSecondary,
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -78,11 +87,17 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                   color: theme.colorScheme.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Obx(() { // Use Obx here
+                child: Obx(() {
+                  // Use Obx here
                   if (_tabController.index == 0) {
                     final badge = getLatestBadge();
                     if (badge == null) {
-                      return const Center(child: Text("No badges unlocked yet", style: TextStyle(color: Colors.white70)));
+                      return const Center(
+                        child: Text(
+                          "No badges unlocked yet",
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      );
                     }
                     return CurrentAchievementCard(
                       title: badge.title,
@@ -94,7 +109,12 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                   } else {
                     final milestone = getLatestMilestone();
                     if (milestone == null) {
-                      return const Center(child: Text("No milestones unlocked yet", style: TextStyle(color: Colors.white70)));
+                      return const Center(
+                        child: Text(
+                          "No milestones unlocked yet",
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      );
                     }
                     return CurrentAchievementCard(
                       title: milestone.title,
@@ -140,14 +160,16 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                         // Grid of Badges
                         Obx(
                           () => GridView.builder(
-                              shrinkWrap: true, // Takes up only the space its children need
+                            shrinkWrap:
+                                true, // Takes up only the space its children need
                             padding: const EdgeInsets.only(top: 16),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                                              //mainAxisSpacing: 1,      // reduced from 40 to something smaller
-                                              crossAxisSpacing: 8,  
-                                              childAspectRatio: 0.7
-                            ),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  //mainAxisSpacing: 1,      // reduced from 40 to something smaller
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: 0.7,
+                                ),
                             itemCount: gameController.badges.length,
                             itemBuilder: (_, i) {
                               final GameBadge badge = gameController.badges[i];
@@ -164,16 +186,19 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                         // Grid of Milestones
                         Obx(
                           () => GridView.builder(
-                             shrinkWrap: true, // Takes up only the space its children need
+                            shrinkWrap:
+                                true, // Takes up only the space its children need
                             padding: const EdgeInsets.only(top: 16),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                                crossAxisSpacing: 8,  
-                    childAspectRatio: 0.7
-                            ),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: 0.7,
+                                ),
                             itemCount: gameController.milestones.length,
                             itemBuilder: (_, i) {
-                              final Milestone milestone = gameController.milestones[i];
+                              final Milestone milestone =
+                                  gameController.milestones[i];
                               return AchievementCard(
                                 title: milestone.title,
                                 description: milestone.description,

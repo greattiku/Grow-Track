@@ -68,13 +68,13 @@ flutter_launcher_icons:
 
   # Android adaptive icon setup
   adaptive_icon_background: "#4169E1"   # Royal Blue
-  adaptive_icon_foreground: "assets/images/png/Smart_App_logoandroid_logo.png"
+  adaptive_icon_foreground: "assets/images/png/Smart_App_logologo_android_png.png"
 
   # iOS full square version
-  image_path_ios: "assets/images/png/Smart_App_logologo_ios.png"
+  image_path_ios: "assets/images/png/Smart_App_logologo_ios_png.png"
 
   # Fallback (required to avoid config errors)
-  image_path: "assets/images/png/smart_app_logo_ios.png"
+  image_path: "assets/images/png/Smart_App_logologo_ios_png.png"
 
   remove_alpha_ios: true
 

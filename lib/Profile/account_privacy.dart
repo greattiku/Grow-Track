@@ -27,7 +27,7 @@ class AccountPrivacy extends StatelessWidget {
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -50,7 +50,7 @@ class AccountPrivacy extends StatelessWidget {
             ),
 
             Text(
-              ' We collect only the data necessary to provide our services, such as account details, habits you create, progress records, and reminder settings.',
+              'We collect only the data necessary to provide our services, such as account details, habits you create, progress records, and reminder settings.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -69,7 +69,7 @@ class AccountPrivacy extends StatelessWidget {
             ),
 
             Text(
-              ' Your information is used solely to deliver core app features, personalize your experience, and improve app performance. We do not sell, rent, or share your data with third parties.',
+              'Your information is used solely to deliver core app features, personalize your experience, and improve app performance. We do not sell, rent, or share your data with third parties.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -88,7 +88,7 @@ class AccountPrivacy extends StatelessWidget {
             ),
 
             Text(
-              ' We apply industry-standard measures to keep your data safe and ensure secure storage.',
+              'We apply industry-standard measures to keep your data safe and ensure secure storage.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -108,7 +108,7 @@ class AccountPrivacy extends StatelessWidget {
             ),
 
             Text(
-              ' You can access, update, or delete your information at any time through your account settings.',
+              'You can access, update, or delete your information at any time through your account settings.',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

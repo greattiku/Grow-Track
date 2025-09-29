@@ -87,7 +87,7 @@ class AccountScreen extends StatelessWidget {
   ) {
     return [
       _CustomListTile(
-        title: 'Login reward',
+        title: 'Login Reward',
         iconPath: AppImages.login,
         onTap: () {
           // Navigate to Login Reward Screen
@@ -103,7 +103,7 @@ class AccountScreen extends StatelessWidget {
         },
       ),
       _CustomListTile(
-        title: 'About us',
+        title: 'About Us',
         iconPath: AppImages.info,
         onTap: () {
           // Navigate to About Us Screen

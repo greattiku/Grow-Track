@@ -32,15 +32,6 @@ class GameController extends GetxController {
 
   }
 
-  var logged = <GameLog>[].obs;
-
-  int get totalHabitPoints {
-    return logged
-        .where((log) => (log.source?.contains('habit') ?? false))
-        .map((log) => log.points ?? 0)
-        .fold(0, (sum, points) => sum + points);
-  }
-
   // Future<void> _loadFromRepo() async {
   //   dailyClaim.value = await _repo.loadDailyClaim();
   //   logs.assignAll(await _repo.loadLogs());
@@ -69,6 +60,9 @@ class GameController extends GetxController {
     _recalculateTotals();
   }
   
+  //  var logs = <GameLog>[].obs;
+
+ 
   // ------------------- Computed getters -------------------
 
   /// ✅ Total points (all-time balance)
@@ -329,7 +323,17 @@ var unlockCounter = 0;
 
 
 
-  
+  //   var logged = <GameLog>[].obs;
+
+  // int get totalHabitPoints {
+  //   return logged
+  //       .where((log) => (log.source?.contains('habit') ?? false))
+  //       .map((log) => log.points ?? 0)
+  //       .fold(0, (sum, points) => sum + points);
+  // }
+
+
+
 
   // game_controller.dart
 }
@@ -391,6 +395,7 @@ extension GameControllerStats on GameController {
         .fold(0, (sum, g) => sum + (g.points ?? 0));
   }
 
+
   /// Active days this week (days where at least 1 log exists)
   int get weeklyActiveDays {
     final now = DateTime.now();
@@ -412,7 +417,8 @@ extension GameControllerStats on GameController {
     return activeDays.length;
   }
 
-  /// Remaining days to complete a perfect week (7/7 streak)
+
+/// Remaining days to complete a perfect week (7/7 streak)
   int get daysLeftForPerfectWeek => 7 - currentStreak;
 
   /// Best streak so far (from DailyClaim model)
@@ -422,7 +428,46 @@ extension GameControllerStats on GameController {
   int get currentStreak => dailyClaim.value?.consecutiveDays ?? 0;
 
 
+/////////=======HABITS========//////////////
+   int get totalHabitPoints {
+    return logs
+        .where((log) => (log.source?.contains('habit') ?? false))
+        .map((log) => log.points ?? 0)
+        .fold(0, (sum, points) => sum + points);
+  }
+
+ int get weeklyHabitPoints {
+    final now = DateTime.now();
+    final sunday = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday % 7));
+    final saturday = sunday.add(const Duration(days: 6));
 
 
+    return logs
+      .where((log) =>
+          log.date != null &&
+          !log.date!.isBefore(sunday) &&
+          !log.date!.isAfter(saturday) &&
+          (log.source?.contains('habit') ?? false)) // ✅ habit only
+      .fold(0, (sum, log) => sum + (log.points ?? 0));
+      }
 
+
+      
+/// ✅ Total habit points earned today
+int get dailyHabitPoints {
+  final now = DateTime.now();
+  final startOfDay = DateTime(now.year, now.month, now.day);
+
+  return logs
+      .where((log) =>
+          log.date != null &&
+          log.date!.isAfter(startOfDay) &&
+          (log.source?.contains('habit') ?? false)) // ✅ habit only
+      .fold(0, (sum, log) => sum + (log.points ?? 0));
+}
+  
 }

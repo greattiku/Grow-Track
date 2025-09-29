@@ -16,7 +16,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 
 
-enum SortOption { newest, highestPoints, habitOnly, gameOnly }
+enum SortOption {all, newest, highestPoints, habitOnly, gameOnly }
 
 class PointHistoryScreen extends StatefulWidget {
   const PointHistoryScreen({super.key});
@@ -120,9 +120,12 @@ List<RecentActivity> _buildRecentActivities() {
       assetPath: log.assetPath,
     ));
   }
+  
 
   // apply sorting
   switch (_currentSort) {
+    case SortOption.all:
+    break;
     case SortOption.newest:
       activities.sort((a, b) => b.date.compareTo(a.date));
       break;
@@ -138,6 +141,7 @@ List<RecentActivity> _buildRecentActivities() {
   }
 
   return activities;
+  
 }
 
 
@@ -146,6 +150,10 @@ List<RecentActivity> _buildRecentActivities() {
       context: context,
       position: const RelativeRect.fromLTRB(100, 80, 16, 0),
       items: [
+        const PopupMenuItem(
+          value: SortOption.all,
+          child: Text('Show All'),
+        ),
         const PopupMenuItem(
           value: SortOption.newest,
           child: Text('Newest First'),
@@ -212,13 +220,15 @@ List<RecentActivity> _buildRecentActivities() {
       ],
       [
         PointHistory(
+          habitTitle: 'Weekly total: ${gameController.weeklyHabitPoints}',
           title: 'Total Habit Points:',
-          total: '${gameController.totalHabitPoints}',
+          habitTitleTotal: '${gameController.totalHabitPoints}',
           subTitlte: 'Points',
           icon: Image.asset(AppImages.pngGoldCoin, height: 34),
         ),
         PointHistory(
-          title: 'Top Habit Reading',
+          title: 'Today Habit Points',
+          topHabitPoint: '${gameController.dailyHabitPoints}',
           subTitlte: 'Points',
           icon: Image.asset(AppImages.pngGoldCoin, height: 34),
         ),

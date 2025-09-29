@@ -56,7 +56,7 @@ Color _applyOpacity(Color color, double opacity) {
                   leftData.weeklyTotal ??
                       leftData.yesterdayPoints ??
                       leftData.bestStreak ??
-                      leftData.runneruUpHabit ??
+                      leftData.habitTitle??
                       '',
                   style: theme.textTheme.headlineMedium!.copyWith(
                     color: AppColors.whiteTextColor,
@@ -82,7 +82,7 @@ Color _applyOpacity(Color color, double opacity) {
                        Text(
                       leftData.total ??
                           leftData.bestStreak ??
-                          leftData.runneruUpHabitPoint ??
+                          leftData.habitTitleTotal ??
                           '',
                       style: theme.textTheme.headlineMedium!.copyWith(
                         color: AppColors.whiteTextColor,
@@ -123,7 +123,7 @@ SizedBox(width: 35,),
                       rightData.yesterdayPoints ??
                       rightData.bestStreak ??
                       rightData.daysLeftForPerfectWeek ??
-                      rightData.runneruUpHabit ??
+                      rightData.topHabitTitle ??
                       '',
                   style: theme.textTheme.headlineMedium!.copyWith(
                     color: AppColors.whiteTextColor,
@@ -151,7 +151,7 @@ SizedBox(width: 35,),
                       rightData.todayPoints??
                           rightData.bestStreak ??
                           rightData.currentStreak ??
-                          rightData.runneruUpHabitPoint ??
+                          rightData.topHabitPoint ??
                           '',
                       style: theme.textTheme.headlineMedium!.copyWith(
                         color: AppColors.whiteTextColor,
