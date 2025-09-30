@@ -481,6 +481,7 @@ class _ProgressPageState extends State<ProgressPage> {
                     maxY: 50, //force Y-axis to go up to 50
                     titlesData: FlTitlesData(
                       bottomTitles: AxisTitles(
+                        axisNameSize: 20, //increases reserved space for "Habits"
                         axisNameWidget: Text("Habits",
                             style: Theme
                                 .of(context)
@@ -488,7 +489,7 @@ class _ProgressPageState extends State<ProgressPage> {
                                 .labelLarge),
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 40, // ✅ leaves space for labels
+                          reservedSize: 35, //leaves space for labels
                           interval: 1, // <-- ensure 1 label per habit
                           getTitlesWidget: (value, meta) {
                             final habits = habitCtrl.habits
@@ -512,6 +513,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         ),
                       ),
                       leftTitles: AxisTitles(
+                        axisNameSize: 30, //give some breathing space
                         axisNameWidget: Text("Streak",
                           style: Theme
                               .of(context)
@@ -553,6 +555,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   ),
                 )
             ),
+            const SizedBox(height: 20,),
 
             Obx(() {
               return HabitListView(
@@ -676,6 +679,7 @@ class _ProgressPageState extends State<ProgressPage> {
                     maxY: 50, //force Y-axis to go up to 50
                     titlesData: FlTitlesData(
                       bottomTitles: AxisTitles(
+                        axisNameSize: 20, //increases reserved space for "Habits"
                         axisNameWidget: Text("Habits",
                             style: Theme
                                 .of(context)
@@ -683,7 +687,7 @@ class _ProgressPageState extends State<ProgressPage> {
                                 .labelLarge),
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 40, // ✅ leaves space for labels
+                          reservedSize: 35, // ✅ leaves space for labels
                           interval: 1, // <-- ensure 1 label per habit
                           getTitlesWidget: (value, meta) {
                             final habits = habitCtrl.habits
@@ -707,6 +711,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         ),
                       ),
                       leftTitles: AxisTitles(
+                        axisNameSize: 30, //give some breathing space
                         axisNameWidget: Text("Streak",
                           style: Theme
                               .of(context)
@@ -747,6 +752,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   ),
                 )
             ),
+            const SizedBox(height: 20,),
 
             Obx(() {
               return HabitListView(

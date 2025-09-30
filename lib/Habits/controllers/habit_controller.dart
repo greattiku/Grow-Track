@@ -277,6 +277,30 @@ class HabitController extends GetxController {
     }
   }
 
+  String formatHabitSchedule(Habit habit) {
+    const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+    if (habit.frequency == HabitFrequency.daily) {
+      return ""; // show all days
+    }
+
+    if (habit.frequency == HabitFrequency.weekly) {
+      if (habit.weekDays == null || habit.weekDays!.isEmpty) {
+        return "No days selected";
+      }
+      return habit.weekDays!
+          .map((d) => weekdays[(d - 1) % 7]) // convert 1-7 → Mon-Sun
+          .join(", ");
+    }
+
+    if (habit.frequency == HabitFrequency.monthly) {
+      if (habit.monthlyDay == null) return "No day selected";
+      return "Day ${habit.monthlyDay}";
+    }
+
+    return "";
+  }
+
   bool validateForm() {
     bool valid = true;
 

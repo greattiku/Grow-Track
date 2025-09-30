@@ -50,7 +50,7 @@ final lightTheme = ThemeData(
     backgroundColor: AppColors.whiteTextColor,
     elevation: 0,
   ),
-  bottomAppBarTheme: const BottomAppBarTheme(
+  bottomAppBarTheme: const BottomAppBarThemeData(
       color: AppColors.whiteTextColor
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -159,7 +159,7 @@ final darkTheme = ThemeData(
     backgroundColor: AppColors.darkBackGroundColor,
     elevation: 0,
   ),
-  bottomAppBarTheme: const BottomAppBarTheme(
+  bottomAppBarTheme: const BottomAppBarThemeData(
     color: AppColors.darkBackGroundColor
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(

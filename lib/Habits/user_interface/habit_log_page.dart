@@ -254,12 +254,14 @@ class HabitLogPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildDetailRow(Icons.access_time_filled, "Reminder Time: ${habitCtrl.formatReminderTime(habit.reminderTime!)}",
-                  habit.frequency.name == 'WEEKLY'? "${habit.weekDays}"
-              : habit.frequency.name == 'MONTHLY' ? "${habit.monthlyDay}"
-              : "${habit.weekDays}"),
+              _buildDetailRow(Icons.access_time, "Reminder Time: ${habitCtrl.formatReminderTime(habit.reminderTime!)}",
+                  habitCtrl.formatHabitSchedule(habit)),
+
+              //     habit.frequency.name == 'WEEKLY'? "${habit.weekDays}"
+              // : habit.frequency.name == 'MONTHLY' ? "${habit.monthlyDay}"
+              // : "${habit.weekDays}"),
                   //habitCtrl.formatReminderTime(habit.reminderTime!)),
-              _buildDetailRow(Icons.star, "Best Streak:",
+              _buildDetailRow2(Icons.wine_bar_sharp, "Best Streak:",
                   "${record?.streakCount ?? 0} " "-Day Streak"),
             ],
           ),
@@ -747,8 +749,9 @@ class HabitLogPage extends StatelessWidget {
 
   Widget _buildDetailRow(IconData icon, String label, String value) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 30, color: Color(0xFF000000),),
+        Icon(icon, size: 28, color: Color(0xFF000000),),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -757,7 +760,26 @@ class HabitLogPage extends StatelessWidget {
                 style: const TextStyle(fontSize: 12,
                     color: Color(0xFF000000))),
             Text(value,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF000000))),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF000000))),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow2(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: Color(0xFFFFA726),),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: const TextStyle(fontSize: 12,
+                    color: Color(0xFF000000))),
+            Text(value,
+                style: const TextStyle(fontSize: 10, color: Color(0xFF000000))),
           ],
         ),
       ],

@@ -124,7 +124,7 @@ class HabitForm extends StatelessWidget {
                 }
               },
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 22),
             Text(
               'Description',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -136,11 +136,11 @@ class HabitForm extends StatelessWidget {
               controller: habitCtrl.descriptionCtrl,
               hintText: 'Add more details if you want',
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 10),
             IconPicker(controller: iconCtrl),
             SizedBox(height: 30),
             ColorPickerWidget(controller: colorCtrl),
-            const SizedBox(height: 30),
+            const SizedBox(height: 25),
             Text(
               'Frequency',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -174,7 +174,7 @@ class HabitForm extends StatelessWidget {
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeColor: activeThumbColor,
+                activeThumbColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -329,14 +329,14 @@ class HabitForm extends StatelessWidget {
             //   controller: habitCtrl.targetCtrl,
             //   hintText: 'e.g., 8, 30, 50',
             // ),
-            SizedBox(height: 5),
+            SizedBox(height: 8),
             Obx((){
               return SwitchListTile(
                 trackOutlineColor: WidgetStateProperty.all(
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeColor: activeThumbColor,
+                activeThumbColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -388,14 +388,14 @@ class HabitForm extends StatelessWidget {
                 ],
               );
             }),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             Obx((){
               return SwitchListTile(
                 trackOutlineColor: WidgetStateProperty.all(
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeColor: activeThumbColor,
+                activeThumbColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -451,7 +451,7 @@ class HabitForm extends StatelessWidget {
                 theme.primaryColorDark,
               ), // Removes the border
               //trackOutlineWidth: WidgetStateProperty.all(0.5),
-              activeColor: activeThumbColor,
+              activeThumbColor: activeThumbColor,
               activeTrackColor: activeTrackColor,
               inactiveTrackColor: inactiveTrackColor,
               inactiveThumbColor: inactiveThumbColor,
@@ -569,7 +569,7 @@ class HabitForm extends StatelessWidget {
           //         : SizedBox();}
           //   ),
           //   ReminderTimePicker(controller: habitCtrl),
-            const SizedBox(height: 8),
+            const SizedBox(height: 15),
             Text(
               'Reminder Message',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
