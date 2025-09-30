@@ -5,7 +5,7 @@ import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
-//import 'package:flutter_svg/flutter_svg.dart/';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class DailyClaimScreen extends StatelessWidget {
   DailyClaimScreen({super.key});

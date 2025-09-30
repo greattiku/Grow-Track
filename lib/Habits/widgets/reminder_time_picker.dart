@@ -108,7 +108,9 @@ class ReminderTimePicker extends StatelessWidget {
                   }
                 },
               ),
+              const SizedBox(width: 5,),
               const Text(" : "),
+              const SizedBox(width: 5,),
               // Minute
               _TimeBox(
                 text: minText,
@@ -131,42 +133,53 @@ class ReminderTimePicker extends StatelessWidget {
                   }
                 },
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 15),
               // AM/PM toggle
-              ToggleButtons(
-                borderRadius: BorderRadius.circular(12), // Rounded corners
-                fillColor: const Color(0xFF60646C),      // Background color when selected
-                selectedColor: Colors.white,             // Text color when selected
-                color: Theme.of(context).scaffoldBackgroundColor,                     // Text color when not selected
-                borderColor: Theme.of(context).colorScheme.onSurface, // Optional: border color
-                isSelected: [amPm == "AM", amPm == "PM"],
-                onPressed: (i) {
-                  if (custom != null) {
-                    int newHour = custom.hour;
-                    if (i == 0) {
-                      // AM selected
-                      if (custom.hour >= 12) newHour = custom.hour - 12;
-                    } else {
-                      // PM selected
-                      if (custom.hour < 12) newHour = custom.hour + 12;
-                    }
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Theme
+                      .of(context)
+                      .colorScheme
+                      .onSurface, width: 1),
+                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white
+                ),
+                child: ToggleButtons(
+                  borderRadius: BorderRadius.circular(12), // Rounded corners
+                  fillColor: const Color(0xFF60646C),      // Background color when selected
+                  selectedColor: Colors.white,             // Text color when selected
+                  color: Theme.of(context).scaffoldBackgroundColor,                     // Text color when not selected
+                  borderColor: Colors.white, // Optional: border color
+                  isSelected: [amPm == "AM", amPm == "PM"],
+                  onPressed: (i) {
+                    if (custom != null) {
+                      int newHour = custom.hour;
+                      if (i == 0) {
+                        // AM selected
+                        if (custom.hour >= 12) newHour = custom.hour - 12;
+                      } else {
+                        // PM selected
+                        if (custom.hour < 12) newHour = custom.hour + 12;
+                      }
 
-                    controller.customTime.value =
-                        DateTime(0, 1, 1, newHour, custom.minute);
-                    //controller.reminderTimeError.value = null;
-                  }
-                  controller.pickedDefault.value = null;
-                },
-                children: const [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text("AM"),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text("PM"),
-                  ),
-                ],
+                      controller.customTime.value =
+                          DateTime(0, 1, 1, newHour, custom.minute);
+                      //controller.reminderTimeError.value = null;
+                    }
+                    controller.pickedDefault.value = null;
+                  },
+                  children: const [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Text("AM"),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Text("PM"),
+                    ),
+                  ],
+                ),
               )
             ],
           );
@@ -187,8 +200,8 @@ class ReminderTimePicker extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 50,
-        height: 50,
+        width: 70,
+        height: 55,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.onSurface),

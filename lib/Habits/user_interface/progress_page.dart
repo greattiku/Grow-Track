@@ -472,28 +472,29 @@ class _ProgressPageState extends State<ProgressPage> {
 
             // Line Chart
             SizedBox(
-              height: 250,
-              width: 400,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: 50, //force Y-axis to go up to 50
-                  titlesData: FlTitlesData(
-                    bottomTitles: AxisTitles(
-                      axisNameWidget: Text(
-                        "Habits",
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 40, // ✅ leaves space for labels
-                        interval: 1, // <-- ensure 1 label per habit
-                        getTitlesWidget: (value, meta) {
-                          final habits = habitCtrl.habits
-                              .where(
-                                (h) => h.frequency == HabitFrequency.weekly,
-                              )
-                              .toList();
+                height: 250,
+                width: 400,
+                child: LineChart(
+                  LineChartData(
+                    minY: 0,
+                    maxY: 50, //force Y-axis to go up to 50
+                    titlesData: FlTitlesData(
+                      bottomTitles: AxisTitles(
+                        axisNameSize: 20, //increases reserved space for "Habits"
+                        axisNameWidget: Text("Habits",
+                            style: Theme
+                                .of(context)
+                                .textTheme
+                                .labelLarge),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 35, //leaves space for labels
+                          interval: 1, // <-- ensure 1 label per habit
+                          getTitlesWidget: (value, meta) {
+                            final habits = habitCtrl.habits
+                                .where((h) =>
+                            h.frequency == HabitFrequency.weekly)
+                                .toList();
 
                           if (value.toInt() < 0 ||
                               value.toInt() >= habits.length) {
@@ -548,10 +549,12 @@ class _ProgressPageState extends State<ProgressPage> {
                         ),
                         color: Colors.blue,
                       ),
-                  ],
-                ),
-              ),
+                      
+                  ]
+                  ),
+                )
             ),
+            const SizedBox(height: 20,),
 
             Obx(() {
               return HabitListView(
@@ -664,28 +667,29 @@ class _ProgressPageState extends State<ProgressPage> {
 
             // Line Chart
             SizedBox(
-              height: 250,
-              width: 400,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: 50, //force Y-axis to go up to 50
-                  titlesData: FlTitlesData(
-                    bottomTitles: AxisTitles(
-                      axisNameWidget: Text(
-                        "Habits",
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 40, // ✅ leaves space for labels
-                        interval: 1, // <-- ensure 1 label per habit
-                        getTitlesWidget: (value, meta) {
-                          final habits = habitCtrl.habits
-                              .where(
-                                (h) => h.frequency == HabitFrequency.monthly,
-                              )
-                              .toList();
+                height: 250,
+                width: 400,
+                child: LineChart(
+                  LineChartData(
+                    minY: 0,
+                    maxY: 50, //force Y-axis to go up to 50
+                    titlesData: FlTitlesData(
+                      bottomTitles: AxisTitles(
+                        axisNameSize: 20, //increases reserved space for "Habits"
+                        axisNameWidget: Text("Habits",
+                            style: Theme
+                                .of(context)
+                                .textTheme
+                                .labelLarge),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 35, // ✅ leaves space for labels
+                          interval: 1, // <-- ensure 1 label per habit
+                          getTitlesWidget: (value, meta) {
+                            final habits = habitCtrl.habits
+                                .where((h) =>
+                            h.frequency == HabitFrequency.monthly)
+                                .toList();
 
                           if (value.toInt() < 0 ||
                               value.toInt() >= habits.length) {
@@ -740,10 +744,12 @@ class _ProgressPageState extends State<ProgressPage> {
                         ),
                         color: Colors.blue,
                       ),
-                  ],
-                ),
-              ),
+                      
+                  ]
+                  ),
+                )
             ),
+            const SizedBox(height: 20,),
 
             Obx(() {
               return HabitListView(

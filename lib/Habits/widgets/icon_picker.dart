@@ -26,7 +26,7 @@ class IconPicker extends StatelessWidget {
           color: Theme.of(context).colorScheme.onSecondary)),)
             ],
           ),
-          const SizedBox(height: 8),
+          //const SizedBox(height: 8),
           Text('A visual cue makes your habit easy to spot',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 8),
