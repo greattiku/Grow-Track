@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 
 class DateInputField extends StatelessWidget {
   //final String label;
   final Rxn<DateTime> date;
+  final HabitController controler;
 
   const DateInputField({
     super.key,
     //required this.label,
     required this.date,
+    required this.controler
   });
 
   @override
@@ -40,6 +43,8 @@ class DateInputField extends StatelessWidget {
           );
           if (picked != null) {
             date.value = picked;
+            controler.startDateError.value = null; // <-- clear error immediately
+            controler.endDateError.value = null; // <-- clear error immediately
           }
         },
       );

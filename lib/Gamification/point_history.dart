@@ -29,6 +29,8 @@ class _PointHistoryScreenState extends State<PointHistoryScreen> {
   final PageController _pageController = PageController();
   final gameController = Get.find<GameController>();
   final habitController = Get.find<HabitController>();
+
+
   SortOption _currentSort = SortOption.newest;
 
   @override

@@ -928,6 +928,16 @@ class HabitController extends GetxController {
     currentRecords.refresh();
   }
 
+  HabitRecord? getHabitWithHighestPoints() {
+    // Pull all records from repo
+    final allRecords = repo.getAllCurrentRecords();
+    if (allRecords.isEmpty) return null;
+
+    // Find the record with the highest points
+    allRecords.sort((a, b) => b.points.compareTo(a.points));
+    return allRecords.first;
+  }
+
 
 
 // void _addGameLog(HabitRecord record, {required int points}) async {

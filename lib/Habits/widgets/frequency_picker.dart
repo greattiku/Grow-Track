@@ -93,6 +93,7 @@ class FrequencyPicker extends StatelessWidget {
                                     } else {
                                       controller.selectedWeekly.remove(dayIndex);
                                     }
+                                    controller.frequencyError.value = null; // <-- clear error immediately
                                   },
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(2), //adjust rounded corners
@@ -144,7 +145,9 @@ class FrequencyPicker extends StatelessWidget {
                       );
                       if (picked != null) {
                         controller.selectedMonthlyDay.value = picked.day;
+                        controller.frequencyError.value = null; // <-- clear error immediately
                       }
+
                     },
                   ),
                 ],

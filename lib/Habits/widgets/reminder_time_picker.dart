@@ -46,6 +46,7 @@ class ReminderTimePicker extends StatelessWidget {
                       onPressed: (){
                         controller.pickedDefault.value = time;
                         controller.customTime.value = null;
+                        controller.reminderTimeError.value = null;
                       },
                       style: ElevatedButton.styleFrom(
                         //minimumSize: Size.fromHeight(48),
@@ -105,6 +106,7 @@ class ReminderTimePicker extends StatelessWidget {
                       picked.minute,
                     );
                     controller.pickedDefault.value = null;
+                    controller.reminderTimeError.value = null;
                   }
                 },
               ),
@@ -130,6 +132,7 @@ class ReminderTimePicker extends StatelessWidget {
                       picked.minute,
                     );
                     controller.pickedDefault.value = null;
+                    controller.reminderTimeError.value = null;
                   }
                 },
               ),

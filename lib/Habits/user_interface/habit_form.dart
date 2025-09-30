@@ -383,7 +383,7 @@ class HabitForm extends StatelessWidget {
                     )
                         : SizedBox();}
                   ),
-                  DateInputField(date: habitCtrl.startDate),
+                  DateInputField(date: habitCtrl.startDate, controler: habitCtrl,),
 
                 ],
               );
@@ -441,7 +441,7 @@ class HabitForm extends StatelessWidget {
                     )
                         : SizedBox();}
                   ),
-                  DateInputField(date: habitCtrl.endDate),
+                  DateInputField(date: habitCtrl.endDate, controler: habitCtrl,),
                 ],
               );
             }),
