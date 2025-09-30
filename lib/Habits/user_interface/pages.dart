@@ -155,11 +155,8 @@ class Pages extends StatelessWidget {
           padding: const EdgeInsets.only(top: 40),
           child: FloatingActionButton(
             onPressed: () {
-              print('i ust tapped');
               habitCtrl.clearForm();
-              print('about to route=====');
               Get.toNamed(Routes.habitForm);
-          print('i routed');
               // Create new habit
               //Get.to(() => const HabitForm());
           

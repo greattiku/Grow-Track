@@ -195,6 +195,16 @@ class GameController extends GetxController {
     checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
   }
 
+  bool get hasClaimedToday {
+  final claim = dailyClaim.value;
+  if (claim?.lastClaimedAt == null) return false;
+
+  final now = DateTime.now();
+  final last = claim!.lastClaimedAt!;
+  return last.year == now.year && last.month == now.month && last.day == now.day;
+}
+
+
   // ------------------- Helpers -------------------
   String _generateId() {
     final random = Random();
