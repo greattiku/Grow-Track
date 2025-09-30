@@ -227,7 +227,7 @@ List<RecentActivity> _buildRecentActivities() {
           icon: Image.asset(AppImages.pngGoldCoin, height: 34),
         ),
         PointHistory(
-          title: 'Today Habit Points',
+          title: 'Today\'s Habit Points:',
           topHabitPoint: '${gameController.dailyHabitPoints}',
           subTitlte: 'Points',
           icon: Image.asset(AppImages.pngGoldCoin, height: 34),
