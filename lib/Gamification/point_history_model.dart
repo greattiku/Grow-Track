@@ -14,9 +14,9 @@ class PointHistory {
   String? daysLeftForPerfectWeek;
   String? currentStreak;
   String? topHabitTitle;
-  String? highestHabitPoint;
-  String? runneruUpHabit;
-  String? runneruUpHabitPoint;
+  String? topHabitPoint;
+  String? habitTitle;
+  String? habitTitleTotal;
 
   PointHistory({
     this.weeklyTotal,
@@ -30,8 +30,8 @@ class PointHistory {
     this.daysLeftForPerfectWeek,
     this.currentStreak,
     this.topHabitTitle,
-    this.highestHabitPoint,
-    this.runneruUpHabit,
-    this.runneruUpHabitPoint,
+    this.topHabitPoint,
+    this.habitTitle,
+    this.habitTitleTotal,
   });
 }

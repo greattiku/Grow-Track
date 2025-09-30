@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-// import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
@@ -56,7 +56,7 @@ class DailyClaimScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).primaryColorDark,
                       fontSize: 48,
-                      fontWeight: FontWeight.w700
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
@@ -64,9 +64,8 @@ class DailyClaimScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).primaryColorDark,
                       fontSize: 34,
-                      fontWeight: FontWeight.w700
+                      fontWeight: FontWeight.w700,
                     ),
-                    
                   ),
                   const SizedBox(height: 16),
 
@@ -222,13 +221,10 @@ class _AchievementOverlayState extends State<AchievementOverlay>
   void initState() {
     super.initState();
 
-
-
-
     // Main badge animation
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 600),
     );
 
     _scaleAnim = CurvedAnimation(
@@ -249,18 +245,17 @@ class _AchievementOverlayState extends State<AchievementOverlay>
       curve: Curves.easeIn,
     );
 
+    // 🔥 Delay until widget is fully built, then start animations fresh
+    Future.microtask(() {
+      _mainController.reset();
+      _delayedController.reset();
 
-  // 🔥 Delay until widget is fully built, then start animations fresh
-  Future.microtask(() {
-    _mainController.reset();
-    _delayedController.reset();
-
-    _mainController.forward().whenComplete(() {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (mounted) _delayedController.forward();
+      _mainController.forward().whenComplete(() {
+        Future.delayed(const Duration(milliseconds: 50), () {
+          if (mounted) _delayedController.forward();
+        });
       });
     });
-  });
   }
 
   @override
@@ -284,14 +279,14 @@ class _AchievementOverlayState extends State<AchievementOverlay>
               child: FadeTransition(
                 opacity: _fadeAnim,
                 child: SizedBox(
-  height: 300,
-  width: 300,
-  child: SvgPicture.asset(
-    widget.animatedSvg,
-    fit: BoxFit.contain, // or BoxFit.cover if you want it to crop/expand
-  ),
-),
-
+                  height: 300,
+                  width: 300,
+                  child: SvgPicture.asset(
+                    widget.animatedSvg,
+                    fit: BoxFit
+                        .contain, // or BoxFit.cover if you want it to crop/expand
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -325,7 +320,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     Text(
                       '+${widget.points}',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color:AppColors.whiteTextColor,
+                        color: AppColors.whiteTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -333,7 +328,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     Text(
                       'Coins Earned',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color:AppColors.whiteTextColor,
+                        color: AppColors.whiteTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -361,206 +356,6 @@ class _AchievementOverlayState extends State<AchievementOverlay>
     );
   }
 }
-
-// class AchievementOverlay extends StatefulWidget {
-//   final String title;
-//   final String message;
-//   final String animatedSvg; // The one that scales/animates
-//   final String? secondarySvg; // Appears after animation
-//   final int? points;
-
-//   const AchievementOverlay({
-//     super.key,
-//     required this.title,
-//     required this.message,
-//     required this.animatedSvg,
-//     this.secondarySvg,
-//     this.points,
-//   });
-
-//   @override
-//   State<AchievementOverlay> createState() => _AchievementOverlayState();
-// }
-
-// class _AchievementOverlayState extends State<AchievementOverlay>
-//     with TickerProviderStateMixin {
-//   late AnimationController _mainController;
-//   late Animation<double> _scaleAnim;
-//   late Animation<double> _fadeAnim;
-
-//   late AnimationController _delayedController;
-//   late Animation<double> _fadeTextAnim;
-
-//   @override
-//   void initState() {
-//     super.initState();
-
-//     // Main badge animation
-//     _mainController = AnimationController(
-//       vsync: this,
-//       duration: const Duration(milliseconds: 1300),
-//     );
-
-//     _scaleAnim = CurvedAnimation(
-//       parent: _mainController,
-//       curve: Curves.elasticOut,
-//     );
-
-//     _fadeAnim = CurvedAnimation(parent: _mainController, curve: Curves.easeIn);
-
-//     // Delayed text/secondary icon fade in
-//     _delayedController = AnimationController(
-//       vsync: this,
-//       duration: const Duration(milliseconds: 600),
-//     );
-
-//     _fadeTextAnim = CurvedAnimation(
-//       parent: _delayedController,
-//       curve: Curves.easeIn,
-//     );
-
-//     // ✅ Precache assets before running animation
-//     Future.microtask(() async {
-//       await _precacheAsset(widget.animatedSvg);
-//       if (widget.secondarySvg != null) {
-//         await _precacheAsset(widget.secondarySvg!);
-//       }
-
-//       if (!mounted) return;
-
-//       // Start animations after precaching
-//       _mainController.reset();
-//       _delayedController.reset();
-
-//       _mainController.forward().whenComplete(() {
-//         Future.delayed(const Duration(milliseconds: 100), () {
-//           if (mounted) _delayedController.forward();
-//         });
-//       });
-//     });
-//   }
-
-//   // Future<void> _precacheAsset(String asset) async {
-//   //   final context = this.context;
-//   //   if (asset.endsWith('.svg')) {
-//   //     await precacheImage(
-//   //       ExactAssetImage(SvgPicture.svgAsset, asset),
-//   //       null,
-//   //       context: context,
-//   //     );
-//   //   } else {
-//   //     await precacheImage(AssetImage(asset), context);
-//   //   }
-//   // }
-// //   Future<void> _precacheAsset(BuildContext context, String asset) async {
-// //   if (asset.endsWith('.svg')) {
-// //     final loader = SvgAssetLoader(asset);
-// //     await svg.cache
-// //         .putIfAbsent(loader.cacheKey(null), () => loader.loadBytes(null));
-// //     await precachePicture(
-// //       loader.lo(null, null),
-// //       context,
-// //     );
-// //   } else {
-// //     await precacheImage(AssetImage(asset), context);
-// //   }
-// // }
-
-//   @override
-//   void dispose() {
-//     _mainController.dispose();
-//     _delayedController.dispose();
-//     super.dispose();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.black.withOpacity(0.7),
-//       body: Center(
-//         child: Column(
-//           mainAxisSize: MainAxisSize.min,
-//           children: [
-//             // First: Badge animates in
-//             ScaleTransition(
-//               scale: _scaleAnim,
-//               child: FadeTransition(
-//                 opacity: _fadeAnim,
-//                 child: SizedBox(
-//                   height: 300,
-//                   width: 300,
-//                   child: SvgPicture.asset(
-//                     widget.animatedSvg,
-//                     fit: BoxFit.contain,
-//                   ),
-//                 ),
-//               ),
-//             ),
-//             const SizedBox(height: 8),
-//             Text(
-//               widget.title,
-//               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-//                     color: AppColors.whiteTextColor,
-//                   ),
-//               textAlign: TextAlign.center,
-//             ),
-//             const SizedBox(height: 8),
-//             Text(
-//               widget.message,
-//               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-//                     color: AppColors.whiteTextColor,
-//                   ),
-//               textAlign: TextAlign.center,
-//             ),
-//             // Second: Title + Message + Points fade in after badge
-//             FadeTransition(
-//               opacity: _fadeTextAnim,
-//               child: Column(
-//                 children: [
-//                   if (widget.secondarySvg != null) ...[
-//                     Image.asset(widget.secondarySvg!, height: 60),
-//                   ],
-//                   if (widget.points != null) ...[
-//                     const SizedBox(height: 2),
-//                     Text(
-//                       '+${widget.points}',
-//                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-//                             color: AppColors.whiteTextColor,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                     ),
-//                     Text(
-//                       'Coins Earned',
-//                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-//                             color: AppColors.whiteTextColor,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                     ),
-//                   ],
-//                   const SizedBox(height: 24),
-//                   ElevatedButton(
-//                     style: ElevatedButton.styleFrom(
-//                       backgroundColor:
-//                           Theme.of(context).colorScheme.primary,
-//                     ),
-//                     onPressed: () => Get.back(),
-//                     child: Text(
-//                       "OK",
-//                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-//                             color: AppColors.whiteTextColor,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
 
 // Example usage:
 void showAchievementOverlay() async {

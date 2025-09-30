@@ -174,7 +174,7 @@ class HabitForm extends StatelessWidget {
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeThumbColor: activeThumbColor,
+                activeColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -336,7 +336,7 @@ class HabitForm extends StatelessWidget {
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeThumbColor: activeThumbColor,
+                activeColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -395,7 +395,7 @@ class HabitForm extends StatelessWidget {
                   theme.primaryColorDark,
                 ), // Removes the border
                 //trackOutlineWidth: WidgetStateProperty.all(0.5),
-                activeThumbColor: activeThumbColor,
+                activeColor: activeThumbColor,
                 activeTrackColor: activeTrackColor,
                 inactiveTrackColor: inactiveTrackColor,
                 inactiveThumbColor: inactiveThumbColor,
@@ -451,7 +451,7 @@ class HabitForm extends StatelessWidget {
                 theme.primaryColorDark,
               ), // Removes the border
               //trackOutlineWidth: WidgetStateProperty.all(0.5),
-              activeThumbColor: activeThumbColor,
+              activeColor: activeThumbColor,
               activeTrackColor: activeTrackColor,
               inactiveTrackColor: inactiveTrackColor,
               inactiveThumbColor: inactiveThumbColor,

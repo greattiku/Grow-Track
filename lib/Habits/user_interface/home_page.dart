@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
+import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
@@ -13,12 +14,32 @@ import '../controllers/bottom_nav_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../models/habit_model.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   HomePage({super.key});
 
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
   final habitCtrl = Get.find<HabitController>();
+
   final iconCtrl = Get.find<IconPickerController>();
+
   final gameController = Get.find<GameController>();
+
+  //   @override
+  @override
+  void initState() {
+    super.initState();
+
+    Future.delayed(Duration.zero, () {
+      final ctrl = Get.find<GameController>();
+      if (!ctrl.hasClaimedToday) {
+        Get.to(() => DailyClaimScreen());
+      }
+    });
+  }
 
   Color lighten(Color c, [double amount = .1]) {
     final hsl = HSLColor.fromColor(c);
@@ -47,9 +68,9 @@ class HomePage extends StatelessWidget {
   }
 
   String getFirstName(String fullName) {
-  if (fullName.isEmpty) return "";
-  return fullName.split(" ").first; // take only the first word
-}
+    if (fullName.isEmpty) return "";
+    return fullName.split(" ").first; // take only the first word
+  }
 
   /// Builds the sections for the pie chart.
   List<PieChartSectionData> _buildPieChartSections(List<Habit> habits) {
@@ -77,7 +98,9 @@ class HomePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: habits.map((habit) {
-        final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32(),);
+        final baseColor = Color(
+          habit.colorValue ?? Colors.grey.shade400.toARGB32(),
+        );
         final darker = darken(baseColor, 0.34);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -104,7 +127,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       // final habits = habitCtrl.habits.take(2).toList(); // first 2 only
-final user = Get.find<AuthController>().userDetails.value;
+      final user = Get.find<AuthController>().userDetails.value;
       final habits = habitCtrl.habits.take(3).toList(); // first 2 only
       final records = habits
           .map((h) => habitCtrl.currentRecords[h.id])
@@ -114,52 +137,56 @@ final user = Get.find<AuthController>().userDetails.value;
       final totalProgress = totalHabits > 0
           ? completedCount / totalHabits
           : 0.0;
-if (habits.isEmpty) {
-      // 👇 Show only greeting + empty state
-      return ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Text(
-              '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+      if (habits.isEmpty) {
+        // 👇 Show only greeting + empty state
+        return ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Text(
+                '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 5),
-                const Text('Ready to build your first habit?'),
-                Center(
-                  child: Column(
-                    children: [
-                      SvgPicture.asset(AppImages.homeImage),
-                      Text(
-                        'No habits yet',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      const Text(
-                        'Tap + to create your first habit and start tracking',
-                      ),
-                    ],
+            Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 5),
+                  const Text('Ready to build your first habit?'),
+                  Center(
+                    child: Column(
+                      children: [
+                        SvgPicture.asset(AppImages.homeImage),
+                        Text(
+                          'No habits yet',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                        const Text(
+                          'Tap + to create your first habit and start tracking',
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      );
-    }
-     
+          ],
+        );
+      }
+
       return ListView(
         children: [
-
           Padding(
-            padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 5),
+            padding: const EdgeInsets.only(
+              left: 15,
+              right: 15,
+              top: 10,
+              bottom: 5,
+            ),
             child: Text(
               '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
@@ -172,18 +199,19 @@ if (habits.isEmpty) {
             padding: const EdgeInsets.only(left: 15),
             child: Row(
               children: [
-                SvgPicture.asset(AppImages.fire,height:16,width: 7,),
-                Text('${gameController.bestStreak}-day streak! This is your best yet!',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400
-                    ),
+                SvgPicture.asset(AppImages.fire, height: 16, width: 7),
+                Text(
+                  '${gameController.bestStreak}-day streak! This is your best yet!',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ],
             ),
           ),
-      
+
           CalendarWidget(),
           const SizedBox(height: 12),
           // New row for Habit Insight and Point Balance
@@ -194,7 +222,7 @@ if (habits.isEmpty) {
               children: [
                 // Habit Insight Button
                 GestureDetector(
-                  onTap: (){
+                  onTap: () {
                     final navCtrl = Get.find<BottomNavController>();
                     navCtrl.changePage(1); //switch to ProgressPage index
                   },
@@ -203,52 +231,63 @@ if (habits.isEmpty) {
                     width: 130,
                     padding: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
-                    //  mainAxisSize: MainAxisSize.min,
+                      //  mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.bar_chart, color: Theme.of(context).colorScheme.primary,size: 14,),
+                        Icon(
+                          Icons.bar_chart,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 14,
+                        ),
                         // const SizedBox(width: 3),
                         Text(
                           'Habit Insight',
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 10,),
+                const SizedBox(width: 10),
                 // Point Balance
                 Row(
                   children: [
                     Text(
                       'Point Balance:',
-                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
                             color: Theme.of(context).colorScheme.onSecondary,
                             fontSize: 14,
-                            fontWeight: FontWeight.w500
-                          
-                      ),
+                            fontWeight: FontWeight.w500,
+                          ),
                     ),
                     const SizedBox(width: 2),
                     Row(
                       children: [
                         // Using a text span for the coin icon
-                        SvgPicture.asset(AppImages.goldCoin,height: 19,width: 25,),
+                        SvgPicture.asset(
+                          AppImages.goldCoin,
+                          height: 19,
+                          width: 25,
+                        ),
                         Text(
                           ' ${gameController.totalPointBalance}',
-                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500
-                          
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ],
                     ),
@@ -257,7 +296,7 @@ if (habits.isEmpty) {
               ],
             ),
           ),
-          const SizedBox(height: 20,),
+          const SizedBox(height: 20),
           // Pie Chart and Legend
           if (habits.isNotEmpty)
             Padding(
@@ -294,9 +333,9 @@ if (habits.isEmpty) {
                               "${(totalProgress * 100).toStringAsFixed(0)}%",
                               style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
                             ),
                           ),
                         ),
@@ -306,7 +345,7 @@ if (habits.isEmpty) {
                 ],
               ),
             ),
-          const SizedBox(height: 15,),
+          const SizedBox(height: 15),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -400,11 +439,10 @@ if (habits.isEmpty) {
                                 children: [
                                   Text(
                                     habit.title,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium?.copyWith(
-                                      color: Color(0xFF000000)
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(color: Color(0xFF000000)),
                                   ),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
@@ -432,7 +470,8 @@ if (habits.isEmpty) {
                             ),
                             Text(
                               "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}",
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Color(0xFF000000)),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: Color(0xFF000000)),
                             ),
                           ],
                         ),
@@ -527,9 +566,10 @@ if (habits.isEmpty) {
                                   curve: Curves.easeOut,
                                   builder: (context, value, _) => Text(
                                     "${value.round()}%",
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium?.copyWith(color: Color(0xFF000000)),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(color: Color(0xFF000000)),
                                   ),
                                 ),
                                 // Text('${(progress * 100).round()}%',
@@ -665,8 +705,6 @@ if (habits.isEmpty) {
                         ),
                         const SizedBox(height: 10),
 
-                      
-
                         // Bottom row starts
                         // Row(
                         //   mainAxisAlignment: MainAxisAlignment.start,
@@ -713,46 +751,43 @@ if (habits.isEmpty) {
             );
           }),
 
-             GestureDetector(
-              onTap: () => Get.toNamed(Routes.achievement),
-              child: Column(
-                children: [
-                  // 🔹 Top Blue Section (Current Achievement)
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child:
-                        Obx(() {
-                          final gamificationController = Get.find<GameController>();
-                          final unlocked = gamificationController.badges
-                              .where((b) => b.unlocked)
-                              .toList();
-                          if (unlocked.isEmpty) {
-                            return const CompactAchievementCard(
-                              title: "No achievements yet",
-                              description:
-                                  "Start your journey to unlock badges",
-                            );
-                          }
+          GestureDetector(
+            onTap: () => Get.toNamed(Routes.achievement),
+            child: Column(
+              children: [
+                // 🔹 Top Blue Section (Current Achievement)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Obx(() {
+                    final gamificationController = Get.find<GameController>();
+                    final unlocked = gamificationController.badges
+                        .where((b) => b.unlocked)
+                        .toList();
+                    if (unlocked.isEmpty) {
+                      return const CompactAchievementCard(
+                        title: "No achievements yet",
+                        description: "Start your journey to unlock badges",
+                      );
+                    }
 
-                          unlocked.sort(
-                            (a, b) =>
-                                b.unlockedTime!.compareTo(a.unlockedTime!),
-                          );
-                          final latest = unlocked.first;
+                    unlocked.sort(
+                      (a, b) => b.unlockedTime!.compareTo(a.unlockedTime!),
+                    );
+                    final latest = unlocked.first;
 
-                          return CompactAchievementCard(
-                            iconPath: latest.iconPath,
-                            title: latest.title,
-                            description: latest.message,
-                          );
-                        }),
-                  ),
+                    return CompactAchievementCard(
+                      iconPath: latest.iconPath,
+                      title: latest.title,
+                      description: latest.message,
+                    );
+                  }),
+                ),
 
-                  // Arrow icon
-                ],
-              ),
-              // ),
+                // Arrow icon
+              ],
             ),
+            // ),
+          ),
         ],
       );
     });
