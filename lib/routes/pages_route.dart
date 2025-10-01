@@ -8,6 +8,9 @@ import 'package:smart_habit_tracker/Authentication/reset_successpage.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
+import 'package:smart_habit_tracker/Gamification/achievement.dart';
+import 'package:smart_habit_tracker/Gamification/achievementscreen.dart';
+import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
@@ -30,6 +33,8 @@ abstract class Routes {
   static const profile = '/profile';
   static const cardStreak = '/cardStreak'; // Example of adding more routes
   static const loader = '/loader';
+  static const achievement = '/achievement';
+  static const dailyClaim = '/dailyClaim';
 }
 
 class AppPages {
@@ -44,11 +49,11 @@ class AppPages {
       page: () => OnboardingScreen(),
       binding: AppBindings(), // Bindings are defined per route
     ),
-    // GetPage(
-    //   name: Routes.home,
-    //   page: () => homePage(),
-    //   binding: AppBindings(), // Bindings are defined per route
-    // ),
+    GetPage(
+      name: Routes.achievement,
+      page: () => AchievementsScreen(),
+      binding: AppBindings(), // Bindings are defined per route
+    ),
     GetPage(
       name: Routes.signUp,
       page: () => SignUpScreen(),
@@ -75,17 +80,13 @@ class AppPages {
       page: () => ResetSuccessPage(),
       binding: AppBindings(),
     ),
+    GetPage(name: Routes.pages, page: () => Pages(), binding: AppBindings()),
+
     GetPage(
-      name: Routes.pages,
-      page: () => Pages(),
+      name: Routes.dailyClaim,
+      page: () => DailyClaimScreen(),
       binding: AppBindings(),
     ),
-
-    // GetPage(
-    //   name: Routes.PROFILE,
-    //   page: () => ProfilePage(),
-    //   binding: ProfileBinding(),
-    // ),
     // You can easily add new routes here
   ];
 }

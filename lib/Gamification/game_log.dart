@@ -1,27 +1,23 @@
 class GameLog {
-  final String habitId;
-  final DateTime date;
-  final int pointsEarned;
-  final int streakAtThatDay;
+  String? id;
+  DateTime? date;
+  String? source; // "daily_claim", "habit", "achievement"
+  int? points;
 
-  GameLog({
-    required this.habitId,
-    required this.date,
-    required this.pointsEarned,
-    required this.streakAtThatDay,
-  });
+  GameLog({this.id, this.date, this.source, this.points});
 
   factory GameLog.fromJson(Map<String, dynamic> json) => GameLog(
-    habitId: json['habitId'],
-    date: DateTime.parse(json['date']),
-    pointsEarned: json['pointsEarned'],
-    streakAtThatDay: json['streakAtThatDay'],
-  );
+        id: json['id'] as String?,
+        date: json['date'] != null ? DateTime.parse(json['date']) : null,
+        source: json['source'] as String?,
+        points: json['points'] as int?,
+      );
 
   Map<String, dynamic> toJson() => {
-    "habitId": habitId,
-    "date": date.toIso8601String(),
-    "pointsEarned": pointsEarned,
-    "streakAtThatDay": streakAtThatDay,
-  };
+        'id': id,
+        'date': date?.toIso8601String(),
+        'source': source,
+        'points': points,
+      };
 }
+

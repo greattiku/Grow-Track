@@ -39,9 +39,8 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
-      initialRoute: Routes.splashScreen,
+      initialRoute: Routes.achievement,
       getPages: AppPages.routes,
-      //home: const SplashScreen(),
     );
   }
 }
