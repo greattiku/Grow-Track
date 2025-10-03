@@ -214,9 +214,10 @@ class HabitListView extends StatelessWidget {
                     children: [
                       Text(
                         "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Color(0xFF000000)
-                        ),
+                        style: TextStyle(fontSize: 9, color: Color(0xFF000000))
+                        // Theme.of(context).textTheme.bodySmall?.copyWith(
+                        //   color: Color(0xFF000000)
+                        // ),
                       ),
                       IgnorePointer(
                         child: Checkbox(
@@ -280,7 +281,7 @@ class HabitListView extends StatelessWidget {
                     ),
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: TextStyle(fontSize: 8),
                     decoration: InputDecoration(
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
