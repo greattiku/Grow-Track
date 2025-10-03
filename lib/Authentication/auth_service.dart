@@ -9,7 +9,8 @@ import 'package:smart_habit_tracker/Authentication/responses.dart';
 
 
 class AuthService {
-  final String baseUrl =
+  final String baseUrl = 
+  //"https://be.smarthabit.kode.camp";
       "https://smart-habit-be.onrender.com"; // 🔑 replace with your API
 
 

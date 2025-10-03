@@ -1048,44 +1048,6 @@ class HabitController extends GetxController {
 
 
 
-// void _addGameLog(HabitRecord record, {required int points}) async {
-//   final gameController = Get.find<GameController>();
-//   final GameRepository _repo = GameRepository();
-
-//   final log = GameLog(
-//     id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
-//     date: DateTime.now(),
-//     source: 'habit:${record.habitId}',
-//     points: points,
-//     // if habit uses Icon → save its codePoint; if asset → save asset path
-//   assetPath: record.iconFontFamily ?? AppImages.book
-//   );
-
-//   gameController.logs.add(log);
-//   await _repo.saveLogs(gameController.logs);
-
-//   gameController.totalPoints.value += points;
-// }
-// void _addGameLog(HabitRecord record, Habit habit, {required int points}) async {
-//   final gameController = Get.find<GameController>();
-//   final GameRepository _repo = GameRepository();
-
-//   final log = GameLog(
-//     id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
-//     date: DateTime.now(),
-//     source: 'habit:${record.habitId}',
-//     points: points,
-//     iconCode: habit.iconCode,
-//     iconFontFamily: habit.iconFontFamily ?? 'MaterialIcons',
-//     assetPath: habit.iconCode == null ? habit.iconFontFamily?? AppImages.pngGoldCoin : null,
-//   );
-
-//   gameController.logs.add(log);
-//   await _repo.saveLogs(gameController.logs);
-
-//   gameController.totalPoints.value += points;
-// }
-
 void _addGameLog(HabitRecord record, {Habit? habit, required int points}) async {
   final gameController = Get.find<GameController>();
   final GameRepository _repo = GameRepository();
@@ -1098,19 +1060,20 @@ void _addGameLog(HabitRecord record, {Habit? habit, required int points}) async 
     habitTitle: record.habitTitle,
     iconCode: record.habitIconCode,
     iconFontFamily: record.habitIconFontFamily,
-    //iconCode: habit?.iconCode,
-    //iconFontFamily: habit?.iconFontFamily ?? 'MaterialIcons',
     assetPath: habit?.iconCode == null 
         ? habit?.iconFontFamily ?? AppImages.pngGoldCoin 
         : null,
   );
-print('${log.source},${log.iconCode}=======');
+
+  print('${log.source},${log.iconCode}=======');
+
   gameController.logs.add(log);
   await _repo.saveLogs(gameController.logs);
 
-  gameController.totalPoints.value += points;
+  // ✅ Apply balance change, but never let it go below 0
+  gameController.totalPoints.value = 
+      (gameController.totalPoints.value + points).clamp(0, double.infinity).toInt();
 }
-
 
 
   // In your HabitController class...
