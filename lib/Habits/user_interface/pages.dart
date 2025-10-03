@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
@@ -103,44 +104,44 @@ class Pages extends StatelessWidget {
               ),
             ),
             actions: [
-            Obx(() {
-              final habitCtrl = Get.find<HabitController>();
-              final unread = habitCtrl.unreadCount.value;
-              return Stack(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      habitCtrl.markAllAsRead();
-                      Get.toNamed(Routes.notificationsPage);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 25),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
-                        child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
-                      ),
-                    ),
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: 20,
-                      top: 6,
-                      child: CircleAvatar(
-                        radius: 8,
-                        backgroundColor: Colors.red,
-                        child: Text(
-                          unread.toString(),
-                          style: const TextStyle(color: Colors.white, fontSize: 10),
+              Obx(() {
+                final habitCtrl = Get.find<HabitController>();
+                final unread = habitCtrl.unreadCount.value;
+                return Stack(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        habitCtrl.markAllAsRead();
+                        Get.toNamed(Routes.notificationsPage);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 25),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            color: Theme.of(context).colorScheme.onSecondaryContainer,
+                          ),
+                          child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
                         ),
                       ),
                     ),
-                ],
-              );
-            }),
+                    if (unread > 0)
+                      Positioned(
+                        right: 20,
+                        top: 6,
+                        child: CircleAvatar(
+                          radius: 8,
+                          backgroundColor: Colors.red,
+                          child: Text(
+                            unread.toString(),
+                            style: const TextStyle(color: Colors.white, fontSize: 10),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
           ],
           ),
           body: Obx(
@@ -179,3 +180,52 @@ class Pages extends StatelessWidget {
       
   }
 }
+
+
+
+
+
+//ValueListenableBuilder(
+//   valueListenable: Hive.box('notificationBox').listenable(),
+//   builder: (context, Box box, _) {
+//     Future.microtask(() => habitCtrl.loadNotifications());
+//     return Obx(() {
+//       final habitCtrl = Get.find<HabitController>();
+//       final unread = habitCtrl.unreadCount.value;
+//       return Stack(
+//         children: [
+//           GestureDetector(
+//             onTap: () {
+//               habitCtrl.markAllAsRead();
+//               Get.toNamed(Routes.notificationsPage);
+//             },
+//             child: Padding(
+//               padding: const EdgeInsets.only(right: 25),
+//               child: Container(
+//                 padding: const EdgeInsets.all(10),
+//                 decoration: BoxDecoration(
+//                   borderRadius: BorderRadius.circular(30),
+//                   color: Theme.of(context).colorScheme.onSecondaryContainer,
+//                 ),
+//                 child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
+//               ),
+//             ),
+//           ),
+//           if (unread > 0)
+//             Positioned(
+//               right: 20,
+//               top: 6,
+//               child: CircleAvatar(
+//                 radius: 8,
+//                 backgroundColor: Colors.red,
+//                 child: Text(
+//                   unread.toString(),
+//                   style: const TextStyle(color: Colors.white, fontSize: 10),
+//                 ),
+//               ),
+//             ),
+//         ],
+//       );
+//     });
+//   }
+// ),

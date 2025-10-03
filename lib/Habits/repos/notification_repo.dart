@@ -19,7 +19,11 @@ class NotificationRepository {
 
   /// Add a notification
   Future<void> addNotification(AppNotification notification) async {
+    print("addNotification called");
     await _notificationBox.put(notification.id, notification.toJson());
+    // ✅ Debug here
+    print("Saved into box");
+    print("Box values: ${_notificationBox.values.toList()}");
   }
 
   /// Get one notification by id

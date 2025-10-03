@@ -295,6 +295,16 @@ class HabitListView extends StatelessWidget {
                       final parsed = int.tryParse(val) ?? 0;
                       if (record != null) {
                         habitCtrl.setRecordAmount(record, parsed, habit.targetAmount!);
+                        if (parsed >= habit.targetAmount!) {
+                          Get.snackbar(
+                            '🎉 Great job!',
+                            'You hit your target for ${habit.title}!',
+                            backgroundColor: Colors.green,
+                            colorText: Colors.white,
+                            margin: const EdgeInsets.all(16),
+                            duration: const Duration(seconds: 2),
+                          );
+                        }
                       }
                     },
                   ),
@@ -303,6 +313,16 @@ class HabitListView extends StatelessWidget {
                 _circleButton(Icons.add, () {
                   if (record != null) {
                     habitCtrl.incrementRecord(record, habit.targetAmount!);
+                    if (record.achievedAmount == habit.targetAmount!) {
+                      Get.snackbar(
+                        '🌟 Well done!',
+                        'You hit your target for ${habit.title}!',
+                        backgroundColor: Colors.green,
+                        colorText: Colors.white,
+                        margin: const EdgeInsets.all(16),
+                        duration: const Duration(seconds: 2),
+                      );
+                    }
                   }
                 }, darker),
               ],
@@ -388,6 +408,15 @@ class HabitListView extends StatelessWidget {
                             onChanged: (val) {
                               if (record != null) {
                                 habitCtrl.toggleDone(record, val ?? false);
+                                (record?.achieved ?? false)?
+                                Get.snackbar(
+                                  '🎉 Great job!',
+                                  'You completed ${habit.title}!',
+                                  backgroundColor: Colors.green,
+                                  colorText: Colors.white,
+                                  margin: const EdgeInsets.all(16),
+                                  duration: const Duration(seconds: 2),
+                                ): SizedBox.shrink();
                               }
                             },
                           ),

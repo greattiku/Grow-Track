@@ -115,7 +115,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(habit.title, style: const TextStyle(fontSize: 16)),
+              Text(habit.title, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis)),
             ],
           ),
         );

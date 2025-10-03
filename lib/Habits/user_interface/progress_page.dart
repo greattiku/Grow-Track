@@ -213,7 +213,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: SizedBox(
-                      width: 128,
+                      width: 140,
                       height: 38,
                       child: DropdownButtonFormField<String>(
                         value: selectedValue,
@@ -431,7 +431,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   Padding(
                     padding: const EdgeInsets.only(right:10),
                     child: SizedBox(
-                      width: 128,
+                      width: 140,
                       height: 38,
                       child: DropdownButtonFormField<String>(
                         value: selectedValue2,
@@ -512,6 +512,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       ),
                     ),
                     leftTitles: AxisTitles(
+                      axisNameSize: 30,
                       axisNameWidget: Text(
                         "Streak",
                         style: Theme.of(context).textTheme.labelLarge,
@@ -626,7 +627,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: SizedBox(
-                      width: 128,
+                      width: 140,
                       height: 38,
                       child: DropdownButtonFormField<String>(
                         value: selectedValue3,
@@ -707,6 +708,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       ),
                     ),
                     leftTitles: AxisTitles(
+                      axisNameSize: 30,
                       axisNameWidget: Text(
                         "Streak",
                         style: Theme.of(context).textTheme.labelLarge,

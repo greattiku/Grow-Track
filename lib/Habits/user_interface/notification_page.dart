@@ -34,6 +34,10 @@ class NotificationPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Notifications"),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => controller.refreshNotifications(),
+          ),
           Obx(() {
             if (controller.notifications.isEmpty) return const SizedBox();
             return IconButton(
@@ -44,42 +48,50 @@ class NotificationPage extends StatelessWidget {
           }),
         ],
       ),
-      body: Obx(() {
-        final items = controller.notifications;
-        if (items.isEmpty) {
-          return const Center(child: Text("No notifications yet"));
-        }
-        return ListView.builder(
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            final n = items[index];
-            return Dismissible(
-              key: Key(n.id),
-              direction: DismissDirection.endToStart,
-              background: Container(
-                color: Colors.red,
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: const Icon(Icons.delete, color: Colors.white),
-              ),
-              onDismissed: (_) => controller.deleteNotification(n.id),
-              child: ListTile(
-                leading: Icon(
-                  n.read ? Icons.notifications : Icons.notifications_active,
-                  color: n.read ? Colors.grey : Colors.red,
-                ),
-                title: Text(n.title),
-                subtitle: Text(n.body),
-                trailing: Text(
-                  n.timestamp.toLocal().toString().split('.')[0],
-                  style: const TextStyle(fontSize: 12),
-                ),
-                onTap: () => controller.markAsRead(n),
-              ),
-            );
-          },
-        );
-      }),
+      body: ValueListenableBuilder(
+          valueListenable: Hive.box('notificationBox').listenable(),
+          builder: (context, Box box, _) {
+            // Trigger reload whenever box changes
+            Future.microtask(() => controller.loadNotifications());
+            return Obx(() {
+              final items = controller.notifications;
+              debugPrint('🔍 Rendering ${items.length} notifications from box with ${box.length} items');
+              if (items.isEmpty) {
+                return const Center(child: Text("No notifications yet"));
+              }
+              return ListView.builder(
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final n = items[index];
+                  return Dismissible(
+                    key: Key(n.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      color: Colors.red,
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: const Icon(Icons.delete, color: Colors.white),
+                    ),
+                    onDismissed: (_) => controller.deleteNotification(n.id),
+                    child: ListTile(
+                      leading: Icon(
+                        n.read ? Icons.notifications : Icons.notifications_active,
+                        color: n.read ? Colors.grey : Colors.red,
+                      ),
+                      title: Text(n.title),
+                      subtitle: Text(n.body),
+                      trailing: Text(
+                        n.timestamp.toLocal().toString().split('.')[0],
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      onTap: () => controller.markAsRead(n),
+                    ),
+                  );
+                },
+              );
+            });
+          }
+      ),
       // floatingActionButton: FloatingActionButton(
       //   onPressed: addTestNotification, // 👈 adds fake notification
       //   child: const Icon(Icons.add),
@@ -87,3 +99,53 @@ class NotificationPage extends StatelessWidget {
     );
   }
 }
+
+
+// ValueListenableBuilder(
+//   valueListenable: Hive.box('notificationBox').listenable(),
+//   builder: (context, Box box, _) {
+//     // Trigger reload whenever box changes
+//     Future.microtask(() => controller.loadNotifications());
+//     return Obx(() {
+//       final items = controller.notifications;
+//       debugPrint('🔍 Rendering ${items.length} notifications from box with ${box.length} items');
+//       if (items.isEmpty) {
+//         return const Center(child: Text("No notifications yet"));
+//       }
+//       return ListView.builder(
+//         itemCount: items.length,
+//         itemBuilder: (context, index) {
+//           final n = items[index];
+//           return Dismissible(
+//             key: Key(n.id),
+//             direction: DismissDirection.endToStart,
+//             background: Container(
+//               color: Colors.red,
+//               alignment: Alignment.centerRight,
+//               padding: const EdgeInsets.symmetric(horizontal: 20),
+//               child: const Icon(Icons.delete, color: Colors.white),
+//             ),
+//             onDismissed: (_) => controller.deleteNotification(n.id),
+//             child: ListTile(
+//               leading: Icon(
+//                 n.read ? Icons.notifications : Icons.notifications_active,
+//                 color: n.read ? Colors.grey : Colors.red,
+//               ),
+//               title: Text(n.title),
+//               subtitle: Text(n.body),
+//               trailing: Text(
+//                 n.timestamp.toLocal().toString().split('.')[0],
+//                 style: const TextStyle(fontSize: 12),
+//               ),
+//               onTap: () => controller.markAsRead(n),
+//             ),
+//           );
+//         },
+//       );
+//     });
+//   }
+// ),
+
+
+
+

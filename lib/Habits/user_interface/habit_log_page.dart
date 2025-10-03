@@ -197,11 +197,13 @@ class HabitLogPage extends StatelessWidget {
               Row(
                 children: [
                   Container(
+                    height: 50,
+                    width: 50,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 15, vertical: 10),
+                        horizontal: 5, vertical: 5),
                     decoration: BoxDecoration(
                       color: darkerColor,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(5),
                     ),
                     child: Icon(
                       IconData(
@@ -209,19 +211,20 @@ class HabitLogPage extends StatelessWidget {
                         fontFamily: 'MaterialIcons',
                       ),
                       color: cardColor,
-                      size: 20,
+                      size: 30,
                     ),
                   ),
-                  const SizedBox(width: 15,),
+                  const SizedBox(width: 10,),
                   Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    //mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         habit.title,
                         style: Theme
                             .of(context)
                             .textTheme
-                            .titleLarge!
+                            .titleMedium!
                             .copyWith(fontWeight: FontWeight.bold, color: Color(0xFF000000)),
                       ),
                       Text(
@@ -238,10 +241,10 @@ class HabitLogPage extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Habit Type:', style: TextStyle(color: Color(0xFF000000)),),
+                  Text('Habit Type:', style: TextStyle(color: Color(0xFF000000), fontSize: 12),),
                   (habit.targetAmount != null && habit.measurement != null)
-                      ? Text('Target Goal', style: TextStyle(color: Color(0xFF000000)),)
-                      : Text('Action Task', style: TextStyle(color: Color(0xFF000000)),)
+                      ? Text('Target Goal', style: TextStyle(color: Color(0xFF000000), fontSize: 12),)
+                      : Text('Action Task', style: TextStyle(color: Color(0xFF000000), fontSize: 12),)
                 ],
               )
             ],

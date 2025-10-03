@@ -30,7 +30,7 @@ class HabitController extends GetxController {
   var unreadCount = 0.obs;
   var notifications = <AppNotification>[].obs;
 
-  Timer? _pollTimer;
+  //Timer? _pollTimer;
 
   final _debounceTimers = <String, Timer>{};
 
@@ -130,17 +130,91 @@ class HabitController extends GetxController {
     return DateFormat.jm().format(dt); // "08:00 AM"
   }
 
+  // StreamSubscription? _notificationSubscription;
+  // Box? _notificationBox;
+
+  // StreamSubscription<BoxEvent>? _notificationSubscription;
+  // Timer? _pollingTimer;
+
+
   @override
   void onInit() async{
     super.onInit();
     loadHabits();
     loadRecords();
+    loadNotifications(); // Initial load
+    //_setupNotificationWatcher(); // Setup real-time listener
+    //_startPollingBackup(); // Backup polling mechanism
+    //_setupNotificationListener();
+    //_listenToNotificationChanges();
     //WidgetsBinding.instance.addObserver(this);
-    loadNotifications();
+    //loadNotifications();
 
     // start short polling while app is foregrounded
     // _startPolling();
   }
+
+  // Future<void> _setupNotificationWatcher() async {
+  //   try {
+  //     // Ensure box is open
+  //     if (!Hive.isBoxOpen('notificationBox')) {
+  //       await Hive.openBox('notificationBox');
+  //     }
+  //
+  //     final box = Hive.box('notificationBox');
+  //
+  //     // Watch for any changes to the box
+  //     _notificationSubscription = box.watch().listen(
+  //           (BoxEvent event) {
+  //         debugPrint('📬 Notification box changed - Key: ${event.key}, Deleted: ${event.deleted}');
+  //         loadNotifications();
+  //       },
+  //       onError: (error) {
+  //         debugPrint('❌ Error watching notification box: $error');
+  //       },
+  //     );
+  //
+  //     debugPrint('✅ Notification watcher setup complete');
+  //   } catch (e) {
+  //     debugPrint('❌ Failed to setup notification watcher: $e');
+  //   }
+  // }
+
+  // void _startPollingBackup() {
+  //   _pollingTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+  //     debugPrint('🔄 Polling for notification updates...');
+  //     loadNotifications();
+  //   });
+  // }
+  // Add this method to listen for real-time changes
+  // Future<void> _setupNotificationListener() async {
+  //   _notificationBox = await Hive.openBox('notificationBox');
+  //
+  //   // Listen to box changes
+  //   _notificationBox!.watch().listen((event) {
+  //     // Reload notifications whenever the box changes
+  //     loadNotifications();
+  //     debugPrint('📬 Notification box updated');
+  //   });
+  // }
+
+  // void _listenToNotificationChanges() {
+  //   final box = Hive.box('notificationBox');
+  //
+  //   _notificationSubscription = box.watch().listen((BoxEvent event) {
+  //     loadNotifications(); // Auto-reload when box changes
+  //     debugPrint('📬 Notification box updated');
+  //   });
+  // }
+
+  // @override
+  // void onClose() {
+  //   _notificationSubscription?.cancel();
+  //   _pollingTimer?.cancel();
+  //   //_notificationSubscription?.cancel();
+  //   //_notificationBox?.close();
+  //   super.onClose();
+  // }
 
   // @override
   // void onClose() {
@@ -176,12 +250,43 @@ class HabitController extends GetxController {
   // }
 
   Future<void> loadNotifications() async {
-    // read from repo (reads from the Hive box)
-    final all = notificationRepository.getAllNotifications();
-    // reverse so newest first if you want
-    notifications.assignAll(all.reversed.toList());
-    unreadCount.value = notifications.where((n) => !n.read).length;
+    try {
+      final all = notificationRepository.getAllNotifications();
+      final currentCount = notifications.length;
+      notifications.assignAll(all.reversed.toList());
+      notifications.refresh();
+      unreadCount.value = notifications.where((n) => !n.read).length;
+
+      debugPrint('📋 Loaded ${notifications.length} notifications (was $currentCount)');
+      debugPrint('🔔 Unread count: ${unreadCount.value}');
+    } catch (e) {
+      debugPrint('❌ Error loading notifications: $e');
+    }
   }
+
+  // Future<void> loadNotifications() async {
+  //   // read from repo (reads from the Hive box)
+  //   final all = notificationRepository.getAllNotifications();
+  //   // reverse so newest first if you want
+  //   notifications.assignAll(all.toList());
+  //   unreadCount.value = notifications.where((n) => !n.read).length;
+  // }
+  // Future<void> refreshNotifications() async {
+  //   await loadNotifications(); // 👈 call this after background save
+  // }
+
+  // Add method to manually refresh (call this when opening notification page)
+  Future<void> refreshNotifications() async {
+    debugPrint('🔃 Manual refresh triggered');
+    await loadNotifications();
+  }
+  // Future<void> loadNotifications() async {
+  //   // read from repo (reads from the Hive box)
+  //   final all = notificationRepository.getAllNotifications();
+  //   // reverse so newest first if you want
+  //   notifications.assignAll(all.reversed.toList());
+  //   unreadCount.value = notifications.where((n) => !n.read).length;
+  // }
   // Future<void> refreshNotifications() async {
   //   await loadNotifications(); // 👈 call this after background save
   // }
@@ -189,15 +294,18 @@ class HabitController extends GetxController {
   Future<void> markAsRead(AppNotification n) async {
     await notificationRepository.markAsRead(n.id);
     await loadNotifications();
+    notifications.refresh();
   }
   Future<void> deleteNotification(String id) async {
-    await notificationRepository.deleteNotification(id);
     notifications.removeWhere((n) => n.id == id);
     unreadCount.value = notifications.where((n) => !n.read).length;
+    notifications.refresh();
+    await notificationRepository.deleteNotification(id);
   }
   Future<void> markAllAsRead() async {
     await notificationRepository.markAllAsRead();
     await loadNotifications();
+    notifications.refresh();
   }
 
   Future<void> clearAll() async {
