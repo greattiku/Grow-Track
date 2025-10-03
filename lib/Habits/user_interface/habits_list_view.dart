@@ -281,7 +281,7 @@ class HabitListView extends StatelessWidget {
                     ),
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: TextStyle(fontSize: 8),
                     decoration: InputDecoration(
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
