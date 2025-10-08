@@ -281,7 +281,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                 child: SizedBox(
                   height: 300,
                   width: 300,
-                  child: SvgPicture.asset(
+                  child: Image.asset(
                     widget.animatedSvg,
                     fit: BoxFit
                         .contain, // or BoxFit.cover if you want it to crop/expand
@@ -363,7 +363,7 @@ void showAchievementOverlay() async {
     const AchievementOverlay(
       title: 'Your Login Reward',
       message: '', //'You earned coins for staying consistent!',
-      animatedSvg: AppImages.loginBagde, // main badge animates
+      animatedSvg: AppImages.pngloginBagde, // main badge animates
       secondarySvg: AppImages.pngGoldCoin, // appears later
       points: 100,
     ),

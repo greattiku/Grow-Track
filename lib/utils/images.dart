@@ -47,6 +47,14 @@ class AppImages {
   static const String pngRookie = "assets/images/png/rookiepng.png";
   static const String pngkickstarter = "assets/images/png/kickstarterpng.png";
   static const String pngConsistent = "assets/images/png/consistentpng.png";
+  static const String pngCommitted = "assets/images/png/commited_png.png";
+  static const String pngHabitBuilder = "assets/images/png/habitbuilder_png.png";
+  static const String pngAdventure = "assets/images/png/Group 54adventurer_png.png";
+ static const String pngWarrior = "assets/images/png/乐于分享warrior_png.png";
+  static const String pngPathfinder = "assets/images/png/从菜鸟到强力党pathfinder_png.png";
+   static const String pngChallenger= "assets/images/png/初来乍到challenger_png.png";
+    static const String pngExplorer = "assets/images/png/有人喜欢我explorer_png.png";
+   static const String pngGuardian = "assets/images/png/欣喜若狂的你guardian_png.png";
   static const String fitness = "assets/images/png/fitness.png";
   static const String meditation = "assets/images/png/meditation.png";
   static const String book = "assets/images/png/book.png";

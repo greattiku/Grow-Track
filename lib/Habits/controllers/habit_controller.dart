@@ -1479,12 +1479,7 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
   }
 }
 
-
-// ------------------------------------------------------------------
-// IMPORTANT: The _addGameLog function must be updated to handle the FULL points.
-// No change is needed here, as it uses the `points` argument.
-
-
+// ---
 
 _addGameLog(HabitRecord record, {Habit? habit, required int points}) async {
   final gameController = Get.find<GameController>();
