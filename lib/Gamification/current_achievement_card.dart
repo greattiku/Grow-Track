@@ -43,7 +43,7 @@ class CurrentAchievementCard extends StatelessWidget {
           ),
           icon2 == null
               ? Icon(Icons.card_giftcard, size: 40, color: Colors.white)
-              : SvgPicture.asset(icon2!, height: 120, width: 180), 
+              : Image.asset(icon2!, height: 120, width: 180), 
           Text(
             title ?? "No Achievement Yet",
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(

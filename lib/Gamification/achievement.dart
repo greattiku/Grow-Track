@@ -52,7 +52,7 @@ class AchievementCard extends StatelessWidget {
              // SizedBox(height: 10),
             //  Spacer(),
               unlocked?
-              SvgPicture.asset(
+              Image.asset(
                 iconPath ?? 'assets/placeholder.svg',
                height: 80,
               ): Container(

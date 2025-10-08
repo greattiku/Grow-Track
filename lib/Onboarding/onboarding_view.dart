@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
 import 'package:smart_habit_tracker/Widgets/rounded_button.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
+import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -140,7 +141,8 @@ class _OnboardingViewState extends State<OnboardingView> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                       // padding: const EdgeInsets.symmetric(vertical: 16),
+                      //  maximumSize: Size.fromWidth(10),
                         minimumSize: Size.fromHeight(48),
                         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                         side: BorderSide(
@@ -157,11 +159,8 @@ class _OnboardingViewState extends State<OnboardingView> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: RoundedButton(
-                      text: _currentPage == pages.length - 1
-                          ? 'Get Started'
-                          : 'Next',
-                      onPressed: () {
+                    child: TextButton(
+                        onPressed: () {
                         if (_currentPage == pages.length - 1) {
                           Get.toNamed(Routes.signUp);
                         } else {
@@ -171,7 +170,23 @@ class _OnboardingViewState extends State<OnboardingView> {
                           );
                         }
                       },
-                    ),
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                         // padding: const EdgeInsets.symmetric(vertical: 16),
+                          minimumSize: Size.fromHeight(48),
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                        ),
+                        child: Text(
+                           _currentPage == pages.length - 1
+                          ? 'Get Started'
+                          : 'Next',
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: AppColors.whiteTextColor,
+                          ),
+                        ),
+                      ),
                   ),
                 ],
               ),

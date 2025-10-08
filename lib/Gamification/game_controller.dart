@@ -211,9 +211,18 @@ class GameController extends GetxController {
     return '${DateTime.now().millisecondsSinceEpoch}_${random.nextInt(999999)}';
   }
 
+  // void _recalculateTotals() {
+  //   totalPoints.value = logs.fold(0, (sum, l) => sum + (l.points ?? 0));
+  // }
+
   void _recalculateTotals() {
-    totalPoints.value = logs.fold(0, (sum, l) => sum + (l.points ?? 0));
-  }
+    final int netPoints = logs.fold(0, (sum, l) => sum + (l.points ?? 0));
+    
+    // FIX: Clamp the calculated net points to a minimum of 0
+    totalPoints.value = netPoints.clamp(0, netPoints.abs() * 2); 
+    // We clamp to 0 and a large positive number (netPoints.abs() * 2 is a quick way 
+    // to get a sufficient max value if netPoints is positive)
+}
 
   // ------------------- Week check for UI -------------------
   List<bool> weekChecked() {

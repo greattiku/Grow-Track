@@ -251,7 +251,7 @@ class CompactAchievementCard extends StatelessWidget {
           // Badge icon on the left
           iconPath == null
               ? const Icon(Icons.card_giftcard, size: 40, color: Colors.white)
-              : SvgPicture.asset(iconPath!, height: 40, width: 40),
+              : Image.asset(iconPath!, height: 40, width: 40),
 
           const SizedBox(width: 12),
 

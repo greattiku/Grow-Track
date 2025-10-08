@@ -149,28 +149,29 @@ List<RecentActivity> _buildRecentActivities() {
 
   void _showSortMenu() async {
     final selected = await showMenu<SortOption>(
+      color: Theme.of(context).colorScheme.surface,
       context: context,
       position: const RelativeRect.fromLTRB(100, 80, 16, 0),
       items: [
-        const PopupMenuItem(
+         PopupMenuItem(
           value: SortOption.all,
-          child: Text('Show All'),
+          child: Text('Show All',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
         ),
-        const PopupMenuItem(
+         PopupMenuItem(
           value: SortOption.newest,
-          child: Text('Newest First'),
+          child: Text('Newest First',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
         ),
-        const PopupMenuItem(
+         PopupMenuItem(
           value: SortOption.highestPoints,
-          child: Text('Highest Points'),
+          child: Text('Highest Points',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
         ),
-        const PopupMenuItem(
+         PopupMenuItem(
           value: SortOption.habitOnly,
-          child: Text('Habit Only'),
+          child: Text('Habit Only',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
         ),
-        const PopupMenuItem(
+         PopupMenuItem(
           value: SortOption.gameOnly,
-          child: Text('Game Only'),
+          child: Text('Game Only',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
         ),
       ],
     );
