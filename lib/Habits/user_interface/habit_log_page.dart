@@ -84,55 +84,65 @@ class HabitLogPage extends StatelessWidget {
         ),
         centerTitle: true,
         actions: [
-          PopupMenuButton<String>(
-            icon: Container(
-              height: 30,
-              width: 30,
-              decoration: BoxDecoration(
-                color: isDarkMode? Color(0XFF303236): Color(0xFFEBF3FE),
-                borderRadius: BorderRadius.circular(20)
+          Theme(
+            data: Theme.of(context).copyWith(
+              popupMenuTheme: PopupMenuThemeData(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-                child: const Icon(Icons.more_vert,)
             ),
-            onSelected: (String result) {
-              switch (result) {
-                case 'edit':
-                // Implement navigation to EditHabitPage here
-                  Get.toNamed(
-                    Routes.habitForm,
-                    arguments: {'habitToEdit': habit},
-                  );
-                  break;
-                case 'duplicate':
-                //habitCtrl.duplicateHabit(habit);
-                  break;
-                case 'archive':
-                // This action does nothing for now
-                  break;
-                case 'delete':
-                  showDeleteConfirmationDialog(context);
-                  break;
-              }
-            },
-            itemBuilder: (BuildContext context) =>
-            <PopupMenuEntry<String>>[
-              const PopupMenuItem<String>(
-                value: 'edit',
-                child: Text('Edit Task'),
+            child: PopupMenuButton<String>(
+              icon: Container(
+                height: 30,
+                width: 30,
+                decoration: BoxDecoration(
+                  color: isDarkMode? Color(0XFF303236): Color(0xFFEBF3FE),
+                  borderRadius: BorderRadius.circular(20)
+                ),
+                  child: const Icon(Icons.more_vert,)
               ),
-              const PopupMenuItem<String>(
-                value: 'duplicate',
-                child: Text('Duplicate Task'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'archive',
-                child: Text('Archive Task'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'delete',
-                child: Text('Delete Task'),
-              ),
-            ],
+              onSelected: (String result) {
+                switch (result) {
+                  case 'edit':
+                  // Implement navigation to EditHabitPage here
+                    Get.toNamed(
+                      Routes.habitForm,
+                      arguments: {'habitToEdit': habit},
+                    );
+                    break;
+                  case 'duplicate':
+                  //habitCtrl.duplicateHabit(habit);
+                    break;
+                  case 'archive':
+                  // This action does nothing for now
+                    break;
+                  case 'delete':
+                    showDeleteConfirmationDialog(context);
+                    break;
+                }
+              },
+              itemBuilder: (BuildContext context) =>
+              <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Text('Edit Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'duplicate',
+                  child: Text('Duplicate Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'archive',
+                  child: Text('Archive Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Text('Delete Task'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
         ],

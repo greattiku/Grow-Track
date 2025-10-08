@@ -28,7 +28,7 @@ class CurrentAchievementCard extends StatelessWidget {
             children: [
               iconPath == null
                   ? Icon(Icons.card_giftcard, size: 40, color: Colors.white)
-                  : Image.asset(iconPath!, height: 20, width: 56),
+                  : SvgPicture.asset(iconPath!, height: 20, width: 56),
               if (rewardPoints != null) ...[
                 const SizedBox(height: 8),
                 Text(
