@@ -1,6 +1,4 @@
 
-
-
 import 'package:smart_habit_tracker/Authentication/auth_service.dart';
 import 'package:smart_habit_tracker/Authentication/responses.dart';
 import 'package:smart_habit_tracker/Authentication/user_details.dart';
