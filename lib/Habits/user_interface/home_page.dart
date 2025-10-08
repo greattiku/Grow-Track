@@ -82,7 +82,7 @@ class _HomePageState extends State<HomePage> {
       final record = habitCtrl.currentRecords[habit.id];
       final isCompleted = record?.achieved ?? false;
       final color = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
-      final sectionColor = isCompleted ? color: lighten(color, 0.34);
+      final sectionColor = isCompleted ? color: lighten(color, 0.2);
 
       return PieChartSectionData(
         color: sectionColor,

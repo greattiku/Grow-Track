@@ -92,7 +92,7 @@ class HabitLogPage extends StatelessWidget {
                 color: isDarkMode? Color(0XFF303236): Color(0xFFEBF3FE),
                 borderRadius: BorderRadius.circular(20)
               ),
-                child: const Icon(Icons.more_vert, color: Colors.black,)
+                child: const Icon(Icons.more_vert,)
             ),
             onSelected: (String result) {
               switch (result) {
@@ -188,7 +188,7 @@ class HabitLogPage extends StatelessWidget {
               _buildStatChip(
                   Icons.trending_up,
                   "${record?.streakCount ?? 0} " "Day Streak"),
-              _buildStatChip(
+              _buildStatChip2(
                   Icons.local_fire_department, "${record?.points ?? 0} pts"),
               _buildStatChip(
                 Icons.calendar_today,
@@ -592,11 +592,12 @@ class HabitLogPage extends StatelessWidget {
                 BoxShadow(
                   color: Color(0XFF242629).withOpacity(0.2), // shadow color
                   blurRadius: 6, // softness
-                  offset: const Offset(1, 2), // position of shadow
+                  offset: const Offset(-4, 4), // position of shadow
                 ),
               ],
               color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(15),
+              border: Border(right: BorderSide(color: baseColor, width: 4))
               //border: Border.all(color: Theme.of(context).colorScheme.onSurface),
             ),
             child: Column(
@@ -764,6 +765,15 @@ class HabitLogPage extends StatelessWidget {
       ],
     );
   }
+  Widget _buildStatChip2(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: Color(0xFFEC4D1C),),
+        const SizedBox(width: 4),
+        Text(text, style: const TextStyle(fontSize: 14)),
+      ],
+    );
+  }
 
   Widget _buildDetailRow(IconData icon, String label, String value) {
     return Row(
@@ -788,7 +798,7 @@ class HabitLogPage extends StatelessWidget {
   Widget _buildDetailRow2(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18,),
+        Icon(icon, size: 18,color: Color(0xFFFFA726),),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

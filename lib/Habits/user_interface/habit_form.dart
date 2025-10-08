@@ -104,7 +104,7 @@ class _HabitFormState extends State<HabitForm> {
     if (!isCompleted) {
       return Text(
         'Personalization',
-        style: theme.textTheme.bodySmall?.copyWith(
+        style: theme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.w900
         ),
       );
@@ -116,7 +116,7 @@ class _HabitFormState extends State<HabitForm> {
         // Text: 'Styled with Icon'
         Text(
           'Personalization:',
-          style: theme.textTheme.bodySmall?.copyWith(
+          style: theme.textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w900,
           )
         ),
@@ -466,7 +466,7 @@ class _HabitFormState extends State<HabitForm> {
                 child: isExpanded || fieldKey != 'personalization'
                   ?Text(
                     isExpanded ? title : currentLabel,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w900
                       // color: isExpanded
                       //     ? theme.colorScheme.primary
