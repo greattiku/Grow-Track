@@ -2,17 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
-import 'package:smart_habit_tracker/Gamification/game_log.dart';
 import 'package:smart_habit_tracker/Gamification/point_history_card.dart';
 import 'package:smart_habit_tracker/Gamification/point_history_model.dart';
 import 'package:smart_habit_tracker/Gamification/recent_activities.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
-import 'package:smart_habit_tracker/Habits/habit_model.dart';
-import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 
 
@@ -48,58 +43,6 @@ class _PointHistoryScreenState extends State<PointHistoryScreen> {
   }
 
 
-
-// List<RecentActivity> _buildRecentActivities() {
-//   final activities = <RecentActivity>[];
-
-//   for (final log in gameController.logs) {
-//     if (log.points == 0) continue;
-
-//     activities.add(RecentActivity(
-//       title: log.source ?? 'dummy',
-//       points: log.points ?? 0,
-//       date: log.date ?? DateTime.now(),
-//       source: log.source!.contains('habit') ? 'habit' : 'game',
-//       icon: log.iconCode != null
-//           ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
-//           : null,
-//       assetPath: log.assetPath,
-//     ));
-
-//   }
-//  // ✅ Only pull from gameController.logs
-//   for (final log in gameController.logs) {
-//     if (log.points == null || log.points == 0) continue;
-
-//     activities.add(RecentActivity(
-//       title: log.source ?? 'Unknown',
-//       points: log.points!,
-//       date: log.date ?? DateTime.now(),
-//       source: log.source ?? 'game',
-//       icon: log.iconCode != null
-//           ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
-//           : null,
-//       assetPath: log.assetPath,
-//     ));
-//   }
-//   // apply sorting
-//   switch (_currentSort) {
-//     case SortOption.newest:
-//       activities.sort((a, b) => b.date.compareTo(a.date));
-//       break;
-//     case SortOption.highestPoints:
-//       activities.sort((a, b) => b.points.compareTo(a.points));
-//       break;
-//     case SortOption.habitOnly:
-//       activities.retainWhere((a) => a.source == 'habit');
-//       break;
-//     case SortOption.gameOnly:
-//       activities.retainWhere((a) => a.source == 'game');
-//       break;
-//   }
-
-//   return activities;
-// }
 List<RecentActivity> _buildRecentActivities() {
   final activities = <RecentActivity>[];
 

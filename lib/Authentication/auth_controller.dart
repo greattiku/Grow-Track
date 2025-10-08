@@ -9,7 +9,6 @@ import 'package:smart_habit_tracker/Authentication/responses.dart';
 import 'package:smart_habit_tracker/Authentication/token_storage.dart';
 import 'package:smart_habit_tracker/Authentication/user_details.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
-import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
