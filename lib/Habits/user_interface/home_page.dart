@@ -394,6 +394,8 @@ class _HomePageState extends State<HomePage> {
               habit.colorValue ?? Colors.grey.shade400.toARGB32(),
             );
 
+
+
             // generate shades
             final lighter = lighten(baseColor, 0.2);
             final darker = darken(baseColor, 0.34);
@@ -477,8 +479,9 @@ class _HomePageState extends State<HomePage> {
                                 ],
                               ),
                             ),
-                            Text(
-                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}",
+                            Text((habit.targetAmount != null && habit.measurement != null)?
+                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}"
+                              : record?.achieved == true? 'Done': 'Not Done',
                               style: Theme.of(context).textTheme.bodyMedium
 
                             ),

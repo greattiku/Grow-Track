@@ -449,7 +449,7 @@ class _HabitFormState extends State<HabitForm> {
               children: [
                 // Status Icon
                 Icon(
-                  isExpanded ? Icons.autorenew_rounded
+                  isExpanded ? Icons.radio_button_checked_rounded
                       : (isCompleted ? Icons.check_circle_outline_rounded
                       : Icons.radio_button_off),
                   color: isExpanded
