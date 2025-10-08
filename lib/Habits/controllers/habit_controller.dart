@@ -52,7 +52,12 @@ class HabitController extends GetxController {
 
   // Reactive form fields
   final frequency = HabitFrequency.daily.obs;
+  // NEW FLAG: Tracks if the user has clicked on the frequency control at least once.
+  final isFrequencyTouched = false.obs;
   //final frequency = Rx<HabitFrequency>(HabitFrequency.daily).obs;
+
+  final isIconTouched = false.obs;
+  final isColorTouched = false.obs;
   // Weekly (checkboxes) → weekdays (1 = Mon, 7 = Sun)
   final selectedWeekly = <int>[].obs; // 1 = Mon ... 7 = Sun
   // Monthly (day of the month, e.g. 15)
@@ -108,10 +113,11 @@ class HabitController extends GetxController {
   final titleError = RxnString();
   final frequencyError = RxnString();
   final measurementError = RxnString();
+  final trackGoalError = RxnString();
   final targetError = RxnString();
   final startDateError = RxnString();
   final endDateError = RxnString();
-  final reminderTimeError = RxnString();
+  //final reminderTimeError = RxnString();
 
 
 
@@ -125,6 +131,7 @@ class HabitController extends GetxController {
 
   String formatDate(DateTime d) => DateFormat('dd/MM/yy').format(d);
 
+  String formatFormDate(DateTime d) => DateFormat('MMM d').format(d);
   /// Format DateTime (time portion only) for display as "08:00 AM"
   String formatReminderTime(DateTime dt) {
     return DateFormat.jm().format(dt); // "08:00 AM"
@@ -413,13 +420,41 @@ class HabitController extends GetxController {
     bool valid = true;
 
     titleError.value = titleCtrl.text.trim().isEmpty ? "Title is required" : null;
+
+    //my initial trackWithGoal error function
+    // if(trackWithGoal.value && measurementCtrl.text.trim().isEmpty){
+    //   trackGoalError.value = "Measurement unit is required";
+    // }else if(trackWithGoal.value && targetCtrl.text.trim().isEmpty) {
+    //   trackGoalError.value = "Target amount is required";
+    // }else if(trackWithGoal.value && targetCtrl.text.trim().isEmpty && measurementCtrl.text.trim().isEmpty){
+    //   trackGoalError.value = null;
+    // }else{
+    //   trackGoalError.value = null;
+    // }
+
+    //new trackWithGoal function
     if (trackWithGoal.value) {
-      measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
-      targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
+      final hasMeasurement = measurementCtrl.text.trim().isNotEmpty;
+      final hasTarget = targetCtrl.text.trim().isNotEmpty;
+
+      if (hasMeasurement && !hasTarget) {
+        trackGoalError.value = "Target amount is required";
+      } else if (!hasMeasurement && hasTarget) {
+        trackGoalError.value = "Measurement unit is required";
+      } else {
+        trackGoalError.value = null; // both empty OR both filled → no error
+      }
     } else {
-      measurementError.value = null;
-      targetError.value = null;
+      trackGoalError.value = null;
     }
+
+    // if (trackWithGoal.value) {
+    //   measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
+    //   targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
+    // } else {
+    //   measurementError.value = null;
+    //   targetError.value = null;
+    // }
     // measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
     // targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
     // startDateError.value = startDate.value == null ? "Start date is required" : null;
@@ -428,13 +463,14 @@ class HabitController extends GetxController {
 
 
     // ✅ Only validate if switch is ON
-    startDateError.value = enableStartDate.value && startDate.value == null ? "Start date is required" : null;
-    endDateError.value   = enableEndDate.value && endDate.value == null ? "End date is required" : null;
-    reminderTimeError.value = enableReminder.value &&
-        pickedDefault.value == null &&
-        customTime.value == null
-        ? "Reminder time is required"
-        : null;
+
+    // startDateError.value = enableStartDate.value && startDate.value == null ? "Start date is required" : null;
+    // endDateError.value   = enableEndDate.value && endDate.value == null ? "End date is required" : null;
+    // reminderTimeError.value = enableReminder.value &&
+    //     pickedDefault.value == null &&
+    //     customTime.value == null
+    //     ? "Reminder time is required"
+    //     : null;
 
     // Frequency is a reactive enum; you can validate if weekly/monthly selections exist
     if (frequency.value == HabitFrequency.weekly && selectedWeekly.isEmpty) {
@@ -448,11 +484,13 @@ class HabitController extends GetxController {
     }
 
     if (titleError.value != null ||
-        measurementError.value != null ||
-        targetError.value != null ||
-        startDateError.value != null ||
-        endDateError.value != null ||
-        reminderTimeError.value != null) {
+        trackGoalError.value != null
+        //measurementError.value != null ||
+        //targetError.value != null
+        //startDateError.value != null ||
+        //endDateError.value != null
+        //|| reminderTimeError.value !=null
+    ) {
       valid = false;
     }
 
@@ -592,12 +630,15 @@ class HabitController extends GetxController {
 
     // Reset reactive form fields
     frequency.value = HabitFrequency.daily;
+    // RESET NEW FLAG: Must be false when the form is cleared
+    isFrequencyTouched.value = false;
     selectedWeekly.clear();
     selectedMonthlyDay.value = null;
 
     // Clear dates
     startDate.value = null;
     endDate.value = null;
+
 
     // Clear reminder times
     pickedDefault.value = null;
@@ -608,21 +649,22 @@ class HabitController extends GetxController {
     enableEndDate.value = false;
     enableReminder.value = false;
 
-    // ✅ Reset "track with goal" only if it was enabled
-    if (trackWithGoal.value) {
+    //Reset "track with goal"
+
       trackWithGoal.value = false;
       measurementCtrl.clear();
       targetCtrl.clear();
-    }
+
 
     // Clear error messages
     titleError.value = null;
     frequencyError.value = null;
+    trackGoalError.value = null;
     measurementError.value = null;
     targetError.value = null;
     startDateError.value = null;
     endDateError.value = null;
-    reminderTimeError.value = null;
+    //reminderTimeError.value = null;
 
     // Reset icon and color controllers to defaults
     try {
@@ -630,7 +672,7 @@ class HabitController extends GetxController {
       final colorCtrl = Get.find<ColorPickerController>();
 
       iconCtrl.selectedIcon.value = Icons.calendar_today; // preferred default
-      colorCtrl.selectedColor.value = const Color(0xFFDAD992); // preferred default
+      colorCtrl.selectedColor.value = const Color(0xFFF08787); // preferred default
     } catch (e) {
       print('Error resetting icon/color controllers: $e');
     }
@@ -771,7 +813,7 @@ class HabitController extends GetxController {
     // Persist updated habit in repository
     await repo.updateHabit(updatedHabit); // <-- make sure your repo has an updateHabit method
 
-    await notificationService.scheduleHabitReminder(habit);
+    await notificationService.scheduleHabitReminder(updatedHabit);
 
     // await notificationService.scheduleHabitReminder(
     //   habitId: habit.id,

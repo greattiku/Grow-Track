@@ -19,10 +19,10 @@ class ReminderTimePicker extends StatelessWidget {
         // const SizedBox(height: 5,),
         // Text('Reminders help you build steady progress',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
         //     color: Theme.of(context).colorScheme.onSecondary)),const SizedBox(height: 20,),
-        Text('Pick the best time to get reminded', style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        Text('Quick Options', style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSecondary
         ),),
-        const SizedBox(height: 15),
+        const SizedBox(height: 5),
         Obx(() {
           return Row(
             mainAxisAlignment: MainAxisAlignment.start,
@@ -46,7 +46,7 @@ class ReminderTimePicker extends StatelessWidget {
                       onPressed: (){
                         controller.pickedDefault.value = time;
                         controller.customTime.value = null;
-                        controller.reminderTimeError.value = null;
+                        //controller.reminderTimeError.value = null;
                       },
                       style: ElevatedButton.styleFrom(
                         //minimumSize: Size.fromHeight(48),
@@ -72,7 +72,7 @@ class ReminderTimePicker extends StatelessWidget {
           );
         }),
         const SizedBox(height: 12),
-        Text('Set your own time',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        Text('Custom Time',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSecondary)),
         const SizedBox(height: 8),
         Obx(() {
@@ -106,7 +106,7 @@ class ReminderTimePicker extends StatelessWidget {
                       picked.minute,
                     );
                     controller.pickedDefault.value = null;
-                    controller.reminderTimeError.value = null;
+                    //controller.reminderTimeError.value = null;
                   }
                 },
               ),
@@ -132,7 +132,7 @@ class ReminderTimePicker extends StatelessWidget {
                       picked.minute,
                     );
                     controller.pickedDefault.value = null;
-                    controller.reminderTimeError.value = null;
+                    //controller.reminderTimeError.value = null;
                   }
                 },
               ),

@@ -48,6 +48,7 @@ class FrequencyPicker extends StatelessWidget {
             }).toList(),
             onChanged: (val) {
               if (val != null) controller.setFrequency(val);
+              controller.isFrequencyTouched.value = true;
               controller.frequencyError.value = null; // <-- clear error immediately
             },
               // onSaved: (val){

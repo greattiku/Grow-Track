@@ -71,6 +71,11 @@ class _ProgressPageState extends State<ProgressPage> {
         .toColor();
   }
 
+  Color lighten(Color c, [double amount = .1]) {
+    final hsl = HSLColor.fromColor(c);
+    return hsl.withLightness((hsl.lightness + amount).clamp(0.0, 1.0)).toColor();
+  }
+
   String selectedValue = "Today";
 
   final List<String> options = ["Today", "Yesterday"];
@@ -326,7 +331,7 @@ class _ProgressPageState extends State<ProgressPage> {
 
     for (var habit in habits) {
       final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
-      final darker = darken(baseColor, 0.34);
+      final lighter = lighten(baseColor, 0.34);
       final record = records.firstWhereOrNull((r) => r.habitId == habit.id);
       final isCompleted = record?.achieved ?? false;
 
@@ -334,7 +339,7 @@ class _ProgressPageState extends State<ProgressPage> {
         completedHabits++;
         sections.add(
           PieChartSectionData(
-            color: darker,
+            color: baseColor,
             value: 1,
             title: '',
             radius: 15,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_bottom_sheet.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_option.dart';
 import '../controllers/icon_picker_controller.dart';
@@ -12,6 +13,7 @@ class IconPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final habitCtrl = Get.find<HabitController>();
     return Obx(() {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -19,25 +21,26 @@ class IconPicker extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-          Text('Pick an icon', style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          Text('Pick an icon', style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSecondary
           ),),
           TextButton(onPressed: () => IconBottomSheet.show(context, controller), child: Text("See More", style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onSecondary)),)
+          color: Theme.of(context).colorScheme.onSecondary, decoration: TextDecoration.underline),),)
             ],
           ),
-          //const SizedBox(height: 8),
-          Text('A visual cue makes your habit easy to spot',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: IconOption(
+
                   icon: controller.selectedIcon.value, isSelected: true, color: controller.getIconColor(controller.selectedIcon.value),
                   size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
-                  onTap: () => controller.selectedIcon.value = controller.selectedIcon.value,
+                  onTap: () {
+                    controller.selectedIcon.value = controller.selectedIcon.value;
+                    habitCtrl.isIconTouched.value = true;
+                  },
                 ),
               ),
               const SizedBox(width: 12),
@@ -45,7 +48,10 @@ class IconPicker extends StatelessWidget {
                 child: IconOption(
                   icon: Icons.school, isSelected: controller.selectedIcon.value == Icons.school, color: controller.getIconColor(Icons.school),
                   size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                  onTap: () => controller.selectedIcon.value = Icons.school,
+                  onTap: () {
+                    controller.selectedIcon.value = Icons.school;
+                    habitCtrl.isIconTouched.value = true;
+                  },
                 ),
               ),
               const SizedBox(width: 12),
@@ -53,7 +59,10 @@ class IconPicker extends StatelessWidget {
                 child: IconOption(
                   icon: Icons.music_note, isSelected: controller.selectedIcon.value == Icons.music_note, color: controller.getIconColor(Icons.music_note),
                   size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                  onTap: () => controller.selectedIcon.value = Icons.music_note,
+                  onTap: () {
+                    controller.selectedIcon.value = Icons.music_note;
+                    habitCtrl.isIconTouched.value = true;
+                  },
                 ),
               ),
               const SizedBox(width: 12),
@@ -61,7 +70,10 @@ class IconPicker extends StatelessWidget {
                 child: IconOption(
                   icon: Icons.favorite, isSelected: controller.selectedIcon.value == Icons.favorite, color: controller.getIconColor(Icons.favorite),
                   size: 40, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                  onTap: () => controller.selectedIcon.value = Icons.favorite,
+                  onTap: () {
+                    controller.selectedIcon.value = Icons.favorite;
+                    habitCtrl.isIconTouched.value = true;
+                  },
                 ),
               ),
             ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import '../controllers/color_picker_controller.dart';
 
 class ColorPickerModal extends StatelessWidget {
@@ -9,6 +11,7 @@ class ColorPickerModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ColorPickerController>();
+    final habitCtrl = Get.find<HabitController>();
 
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.97,
@@ -68,6 +71,7 @@ class ColorPickerModal extends StatelessWidget {
                 ElevatedButton(
                   onPressed: () {
                     controller.confirmSelection();
+                    habitCtrl.isColorTouched.value = true;
                     Get.back();
                   },
                   style: ElevatedButton.styleFrom(
