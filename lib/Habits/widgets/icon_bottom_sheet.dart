@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import '../controllers/icon_picker_controller.dart';
 import 'icon_option.dart';
 
@@ -26,6 +27,7 @@ class IconBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final habitCtrl = Get.find<HabitController>();
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.7,
       width: double.infinity,
@@ -91,6 +93,7 @@ class IconBottomSheet extends StatelessWidget {
                 ElevatedButton(
                     onPressed: (){
                       controller.cancelSelection();
+                      habitCtrl.isIconTouched.value = true;
                       Get.back();
                       },
                     style: ElevatedButton.styleFrom(
@@ -122,6 +125,7 @@ class IconBottomSheet extends StatelessWidget {
                     return ElevatedButton(
                       onPressed: isEnabled? () {
                         controller.confirmSelection();
+
                         Get.back();
                       }: null, // disables the button
                     style: ButtonStyle(

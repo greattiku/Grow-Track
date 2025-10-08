@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import '../controllers/color_picker_controller.dart';
 import 'color_picker_modal.dart';
 
@@ -11,7 +13,7 @@ class ColorPickerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    final habitCtrl = Get.find<HabitController>();
     void openColorPickerModal(BuildContext context) {
       showModalBottomSheet(
         context: context,
@@ -29,18 +31,18 @@ class ColorPickerWidget extends StatelessWidget {
         children: [
           Text(
             "Choose a color",
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondary
-              ),
+              style: Theme.of(context).textTheme.bodyLarge
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               //First circle = selectedColor
               Expanded(
                 child: GestureDetector(
-                  onTap: () {},
+                  onTap: () {
+                    habitCtrl.isColorTouched.value = true;
+                  },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 5),
                     width: 40,
@@ -57,7 +59,10 @@ class ColorPickerWidget extends StatelessWidget {
                 final isSelected = controller.selectedColor.value == color;
                 return Expanded(
                   child: GestureDetector(
-                    onTap: () => controller.selectColor(color),
+                    onTap: () {
+                      controller.selectColor(color);
+                      habitCtrl.isColorTouched.value = true;
+                    },
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 5),
                       width: 40,

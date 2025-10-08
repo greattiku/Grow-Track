@@ -9,6 +9,7 @@ class CustomTextfield extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final String? hintText;
   final String? initialValue;
+  final TextInputType? keyboardType;
   const CustomTextfield({
     super.key,
     this.label,
@@ -18,7 +19,8 @@ class CustomTextfield extends StatefulWidget {
     this.icon,
     this.onChanged,
     this.initialValue,
-    this.hintText
+    this.hintText,
+    this.keyboardType,
   });
 
   @override
@@ -32,6 +34,7 @@ class _CustomTextfieldState extends State<CustomTextfield> {
     final theme = Theme.of(context);
     return TextFormField(
       controller: widget.controller,
+      keyboardType: widget.keyboardType,
       obscureText: widget.isPassword ? _obscureText : false,
       onChanged: widget.onChanged,
       style: Theme.of(context).textTheme.bodyLarge,

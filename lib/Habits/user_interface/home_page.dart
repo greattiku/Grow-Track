@@ -9,6 +9,7 @@ import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.da
 import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
+import '../../controllers/theme_controller.dart';
 import '../../routes/pages_route.dart';
 import '../controllers/bottom_nav_controller.dart';
 import '../controllers/habit_controller.dart';
@@ -81,7 +82,7 @@ class _HomePageState extends State<HomePage> {
       final record = habitCtrl.currentRecords[habit.id];
       final isCompleted = record?.achieved ?? false;
       final color = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
-      final sectionColor = isCompleted ? darken(color, 0.34) : color;
+      final sectionColor = isCompleted ? color: lighten(color, 0.34);
 
       return PieChartSectionData(
         color: sectionColor,
@@ -110,7 +111,7 @@ class _HomePageState extends State<HomePage> {
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: darker,
+                  color: baseColor,
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
@@ -134,6 +135,8 @@ class _HomePageState extends State<HomePage> {
           .toList();
       final completedCount = records.where((r) => r?.achieved == true).length;
       final totalHabits = habits.length;
+      final themeController = Get.find<ThemeController>();
+      final isDarkMode = themeController.isDarkMode.value;
       final totalProgress = totalHabits > 0
           ? completedCount / totalHabits
           : 0.0;
@@ -190,7 +193,7 @@ class _HomePageState extends State<HomePage> {
             child: Text(
               '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+                color: Theme.of(context).primaryColorDark,
               ),
             ),
           ),
@@ -400,7 +403,14 @@ class _HomePageState extends State<HomePage> {
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
               decoration: BoxDecoration(
-                color: midShade,
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.2), // shadow color
+                    blurRadius: 6, // softness
+                    offset: const Offset(2, 4,), // position of shadow
+                  ),
+                ],
+                color: Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Row(
@@ -410,9 +420,7 @@ class _HomePageState extends State<HomePage> {
                   Container(
                     padding: EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Color(
-                        habit.colorValue ?? Colors.grey.shade400.toARGB32(),
-                      ),
+                      color: baseColor,
                       borderRadius: BorderRadius.circular(8),
                       //border: Border.all(color: Colors.grey)
                     ),
@@ -421,7 +429,7 @@ class _HomePageState extends State<HomePage> {
                         habit.iconCode ?? Icons.flag.codePoint,
                         fontFamily: 'MaterialIcons',
                       ),
-                      color: darker,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -518,29 +526,41 @@ class _HomePageState extends State<HomePage> {
                                       //   ],
                                       // ),
                                       //const SizedBox(height: 4),
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(
-                                          12,
-                                        ), // keep rounded edges
-                                        child: TweenAnimationBuilder<double>(
-                                          tween: Tween<double>(
-                                            begin: 0,
-                                            end:
-                                                effectiveProgress, // your computed progress value
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(12),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                                              blurRadius: 6, // softness
+                                              offset: const Offset(2, 4,), // position of shadow
+                                            ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ), // keep rounded edges
+                                          child: TweenAnimationBuilder<double>(
+                                            tween: Tween<double>(
+                                              begin: 0,
+                                              end:
+                                                  effectiveProgress, // your computed progress value
+                                            ),
+                                            duration: const Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            curve: Curves.easeOut,
+                                            builder: (context, value, _) =>
+                                                LinearProgressIndicator(
+                                                  value: value,
+                                                  color: baseColor,
+                                                  backgroundColor: isDarkMode? Color(0XFF303236): Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  minHeight: 10,
+                                                ),
                                           ),
-                                          duration: const Duration(
-                                            milliseconds: 300,
-                                          ),
-                                          curve: Curves.easeOut,
-                                          builder: (context, value, _) =>
-                                              LinearProgressIndicator(
-                                                value: value,
-                                                color: darker,
-                                                backgroundColor: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                minHeight: 10,
-                                              ),
                                         ),
                                       ),
 

@@ -61,7 +61,14 @@ class HabitListView extends StatelessWidget {
              // margin: EdgeInsets.symmetric(vertical: 8),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               decoration: BoxDecoration(
-                color: midShade,
+                color: Theme.of(context).scaffoldBackgroundColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.2), // shadow color
+                    blurRadius: 6, // softness
+                    offset: const Offset(2, 4,), // position of shadow
+                  ),
+                ],
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -79,7 +86,7 @@ class HabitListView extends StatelessWidget {
                         habit.iconCode ?? Icons.flag.codePoint,
                         fontFamily: 'MaterialIcons',
                       ),
-                      color: darker,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -97,9 +104,7 @@ class HabitListView extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(habit.title,
-                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                        color: Color(0xFF000000)
-                                      )),
+                                      style: Theme.of(context).textTheme.labelLarge),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
@@ -124,7 +129,7 @@ class HabitListView extends StatelessWidget {
                             ),
                             Text(
                               habitCtrl.formatReminderTime(habit.reminderTime!),
-                              style: const TextStyle(fontSize: 10, color: Color(0xFF000000)),
+                              style: const TextStyle(fontSize: 10,),
                             ),
                           ],
                         ),
@@ -132,12 +137,12 @@ class HabitListView extends StatelessWidget {
                         // If goal habit → show progress UI
                         if (habit.targetAmount != null && habit.measurement != null)
                           _buildGoalProgress(
-                            context, record, habit, darker, inputCtrl, progress,
+                            context, record, habit, baseColor, inputCtrl, progress, isDarkMode
                           )
                         else
                         // Otherwise → show "without goal" UI
                           _buildNoGoalProgress(
-                            context, record, habit, darker, progress,
+                            context, record, habit, baseColor, progress, isDarkMode
                           ),
             
                         const SizedBox(height: 5),
@@ -151,30 +156,26 @@ class HabitListView extends StatelessWidget {
                                 Text(
                                   "${record?.streakCount ?? 0} "
                                       "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Color(0xFF000000))
+                                  style: Theme.of(context).textTheme.bodySmall
                                 ),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.local_fire_department, size: 12, color: Color(0xFF000000),),
+                                const Icon(Icons.local_fire_department, size: 12,),
                                 Text("${record?.points ?? 0} pts",
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Color(0xFF000000)
-                                    )),
+                                    style: Theme.of(context).textTheme.bodySmall),
                               ],
                             ),
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today, size: 12, color: Color(0xFF000000),),
+                                const Icon(Icons.calendar_today, size: 12,),
                                 Text(
                                   habit.frequency.name[0].toUpperCase() +
                                       habit.frequency.name.substring(1),
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Color(0xFF000000)
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
                             ),
@@ -197,9 +198,10 @@ class HabitListView extends StatelessWidget {
       BuildContext context,
       record,
       Habit habit,
-      Color darker,
+      Color baseColor,
       TextEditingController inputCtrl,
       double progress,
+      bool isDarkMode
       ) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -214,15 +216,15 @@ class HabitListView extends StatelessWidget {
                     children: [
                       Text(
                         "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                        style: TextStyle(fontSize: 9, color: Color(0xFF000000))
+                        style: TextStyle(fontSize: 9,)
                         // Theme.of(context).textTheme.bodySmall?.copyWith(
                         //   color: Color(0xFF000000)
                         // ),
                       ),
                       IgnorePointer(
                         child: Checkbox(
-                          activeColor: darker,
-                          side: BorderSide(color: darker, width: 1),
+                          activeColor: baseColor,
+                          side: BorderSide(color: baseColor, width: 1),
                           value: (record?.achievedAmount ?? 0) >=
                               (habit.targetAmount ?? 0),
                           onChanged: (_) {},
@@ -231,18 +233,30 @@ class HabitListView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0, end: progress),
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                      builder: (context, value, _) => LinearProgressIndicator(
-                        value: value,
-                        color: darker,
-                        backgroundColor: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        minHeight: 10,
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                          blurRadius: 6, // softness
+                          offset: const Offset(2, 4,), // position of shadow
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: progress),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        builder: (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          color: baseColor,
+                          backgroundColor: isDarkMode? Color(0XFF303236): Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          minHeight: 10,
+                        ),
                       ),
                     ),
                   ),
@@ -258,16 +272,14 @@ class HabitListView extends StatelessWidget {
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                   builder: (context, value, _) =>
-                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.black
-                      )),
+                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium),
                 ),
                 const SizedBox(width: 4),
                 _circleButton(Icons.remove, () {
                   if (record != null) {
                     habitCtrl.decrementRecord(record, habit.targetAmount!);
                   }
-                }, darker),
+                }, baseColor),
                 const SizedBox(width: 5),
                 readOnly ? SizedBox()
                 :
@@ -281,15 +293,15 @@ class HabitListView extends StatelessWidget {
                     ),
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 8),
+                    style: TextStyle(fontSize: 8, color: baseColor),
                     decoration: InputDecoration(
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
-                        borderSide: BorderSide(color: darker),
+                        borderSide: BorderSide(color: baseColor),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(6),
-                        borderSide: BorderSide(color: darker),
+                        borderSide: BorderSide(color: baseColor),
                       ),
                     ),
                     onSubmitted: (val) {
@@ -325,7 +337,7 @@ class HabitListView extends StatelessWidget {
                       );
                     }
                   }
-                }, darker),
+                }, baseColor),
               ],
             ),
           ],
@@ -339,8 +351,9 @@ class HabitListView extends StatelessWidget {
       BuildContext context,
       record,
       Habit habit,
-      Color darker,
+      Color baseColor,
       double progress,
+      bool isDarkMode
       ) {
 
     // Progress should reflect achieved status
@@ -360,7 +373,7 @@ class HabitListView extends StatelessWidget {
                     style: Theme
                         .of(context)
                         .textTheme
-                        .bodySmall?.copyWith(color: Color(0xFF000000)),
+                        .bodySmall,
                   ),
                   // Progress bar + Done row
                   Row(
@@ -368,18 +381,30 @@ class HabitListView extends StatelessWidget {
                     children: [
                       // Progress bar (flexible to take available width)
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0, end: effectiveProgress),
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                            builder: (context, value, _) => LinearProgressIndicator(
-                              value: value,
-                              color: darker,
-                              backgroundColor: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              minHeight: 10,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                                blurRadius: 6, // softness
+                                offset: const Offset(2, 4,), // position of shadow
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: 0, end: effectiveProgress),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              builder: (context, value, _) => LinearProgressIndicator(
+                                value: value,
+                                color: baseColor,
+                                backgroundColor: isDarkMode? Color(0XFF303236): Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                minHeight: 10,
+                              ),
                             ),
                           ),
                         ),
@@ -393,18 +418,18 @@ class HabitListView extends StatelessWidget {
                           (record?.achieved ?? false)? Text("Done", style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium?.copyWith(color: Colors.black)) : Text("Not Done", style: Theme
+                              .bodyMedium) : Text("Not Done", style: Theme
                              .of(context)
                              .textTheme
-                             .bodyMedium?.copyWith(color: Colors.black)),
+                             .bodyMedium),
                           const SizedBox(width: 15,),
                           readOnly ? SizedBox()
                               :
                           Checkbox(
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, // 🔹 shrink touch padding
                             visualDensity: VisualDensity.compact, // 🔹 tighter checkbox
-                            activeColor: darker,
-                            side: BorderSide(color: darker, width: 1),
+                            activeColor: baseColor,
+                            side: BorderSide(color: baseColor, width: 1),
                             value: record?.achieved ?? false,
                             onChanged: (val) {
                               if (record != null) {

@@ -56,6 +56,7 @@ class IconPickerController extends GetxController {
 
   /// Icon colors map
   final iconColors = {
+    Icons.calendar_today.obs: Colors.redAccent,
     Icons.sports_basketball: Colors.orange,
     Icons.cake: Colors.pink,
     Icons.pets: Colors.brown,
