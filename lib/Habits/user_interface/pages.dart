@@ -4,12 +4,7 @@ import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/habits_page_old.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/habits_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/home_page_old.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/profile_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
@@ -17,7 +12,6 @@ import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
-import 'package:smart_habit_tracker/utils/images.dart';
 
 class Pages extends StatelessWidget {
   Pages({super.key});
@@ -102,31 +96,54 @@ class Pages extends StatelessWidget {
                 }),
               ),
             ),
-
-        actions: [
-          GestureDetector(
-            onTap: () {},
-            child: Padding(
-              padding: const EdgeInsets.only(right: 25),
-              child: Container(
-                padding: EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
-                child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
-              ),
-            ),
+            actions: [
+            Obx(() {
+              final habitCtrl = Get.find<HabitController>();
+              final unread = habitCtrl.unreadCount.value;
+              return Stack(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      habitCtrl.markAllAsRead();
+                      Get.toNamed(Routes.notificationsPage);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 25),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: Theme.of(context).colorScheme.onSecondaryContainer,
+                        ),
+                        child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
+                      ),
+                    ),
+                  ),
+                  if (unread > 0)
+                    Positioned(
+                      right: 20,
+                      top: 6,
+                      child: CircleAvatar(
+                        radius: 8,
+                        backgroundColor: Colors.red,
+                        child: Text(
+                          unread.toString(),
+                          style: const TextStyle(color: Colors.white, fontSize: 10),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            }),
+          ],
           ),
-        ],
-      ),
-      body: Obx(
-        () => IndexedStack(
-          index: bottomNavController.selectedIndex.value,
-          children: pages,
+          body: Obx(
+              () => IndexedStack(
+            index: bottomNavController.selectedIndex.value,
+            children: pages,
+          ),
         ),
-      ),
-      floatingActionButton: Transform.translate(
+        floatingActionButton: Transform.translate(
         offset: const Offset(0, 28), // tweak: 6–12
         child: FloatingActionButton(
           onPressed: () {
@@ -149,5 +166,8 @@ class Pages extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomBottomNavBar(),
     );
+        
+
+      
   }
 }

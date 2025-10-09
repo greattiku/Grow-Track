@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/bindings.dart';
+import 'package:smart_habit_tracker/binding.dart';
+import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/utils.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:workmanager/workmanager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +16,20 @@ void main() async {
   Get.put(ThemeController()); // Initialize ThemeController
   // Initialize Hive
   await Hive.initFlutter();
+
+
+  final notificationService = HabitsNotificationService();
+
+  // Initialize Work manager first
+  await Workmanager().initialize(
+    callbackDispatcher,
+    isInDebugMode: true,
+  );
+  
+
+  await notificationService.initialize();
+
+  Get.put<HabitsNotificationService>(notificationService, permanent: true);
 
   // Open box for storing todos as JSON maps
   await Hive.openBox('habitBox');
@@ -22,6 +39,7 @@ void main() async {
   await Hive.openBox<Map>('userBox');
   await Hive.openBox<Map>('syncBox');
   await Hive.openBox('userSettings');
+  await Hive.openBox('notificationBox');
 
   runApp(MyApp());
 }

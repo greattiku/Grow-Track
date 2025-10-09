@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
+import 'package:smart_habit_tracker/Habits/services/old_habits_notification_service.dart';
 import '../models/habit_model.dart';
 import '../repos/habit_repository.dart';
 import 'package:timezone/timezone.dart' as tz;

@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 import '../../routes/pages_route.dart';
 import '../controllers/bottom_nav_controller.dart';
@@ -32,11 +33,11 @@ class HomePage extends StatelessWidget {
     final hour = DateTime.now().hour;
 
     if (hour < 12) {
-      return 'Good morning';
+      return 'Good Morning';
     } else if (hour < 17) {
-      return 'Good afternoon';
+      return 'Good Day';
     } else {
-      return 'Good evening';
+      return 'Good Evening';
     }
   }
 
@@ -90,17 +91,21 @@ Text(
       }
       return ListView(
         children: [
-          Container(
-            padding: EdgeInsets.all(40),
-            width: double.infinity,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(30)),
-            child: Text(
-              'Streaks and Progress charts are displayed here',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
+          Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              children: [
+                Text(
+                  '${getGreeting()}, Andrew!',
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                Text('15-day streak! This is your best yet'),
+              ],
             ),
           ),
+          CalendarWidget(),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -130,9 +135,11 @@ Text(
           ),
           ...habits.map((habit) {
             final record = habitCtrl.currentRecords[habit.id];
+
             final progress = record == null
                 ? 0.0
                 : habitCtrl.progressPercent(record, habit.targetAmount ?? 0);
+            final effectiveProgress = record?.achieved == true ? 1.0 : progress;
             // final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
             //   habit.id,
             //   () => TextEditingController(
@@ -280,7 +287,7 @@ Text(
                                           tween: Tween<double>(
                                             begin: 0,
                                             end:
-                                                progress, // your computed progress value
+                                                effectiveProgress, // your computed progress value
                                           ),
                                           duration: const Duration(
                                             milliseconds: 300,
@@ -314,7 +321,7 @@ Text(
                                 TweenAnimationBuilder<double>(
                                   tween: Tween<double>(
                                     begin: 0,
-                                    end: progress * 100, // percentage
+                                    end: effectiveProgress * 100, // percentage
                                   ),
                                   duration: const Duration(
                                     milliseconds: 300,

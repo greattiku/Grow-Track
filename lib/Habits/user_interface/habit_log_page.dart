@@ -1,0 +1,725 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
+import '../../routes/pages_route.dart';
+import '../controllers/habit_controller.dart';
+import '../models/habit_model.dart';
+import 'package:intl/intl.dart';
+
+
+class HabitLogPage extends StatelessWidget {
+  final Habit habit;
+  final HabitController habitCtrl = Get.find<HabitController>();
+
+  HabitLogPage({super.key, required this.habit});
+
+  Color lighten(Color c, [double amount = .1]) {
+    final hsl = HSLColor.fromColor(c);
+    return hsl
+        .withLightness((hsl.lightness + amount).clamp(0.0, 1.0))
+        .toColor();
+  }
+
+  Color darken(Color c, [double amount = .1]) {
+    final hsl = HSLColor.fromColor(c);
+    return hsl
+        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
+        .toColor();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Determine the base color for the habit
+    final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
+    final lighter = lighten(baseColor, 0.2);
+    final darker = darken(baseColor, 0.34);
+    final midShade = Color.lerp(lighter, darker, 0.1)!;
+
+    void showDeleteConfirmationDialog(BuildContext context) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Delete Task'),
+            content: const Text(
+                'Are you sure you want to delete this habit? This action cannot be undone.'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Cancel'),
+                onPressed: () {
+                  Get.back(); // Close the dialog
+                },
+              ),
+              TextButton(
+                child: const Text('Delete'),
+                onPressed: () async {
+                  await habitCtrl.deleteHabit(habit.id);
+                  Get.toNamed(Routes
+                      .pages); // Go back to the habits page and remove all routes on top of it.
+                },
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF1F1F1),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF1F1F1),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Get.back(),
+        ),
+        title: Text(
+          habit.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (String result) {
+              switch (result) {
+                case 'edit':
+                // Implement navigation to EditHabitPage here
+                  Get.toNamed(
+                    Routes.habitForm,
+                    arguments: {'habitToEdit': habit},
+                  );
+                  break;
+                case 'duplicate':
+                //habitCtrl.duplicateHabit(habit);
+                  break;
+                case 'archive':
+                // This action does nothing for now
+                  break;
+                case 'delete':
+                  showDeleteConfirmationDialog(context);
+                  break;
+              }
+            },
+            itemBuilder: (BuildContext context) =>
+            <PopupMenuEntry<String>>[
+              const PopupMenuItem<String>(
+                value: 'edit',
+                child: Text('Edit Task'),
+              ),
+              const PopupMenuItem<String>(
+                value: 'duplicate',
+                child: Text('Duplicate Task'),
+              ),
+              const PopupMenuItem<String>(
+                value: 'archive',
+                child: Text('Archive Task'),
+              ),
+              const PopupMenuItem<String>(
+                value: 'delete',
+                child: Text('Delete Task'),
+              ),
+            ],
+          ),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Wrap the main content in an Obx to make it reactive
+              Obx(() {
+                // Get the current record for this habit, if it exists
+                final record = habitCtrl.currentRecords[habit.id];
+                return Column(
+                  children: [
+                    // Habit Details Card
+                    _buildHabitDetailsCard(context, midShade, darker, record),
+                    const SizedBox(height: 24),
+                    // Log your progress section
+                    _buildLogProgressSection(context, darker, record, midShade),
+                  ],
+                );
+              }),
+              const SizedBox(height: 24),
+              // Progress History section
+              _buildProgressHistorySection(context, darker, baseColor),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHabitDetailsCard(BuildContext context, Color cardColor,
+      Color darkerColor, record) {
+    // Mock data for Best Streak
+    //final String bestStreak = "20-Day Streak";
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildStatChip(
+                  Icons.trending_up,
+                  "${record?.streakCount ?? 0} " "Day Streak"),
+              _buildStatChip(
+                  Icons.local_fire_department, "${record?.points ?? 0} pts"),
+              _buildStatChip(
+                Icons.calendar_today,
+                "${habit.frequency.name[0].toUpperCase()}${habit.frequency.name
+                    .substring(1)} Task",)
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Icon and main text
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 15, vertical: 10),
+                decoration: BoxDecoration(
+                  color: darkerColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  IconData(
+                    habit.iconCode ?? Icons.flag.codePoint,
+                    fontFamily: 'MaterialIcons',
+                  ),
+                  color: cardColor,
+                  size: 20,
+                ),
+              ),
+              Column(
+                children: [
+                  Text(
+                    habit.title,
+                    style: Theme
+                        .of(context)
+                        .textTheme
+                        .titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    habit.description ?? '',
+                    style: Theme
+                        .of(context)
+                        .textTheme
+                        .bodyMedium,
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Habit Type:'),
+                  (habit.targetAmount != null && habit.measurement != null)
+                      ? Text('Target Goal')
+                      : Text('Action Task')
+                ],
+              )
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          const SizedBox(height: 16),
+          // Reminder and Best Streak
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildDetailRow(Icons.access_time_filled, "Reminder Time:",
+                  habitCtrl.formatReminderTime(habit.reminderTime!)),
+              _buildDetailRow(Icons.star, "Best Streak:",
+                  "${record?.streakCount ?? 0} " "-Day Streak"),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogProgressSection(BuildContext context, Color darkerColor,
+      record, Color midShade) {
+    // Determine which widget to show based on habit type
+    if (habit.targetAmount != null && habit.measurement != null) {
+      // Goal habit type
+      return _buildGoalProgressWidget(context, darkerColor, record, midShade);
+    } else {
+      // Action/No-goal habit type
+      return _buildNoGoalProgressWidget(context, darkerColor, record, midShade);
+    }
+  }
+
+  Widget _buildGoalProgressWidget(BuildContext context, Color darkerColor,
+      record, Color midShade) {
+    final inputCtrl = habitCtrl.getInputController(habit, record);
+    double progress = (record?.achievedAmount ?? 0) / (habit.targetAmount ?? 1);
+    progress = progress.clamp(0.0, 1.0); // Ensure progress is between 0 and 1
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Log your Progress",
+          style: Theme
+              .of(context)
+              .textTheme
+              .titleMedium!
+              .copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Column(
+            children: [
+              // New central widget for goal progress
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _circleButton(Icons.remove, () {
+                    if (record != null) {
+                      habitCtrl.decrementRecord(record, habit.targetAmount!);
+                    }
+                  }, darkerColor),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    height: 50,
+                    width: 100,
+                    child: TextField(
+                      controller: TextEditingController(
+                        text: inputCtrl.text =
+                            (record?.achievedAmount ?? 0).toString(),
+                      ),
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      style: Theme
+                          .of(context)
+                          .textTheme
+                          .headlineSmall!
+                          .copyWith(
+                        color: darkerColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Colors.white,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: Colors.grey, width: 2),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: darkerColor, width: 2),
+                        ),
+                      ),
+                      onSubmitted: (val) {
+                        final parsed = int.tryParse(val) ?? 0;
+                        if (record != null) {
+                          habitCtrl.setRecordAmount(
+                              record, parsed, habit.targetAmount!);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _circleButton(Icons.add, () {
+                    if (record != null) {
+                      habitCtrl.incrementRecord(record, habit.targetAmount!);
+                    }
+                  }, darkerColor),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Progress Bar
+              Column(
+                children: [
+                  Text(
+                    "${record?.achievedAmount ?? 0} / ${habit.targetAmount ??
+                        0} ${habit.measurement ?? ''}",
+                    style: Theme
+                        .of(context)
+                        .textTheme
+                        .bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: progress),
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                            builder: (context, value, _) =>
+                                LinearProgressIndicator(
+                                  value: value,
+                                  color: darkerColor,
+                                  backgroundColor: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  minHeight: 12,
+                                ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: progress * 100),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        builder: (context, value, _) =>
+                            Text("${value.round()}%", style: Theme
+                                .of(context)
+                                .textTheme
+                                .bodyMedium),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text("Nice Progress", style: Theme
+                      .of(context)
+                      .textTheme
+                      .bodySmall),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNoGoalProgressWidget(BuildContext context, Color darkerColor,
+      record, Color midShade) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Log your Progress",
+          style: Theme
+              .of(context)
+              .textTheme
+              .titleMedium!
+              .copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    color: midShade,
+                    borderRadius: BorderRadius.circular(100)
+                ),
+                padding: EdgeInsets.all(50),
+                child: GestureDetector(
+                  onTap: () {
+                    if (record != null) {
+                      habitCtrl.toggleDone(record, !(record.achieved ?? false));
+                    }
+                  },
+                  child: Container(
+                    height: 90,
+                    width: 90,
+                    decoration: BoxDecoration(
+                      color: record?.achieved ?? false ? darkerColor : midShade,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: darkerColor,
+                        width: 4,
+                      ),
+                    ),
+                    child: Icon(
+                      record?.achieved ?? false ? Icons.check : null,
+                      size: 60,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                record?.achieved ?? false
+                    ? "Habit is complete for today!"
+                    : "Tap to complete for today.",
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProgressHistorySection(BuildContext context, Color darkerColor,
+      Color baseColor) {
+    return Obx(() {
+        final monthlyRecords = habitCtrl.currentRecords.values
+            .where((r) =>
+        habitCtrl
+            .findHabit(r.habitId)
+            ?.frequency == HabitFrequency.monthly)
+            .toList();
+
+        final dailyRecords = habitCtrl.currentRecords.values
+            .where((r) =>
+        habitCtrl
+            .findHabit(r.habitId)
+            ?.frequency == HabitFrequency.daily)
+            .toList();
+
+        final weeklyRecords = habitCtrl.currentRecords.values
+            .where((r) =>
+        habitCtrl
+            .findHabit(r.habitId)
+            ?.frequency == HabitFrequency.weekly)
+            .toList();
+
+      final List<HabitRecord> records;
+      final int itemCount;
+      final int crossAxisCount;
+
+      switch (habit.frequency) {
+        case HabitFrequency.daily:
+          records = dailyRecords;
+          itemCount = 28; // Show 4 weeks for daily
+          crossAxisCount = 7;
+          break;
+        case HabitFrequency.weekly:
+          records = weeklyRecords;
+          itemCount = 12; // Show 12 weeks for weekly
+          crossAxisCount = 4;
+          break;
+        case HabitFrequency.monthly:
+          records = monthlyRecords;
+          itemCount = 12; // Show 12 months for monthly
+          crossAxisCount = 4;
+          break;
+        default:
+          records = [];
+          itemCount = 0;
+          crossAxisCount = 7;
+      }
+
+      final progress = habitCtrl.calculateProgress(dailyRecords);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Your Progress History",
+            style: Theme
+                .of(context)
+                .textTheme
+                .titleMedium!
+                .copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Overall Percentage Completion",
+                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text("${(progress * 100).toStringAsFixed(0)}%",
+                                style: Theme
+                                    .of(context)
+                                    .textTheme
+                                    .headlineSmall!
+                                    .copyWith(fontWeight: FontWeight.bold)),
+                            const SizedBox(width: 4),
+                            Text("2.3%",
+                                style: TextStyle(
+                                    fontSize: 10, color: darkerColor)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const Icon(Icons.more_vert),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildHeatmapWithLabels(context, baseColor, records,
+                    itemCount, crossAxisCount),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildHeatmapWithLabels(BuildContext context, Color baseColor, List<HabitRecord> records, int itemCount, int crossAxisCount) {
+    final List<String> weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Week labels (hidden for now, but good practice to keep the column)
+        const Column(
+          children: [
+            SizedBox(height: 20), // Align with day labels
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text("W1", style: TextStyle(fontSize: 10, color: Colors.black54)),
+            ),
+            SizedBox(height: 20),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text("W2", style: TextStyle(fontSize: 10, color: Colors.black54)),
+            ),
+            SizedBox(height: 20),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text("W3", style: TextStyle(fontSize: 10, color: Colors.black54)),
+            ),
+            SizedBox(height: 20),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text("W4", style: TextStyle(fontSize: 10, color: Colors.black54)),
+            ),
+          ],
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Day of week labels
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: weekDays.map((day) => Text(day, style: const TextStyle(fontSize: 10, color: Colors.black54))).toList(),
+              ),
+              const SizedBox(height: 8),
+              _buildHeatmapGrid(context, baseColor, records, itemCount, crossAxisCount),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeatmapGrid(BuildContext context, Color baseColor,
+      List<HabitRecord> records, int itemCount, int crossAxisCount) {
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: 1,
+        crossAxisSpacing: 4,
+        mainAxisSpacing: 4,
+      ),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        double progress = 0;
+        final recordIndex = records.length - 1 - index; // Iterate from the end
+        if (recordIndex >= 0 && recordIndex < records.length) {
+          final record = records[recordIndex];
+          if (habit.targetAmount != null && habit.measurement != null) {
+            // For goal-based habits
+            progress = (record.achievedAmount ?? 0) / (habit.targetAmount!);
+          } else {
+            // For action-based habits (completed/not completed)
+            progress = (record.achieved ?? false) ? 1.0 : 0.0;
+          }
+          progress = progress.clamp(0.0, 1.0);
+        }
+
+        final squareColor = Color.lerp(
+            Colors.grey.shade200, baseColor, progress)!;
+
+        return Container(
+          decoration: BoxDecoration(
+            color: squareColor,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        );
+      },
+    );
+  }
+
+
+  Widget _buildStatChip(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 16),
+        const SizedBox(width: 4),
+        Text(text, style: const TextStyle(fontSize: 14)),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, size: 30),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 14)),
+            Text(value,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _circleButton(IconData icon, VoidCallback onTap, Color color) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 55,
+        height: 55,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          color: Colors.grey,
+        ),
+        child: Icon(icon, size: 35, color: Colors.white),
+      ),
+    );
+  }
+}

@@ -80,7 +80,7 @@ class HabitListPage extends StatelessWidget {
                 children: [
                   Expanded(child: Text(habit.title, style: Theme.of(context).textTheme.labelMedium,)), const SizedBox(width: 10,),
                   Expanded(
-                    child: Text(habitCtrl.formatReminderTime(habit.reminderTime,),
+                    child: Text(habitCtrl.formatReminderTime(habit.reminderTime!,),
                       style: TextStyle(fontSize: 10,color: Colors.black),),
                   ),
                   Expanded(

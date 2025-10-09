@@ -13,12 +13,12 @@ class ReminderTimePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Reminders', style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSecondary
-        ),),
-        const SizedBox(height: 5,),
-        Text('Reminders help you build steady progress',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSecondary)),const SizedBox(height: 20,),
+        // Text('Reminders', style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        //     color: Theme.of(context).colorScheme.onSecondary
+        // ),),
+        // const SizedBox(height: 5,),
+        // Text('Reminders help you build steady progress',style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        //     color: Theme.of(context).colorScheme.onSecondary)),const SizedBox(height: 20,),
         Text('Pick the best time to get reminded', style: Theme.of(context).textTheme.labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSecondary
         ),),

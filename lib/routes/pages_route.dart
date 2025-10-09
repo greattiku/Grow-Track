@@ -15,7 +15,9 @@ import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
 import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habit_log_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_preselection_page.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/notification_page.dart';
 import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
@@ -55,6 +57,8 @@ abstract class Routes {
   static const logOut= '/logout';
   static const habitPreselection = '/habitPreselection';
   static const profileDetails = '/profileDetails';
+  static const habitLog = '/habitLog';
+  static const notificationsPage = '/notificationsPage';
 }
 
 class AppPages {
@@ -80,6 +84,21 @@ class AppPages {
       name: Routes.achievement,
       page: () => AchievementsScreen(),
     ),
+    GetPage(
+      name: Routes.habitLog,
+      page: () => HabitLogPage(habit: Get.arguments),
+      binding: AppBindings(),
+    ),
+    GetPage(
+      name: Routes.notificationsPage,
+      page: () => NotificationPage(),
+      binding: AppBindings(),
+    ),
+    // GetPage(
+    //   name: Routes.home,
+    //   page: () => homePage(),
+    //   binding: AppBindings(), // Bindings are defined per route
+    // ),
     GetPage(
       name: Routes.signUp,
       page: () => SignUpScreen(),

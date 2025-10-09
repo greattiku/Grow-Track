@@ -118,7 +118,7 @@ class HabitsPageOld extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            habitCtrl.formatReminderTime(habit.reminderTime),
+                            habitCtrl.formatReminderTime(habit.reminderTime!),
                             style: TextStyle(fontSize: 10, color: Colors.black),
                           ),
                         ],

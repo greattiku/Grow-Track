@@ -7,21 +7,33 @@ import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
-//import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
+import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
+import 'package:uuid/uuid.dart';
+import '../models/app_notification.dart';
 import '../models/habit_log.dart';
 import '../models/habit_model.dart';
 import '../repos/habit_repository.dart';
+import '../services/habits_notification_service.dart';
 
 
-class HabitController extends GetxController {
+class HabitController extends GetxController with WidgetsBindingObserver {
   final HabitRepository repo;
-  //final HabitsNotificationService notificationService;
+  final HabitsNotificationService notificationService;
+  final NotificationRepository notificationRepository;
 
-  HabitController(this.repo); //this.notificationService);
+  HabitController(this.repo, this.notificationService, this.notificationRepository); //this.notificationService);
+
+  var unreadCount = 0.obs;
+  var notifications = <AppNotification>[].obs;
+
+  Timer? _pollTimer;
 
   final _debounceTimers = <String, Timer>{};
 
   final trackWithGoal = false.obs;
+  final enableStartDate = false.obs;
+  final enableEndDate = false.obs;
+  final enableReminder = false.obs;
 
   // Form controllers
   final titleCtrl = TextEditingController();
@@ -53,6 +65,8 @@ class HabitController extends GetxController {
     DateTime(0, 1, 1, 12, 0),  // 12:00 PM
     DateTime(0, 1, 1, 18, 0),  // 06:00 PM
   ];
+
+  final DateTime defaultTime = DateTime(0, 1, 1, 8, 0); //8:00 AM
 
   final pickedDefault = Rxn<DateTime>(); // stores user-picked default time
   final customTime = Rxn<DateTime>();    // stores custom time
@@ -113,10 +127,79 @@ class HabitController extends GetxController {
   }
 
   @override
-  void onInit() {
+  void onInit() async{
     super.onInit();
     loadHabits();
     loadRecords();
+    WidgetsBinding.instance.addObserver(this);
+    loadNotifications();
+
+    // start short polling while app is foregrounded
+    _startPolling();
+  }
+
+  @override
+  void onClose() {
+    _stopPolling();
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
+  }
+  // App lifecycle listener: refresh on resume
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      loadNotifications();
+      _startPolling(); // ensure polling running
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _stopPolling();
+    }
+  }
+  void _startPolling() {
+    _pollTimer?.cancel();
+    // Poll every 3 seconds (demo-friendly). Increase if you prefer less frequent IO.
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => loadNotifications());
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  // Future<void> loadReminders() async {
+  //   final reminders = await notificationService.fetchReminders();
+  //   print("📌 Reminders from server: $reminders");
+  // }
+
+  Future<void> loadNotifications() async {
+    // read from repo (reads from the Hive box)
+    final all = notificationRepository.getAllNotifications();
+    // reverse so newest first if you want
+    notifications.assignAll(all.reversed.toList());
+    unreadCount.value = notifications.where((n) => !n.read).length;
+  }
+  // Future<void> refreshNotifications() async {
+  //   await loadNotifications(); // 👈 call this after background save
+  // }
+
+  Future<void> markAsRead(AppNotification n) async {
+    await notificationRepository.markAsRead(n.id);
+    await loadNotifications();
+  }
+  Future<void> deleteNotification(String id) async {
+    await notificationRepository.deleteNotification(id);
+    notifications.removeWhere((n) => n.id == id);
+    unreadCount.value = notifications.where((n) => !n.read).length;
+  }
+  Future<void> markAllAsRead() async {
+    await notificationRepository.markAllAsRead();
+    await loadNotifications();
+  }
+
+  Future<void> clearAll() async {
+    await notificationRepository.clearAll();
+    notifications.clear();
+    unreadCount.value = 0;
   }
 
   Future<void> loadRecords() async{
@@ -202,9 +285,19 @@ class HabitController extends GetxController {
     }
     // measurementError.value = measurementCtrl.text.trim().isEmpty ? "Measurement unit is required" : null;
     // targetError.value = targetCtrl.text.trim().isEmpty ? "Target amount is required" : null;
-    startDateError.value = startDate.value == null ? "Start date is required" : null;
-    endDateError.value = endDate.value == null ? "End date is required" : null;
-    reminderTimeError.value = (pickedDefault.value == null && customTime.value == null) ? "Reminder time is required" : null;
+    // startDateError.value = startDate.value == null ? "Start date is required" : null;
+    // endDateError.value = endDate.value == null ? "End date is required" : null;
+    // reminderTimeError.value = (pickedDefault.value == null && customTime.value == null) ? "Reminder time is required" : null;
+
+
+    // ✅ Only validate if switch is ON
+    startDateError.value = enableStartDate.value && startDate.value == null ? "Start date is required" : null;
+    endDateError.value   = enableEndDate.value && endDate.value == null ? "End date is required" : null;
+    reminderTimeError.value = enableReminder.value &&
+        pickedDefault.value == null &&
+        customTime.value == null
+        ? "Reminder time is required"
+        : null;
 
     // Frequency is a reactive enum; you can validate if weekly/monthly selections exist
     if (frequency.value == HabitFrequency.weekly && selectedWeekly.isEmpty) {
@@ -260,17 +353,32 @@ class HabitController extends GetxController {
       targetAmount: trackWithGoal.value ? int.parse(targetCtrl.text.trim()) : null,
       // measurement: measurementCtrl.text.trim(),
       // targetAmount: int.parse(targetCtrl.text.trim()),
-      startDate: startDate.value ?? DateTime.now(),
-      endDate: endDate.value,
-      reminderTime: pickedDefault.value ??
-          customTime.value ??
-          defaultOptions.first, // stored as DateTime
+      hasStartDate: enableStartDate.value,
+      hasEndDate: enableEndDate.value,
+      hasReminder: enableReminder.value,
+      startDate: enableStartDate.value ? (startDate.value ?? DateTime.now()) : DateTime.now(),
+      endDate: enableEndDate.value ? endDate.value : null,
+      reminderTime: enableReminder.value
+          ? (pickedDefault.value ?? customTime.value ?? defaultTime)
+          : defaultTime,
+      // startDate: startDate.value ?? DateTime.now(),
+      // endDate: endDate.value,
+      // reminderTime: pickedDefault.value ??
+      //     customTime.value ??
+      //     defaultTime, // stored as DateTime
       reminderMessage: reminderMessageCtrl.text.trim().isEmpty? null: reminderMessageCtrl.text.trim(),
       weekDays: weekDays,
       monthlyDay: monthlyDay,
     );
 
     await repo.addHabit(habit);
+
+    await notificationService.scheduleHabitReminder(habit);
+
+    // await notificationService.scheduleHabitReminder(
+    //   habitId: habit.id,
+    //   habitName: habit.title,
+    // );
 
     // schedule local notification (still useful while backend push not ready)
     // Schedule notification if reminderTime is set
@@ -284,10 +392,13 @@ class HabitController extends GetxController {
     currentRecords[habit.id] = newRecord;
     final box = await Hive.openBox('habitBox');
     final box2 = await Hive.openBox('habitRecordBox');
+    final box3 = await Hive.openBox('notificationBox');
     print("📦 Hive habits count: ${box.length}");
     print("📦 Hive habits: ${box.values.toList()}");
     print("📦 Hive habits count: ${box2.length}");
     print("📦 Hive habits: ${box2.values.toList()}");
+    print("📦 Hive habits count: ${box3.length}");
+    print("📦 Hive habits: ${box3.values.toList()}");
   }
 
   /// Clear all form fields and reset to default values
@@ -355,6 +466,11 @@ class HabitController extends GetxController {
     pickedDefault.value = null;
     customTime.value = null;
 
+    // reset switches
+    enableStartDate.value = false;
+    enableEndDate.value = false;
+    enableReminder.value = false;
+
     // ✅ Reset "track with goal" only if it was enabled
     if (trackWithGoal.value) {
       trackWithGoal.value = false;
@@ -408,19 +524,61 @@ class HabitController extends GetxController {
       selectedMonthlyDay.value = habit.monthlyDay;
     }
 
-    startDate.value = habit.startDate;
-    endDate.value = habit.endDate;
+    //startDate.value = habit.startDate;
+
+    // -------- Start date switch + value --------
+    // Prefer explicit flag on the Habit model if present (hasStartDate), otherwise fallback:
+    if ((habit as dynamic).hasStartDate is bool) {
+      enableStartDate.value = (habit as dynamic).hasStartDate as bool;
+      startDate.value = enableStartDate.value ? habit.startDate : null;
+    } else {
+      // fallback: treat startDate as enabled if habit.startDate is non-null
+      enableStartDate.value = habit.startDate != null;
+      startDate.value = habit.startDate;
+    }
+
+    //endDate.value = habit.endDate;
+
+    // -------- End date switch + value --------
+    if ((habit as dynamic).hasEndDate is bool) {
+      enableEndDate.value = (habit as dynamic).hasEndDate as bool;
+      endDate.value = enableEndDate.value ? habit.endDate : null;
+    } else {
+      enableEndDate.value = habit.endDate != null;
+      endDate.value = habit.endDate;
+    }
 
     // Reminder time
-    if (defaultOptions.any((d) =>
-    d.hour == habit.reminderTime.hour &&
-        d.minute == habit.reminderTime.minute)) {
-      pickedDefault.value = habit.reminderTime;
+    // if (defaultOptions.any((d) =>
+    // d.hour == habit.reminderTime.hour &&
+    //     d.minute == habit.reminderTime.minute)) {
+    //   pickedDefault.value = habit.reminderTime;
+    //   customTime.value = null;
+    // } else {
+    //   customTime.value = habit.reminderTime;
+    //   pickedDefault.value = null;
+    // }
+
+    // -------- Reminder switch + value --------
+    if ((habit as dynamic).hasReminder is bool) {
+      enableReminder.value = (habit as dynamic).hasReminder as bool;
+    } else {
+      // If reminderTime equals the default fallback (8:00 AM) we assume it wasn't intentionally set
+      final r = habit.reminderTime;
+      enableReminder.value = r != null &&
+          !(r.hour == defaultTime.hour && r.minute == defaultTime.minute);
+    }
+
+    // Populate pickedDefault/customTime as before (so ReminderTimePicker shows the correct control)
+    final rTime = habit.reminderTime;
+    if (rTime != null && defaultOptions.any((d) => d.hour == rTime.hour && d.minute == rTime.minute)) {
+      pickedDefault.value = rTime;
       customTime.value = null;
     } else {
-      customTime.value = habit.reminderTime;
+      customTime.value = rTime;
       pickedDefault.value = null;
     }
+
 
     final iconCtrl = Get.find<IconPickerController>();
     final colorCtrl = Get.find<ColorPickerController>();
@@ -454,9 +612,18 @@ class HabitController extends GetxController {
       targetAmount: trackWithGoal.value ? int.tryParse(targetCtrl.text.trim()) : null,
       // measurement: measurementCtrl.text.trim(),
       // targetAmount: int.parse(targetCtrl.text.trim()),
-      startDate: startDate.value ?? habit.startDate,
-      endDate: endDate.value ?? habit.endDate,
-      reminderTime: pickedDefault.value ?? customTime.value ?? habit.reminderTime,
+      hasStartDate: enableStartDate.value,
+      hasEndDate: enableEndDate.value,
+      hasReminder: enableReminder.value,
+      startDate: enableStartDate.value ? (startDate.value ?? DateTime.now()) : DateTime.now(),
+      endDate: enableEndDate.value ? endDate.value : null,
+      reminderTime: enableReminder.value
+          ? (pickedDefault.value ?? customTime.value ?? defaultTime)
+          : defaultTime,
+
+      // startDate: startDate.value ?? DateTime.now(),
+      // endDate: endDate.value ?? habit.endDate,
+      // reminderTime: pickedDefault.value ?? customTime.value ?? habit.reminderTime,
       reminderMessage: reminderMessageCtrl.text.trim().isEmpty
           ? null
           : reminderMessageCtrl.text.trim(),
@@ -466,6 +633,19 @@ class HabitController extends GetxController {
 
     // Persist updated habit in repository
     await repo.updateHabit(updatedHabit); // <-- make sure your repo has an updateHabit method
+
+    await notificationService.scheduleHabitReminder(habit);
+
+    // await notificationService.scheduleHabitReminder(
+    //   habitId: habit.id,
+    //   title: habit.title,
+    //   body: "Don't forget your habit!",
+    //   repeatType: RepeatType.weekly,
+    //   weekdays: [1, 3, 5], // example Mon, Wed, Fri
+    //   reminderTime: habit.reminderTime,
+    //   startDate: habit.startDate,
+    //   endDate: habit.endDate,
+    // );
 
     // Update reactive list
     final index = habits.indexWhere((h) => h.id == habit.id);
@@ -480,15 +660,55 @@ class HabitController extends GetxController {
       currentRecords.refresh();
     }
 
+    // await notificationService.cancelHabitReminder(habit.id);
+    // await notificationService.scheduleHabitReminder(
+    //   habitId: habit.id,
+    //   habitName: habit.title,
+    // );
+
     // Optionally, reschedule notifications if reminder time changed
     // await notificationService.scheduleHabitReminder(updatedHabit);
   }
 
 
   /// Compute periodStart for the habit based on its frequency (simple, robust rules).
+  // DateTime _computePeriodStart(Habit habit, DateTime now) {
+  //   // Extract hour/minute directly from the saved reminderTime
+  //   final reminder = habit.reminderTime;
+  //   final hour = reminder.hour;
+  //   final minute = reminder.minute;
+  //
+  //   if (habit.frequency == HabitFrequency.daily) {
+  //     return DateTime(now.year, now.month, now.day, hour, minute);
+  //   }
+  //
+  //   if (habit.frequency == HabitFrequency.weekly && habit.weekDays != null) {
+  //     // For weekly, pick the *next* occurrence of any selected weekday
+  //     // (If user picked multiple, you may need the soonest upcoming one)
+  //     final weekday = habit.weekDays!.first; // you can change logic to loop
+  //     int diff = weekday - now.weekday;
+  //     if (diff < 0) diff += 7;
+  //     final targetDay = now.add(Duration(days: diff));
+  //     return DateTime(targetDay.year, targetDay.month, targetDay.day, hour, minute);
+  //   }
+  //
+  //   if (habit.frequency == HabitFrequency.monthly && habit.monthlyDay != null) {
+  //     final day = habit.monthlyDay!;
+  //     final targetDay = DateTime(now.year, now.month, day, hour, minute);
+  //     if (targetDay.isBefore(now)) {
+  //       final nextMonth = DateTime(now.year, now.month + 1, day, hour, minute);
+  //       return nextMonth;
+  //     }
+  //     return targetDay;
+  //   }
+  //
+  //   // fallback
+  //   return now;
+  // }
+
   DateTime _computePeriodStart(Habit habit, DateTime now) {
-    // Extract hour/minute directly from the saved reminderTime
-    final reminder = habit.reminderTime;
+    // ✅ Use reminder time if available, else fallback to 8:00 AM
+    final reminder = habit.reminderTime?? defaultTime;
     final hour = reminder.hour;
     final minute = reminder.minute;
 
@@ -496,28 +716,62 @@ class HabitController extends GetxController {
       return DateTime(now.year, now.month, now.day, hour, minute);
     }
 
-    if (habit.frequency == HabitFrequency.weekly && habit.weekDays != null) {
-      // For weekly, pick the *next* occurrence of any selected weekday
-      // (If user picked multiple, you may need the soonest upcoming one)
-      final weekday = habit.weekDays!.first; // you can change logic to loop
-      int diff = weekday - now.weekday;
-      if (diff < 0) diff += 7;
-      final targetDay = now.add(Duration(days: diff));
-      return DateTime(targetDay.year, targetDay.month, targetDay.day, hour, minute);
+    if (habit.frequency == HabitFrequency.weekly && habit.weekDays != null && habit.weekDays!.isNotEmpty) {
+      DateTime? soonest;
+
+      for (var weekday in habit.weekDays!) {
+        int diff = weekday - now.weekday;
+        if (diff < 0) diff += 7; // push to next week if already passed
+
+        final candidate = now.add(Duration(days: diff));
+        final candidateDate = DateTime(candidate.year, candidate.month, candidate.day, hour, minute);
+
+        // ⏩ If today is selected but the reminder time is already in the past → move to next week
+        if (diff == 0 && candidateDate.isBefore(now)) {
+          final nextWeek = candidate.add(const Duration(days: 7));
+          final nextWeekDate = DateTime(nextWeek.year, nextWeek.month, nextWeek.day, hour, minute);
+          if (soonest == null || nextWeekDate.isBefore(soonest)) {
+            soonest = nextWeekDate;
+          }
+        } else {
+          if (soonest == null || candidateDate.isBefore(soonest)) {
+            soonest = candidateDate;
+          }
+        }
+      }
+
+      return soonest!;
     }
 
     if (habit.frequency == HabitFrequency.monthly && habit.monthlyDay != null) {
       final day = habit.monthlyDay!;
-      final targetDay = DateTime(now.year, now.month, day, hour, minute);
-      if (targetDay.isBefore(now)) {
-        final nextMonth = DateTime(now.year, now.month + 1, day, hour, minute);
-        return nextMonth;
+
+      // ✅ Helper: get the last valid day of a month
+      int lastDayOfMonth(int year, int month) {
+        final beginningNextMonth = (month == 12)
+            ? DateTime(year + 1, 1, 1)
+            : DateTime(year, month + 1, 1);
+        return beginningNextMonth.subtract(const Duration(days: 1)).day;
       }
+
+      // Clamp chosen day to the last valid day of this month
+      final thisMonthDay = day.clamp(1, lastDayOfMonth(now.year, now.month));
+      var targetDay = DateTime(now.year, now.month, thisMonthDay, hour, minute);
+
+      if (targetDay.isBefore(now)) {
+        // If already past, compute next month
+        final nextMonth = (now.month == 12)
+            ? DateTime(now.year + 1, 1, 1)
+            : DateTime(now.year, now.month + 1, 1);
+        final nextMonthDay = day.clamp(1, lastDayOfMonth(nextMonth.year, nextMonth.month));
+        targetDay = DateTime(nextMonth.year, nextMonth.month, nextMonthDay, hour, minute);
+      }
+
       return targetDay;
     }
 
-    // fallback
-    return now;
+    // fallback if no valid frequency
+    return DateTime(now.year, now.month, now.day, hour, minute);
   }
 
   /// Return existing record for the current period or create one if none exists.
@@ -544,6 +798,20 @@ class HabitController extends GetxController {
     repo.upsertRecord(newRecord);
     return newRecord;
   }
+  HabitRecord? getLatestRecord(String habitId) {
+    // 1. Check the currentRecords cache first
+    final current = currentRecords[habitId];
+    if (current != null) return current;
+
+    // 2. Otherwise, pull from repo
+    final records = repo.recordsForHabit(habitId);
+    if (records.isEmpty) return null;
+
+    // Sort by periodStart descending
+    records.sort((a, b) => b.periodStart.compareTo(a.periodStart));
+    return records.first;
+  }
+
 
   /// Helper to create and persist a new record for habit at a given moment.
   Future<HabitRecord> createNewRecordForHabit(Habit h, DateTime when) async {
@@ -617,6 +885,17 @@ class HabitController extends GetxController {
     currentRecords.refresh();
   }
 
+  // In your HabitController class...
+  // void duplicateHabit(Habit originalHabit) {
+  //   // Create a new Habit object from the original, but with a new unique ID.
+  //   final newHabit = originalHabit.copyWith(
+  //     id: Uuid().v4(), // Generate a new unique ID
+  //     title: '${originalHabit.title} (Copy)',
+  //   );
+  //   habits.add(newHabit);
+  //   _saveHabit(newHabit); // Assuming you have a function to save to the database
+  // }
+
 
   /// Replace the record's achievedAmount with [value] (used by the tiny input box).
   /// Value is clamped between 0 and target.
@@ -671,29 +950,29 @@ class HabitController extends GetxController {
   }
 
   /// Returns progress history for a given frequency (daily/weekly/monthly)
-  Map<String, List<double>> getProgressHistory(HabitFrequency frequency) {
-    final habitsForFreq = habits.where((h) => h.frequency == frequency).toList();
-
-    final Map<String, List<double>> data = {};
-
-    for (var habit in habitsForFreq) {
-      // All records of this habit, sorted by start date
-      final records = currentRecords.values
-          .where((r) => r.habitId == habit.id)
-          .toList()
-        ..sort((a, b) => a.periodStart.compareTo(b.periodStart));
-
-      // Convert each record into a percentage
-      final List<double> percentages = records.map((r) {
-        final progress = (r.achievedAmount / (habit.targetAmount ?? 1)) * 100;
-        return progress.clamp(0, 100).toDouble(); //cast to double
-      }).toList();
-
-      data[habit.title] = percentages;
-    }
-
-    return data;
-  }
+  // Map<String, List<double>> getProgressHistory(HabitFrequency frequency) {
+  //   final habitsForFreq = habits.where((h) => h.frequency == frequency).toList();
+  //
+  //   final Map<String, List<double>> data = {};
+  //
+  //   for (var habit in habitsForFreq) {
+  //     // All records of this habit, sorted by start date
+  //     final records = currentRecords.values
+  //         .where((r) => r.habitId == habit.id)
+  //         .toList()
+  //       ..sort((a, b) => a.periodStart.compareTo(b.periodStart));
+  //
+  //     // Convert each record into a percentage
+  //     final List<double> percentages = records.map((r) {
+  //       final progress = (r.achievedAmount / (habit.targetAmount ?? 1)) * 100;
+  //       return progress.clamp(0, 100).toDouble(); //cast to double
+  //     }).toList();
+  //
+  //     data[habit.title] = percentages;
+  //   }
+  //
+  //   return data;
+  // }
 
   // double getTabCompletion(HabitFrequency frequency) {
   //   // Get all records for habits of this frequency
@@ -791,6 +1070,7 @@ Future<void> deleteHabit(String habitId) async {
     currentRecords.remove(habitId);
     inputTargetAmountCtrl[habitId]?.dispose();
     inputTargetAmountCtrl.remove(habitId);
+    await notificationService.cancelHabitReminder(habitId);
     // also remove from habits list etc
   } catch (e) {
     debugPrint("Error deleting habit $habitId: $e");
