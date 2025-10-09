@@ -365,7 +365,7 @@ void showAchievementOverlay() async {
       message: '', //'You earned coins for staying consistent!',
       animatedSvg: AppImages.pngloginBagde, // main badge animates
       secondarySvg: AppImages.pngGoldCoin, // appears later
-      points: 100,
+      points: 50,
     ),
     barrierDismissible: false,
   );

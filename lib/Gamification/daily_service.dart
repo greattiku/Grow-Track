@@ -1,7 +1,7 @@
 import 'package:smart_habit_tracker/Gamification/daily_claim.dart';
 
 class DailyClaimService {
-  static const int rewardPerDay = 100;
+  static const int rewardPerDay = 50;
 
   /// Input: previous DailyClaim (or null)
   /// Output: new DailyClaim

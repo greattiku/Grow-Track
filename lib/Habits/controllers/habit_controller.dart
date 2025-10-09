@@ -1505,7 +1505,7 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
     }
 
     // 🎯 Calculate points (10 × streak length)
-    record.points = 10 * record.streakCount;
+    record.points = 100 * record.streakCount;
 
     await repo.upsertRecord(record);
     currentRecords[record.habitId] = record;
