@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -8,6 +9,7 @@ import 'package:smart_habit_tracker/utils/images.dart';
 import '../../routes/pages_route.dart';
 import '../controllers/bottom_nav_controller.dart';
 import '../controllers/habit_controller.dart';
+import '../models/habit_model.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
@@ -46,12 +48,70 @@ class HomePage extends StatelessWidget {
   return fullName.split(" ").first; // take only the first word
 }
 
+  /// Builds the sections for the pie chart.
+  List<PieChartSectionData> _buildPieChartSections(List<Habit> habits) {
+    if (habits.isEmpty) {
+      return [];
+    }
+    return habits.map((habit) {
+      final record = habitCtrl.currentRecords[habit.id];
+      final isCompleted = record?.achieved ?? false;
+      final color = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
+      final sectionColor = isCompleted ? darken(color, 0.34) : color;
+
+      return PieChartSectionData(
+        color: sectionColor,
+        value: 1, // Each habit gets a slice of equal size
+        title: '',
+        radius: 12,
+        showTitle: false,
+      );
+    }).toList();
+  }
+
+  /// Builds the legend for the pie chart.
+  Widget _buildLegend(List<Habit> habits) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: habits.map((habit) {
+        final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32(),);
+        final darker = darken(baseColor, 0.34);
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4.0),
+          child: Row(
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: darker,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(habit.title, style: const TextStyle(fontSize: 16)),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final habits = habitCtrl.habits.take(2).toList(); // first 2 only
+      // final habits = habitCtrl.habits.take(2).toList(); // first 2 only
 final user = Get.find<AuthController>().userDetails.value;
+      final habits = habitCtrl.habits.take(3).toList(); // first 2 only
+      final records = habits
+          .map((h) => habitCtrl.currentRecords[h.id])
+          .toList();
+      final completedCount = records.where((r) => r?.achieved == true).length;
+      final totalHabits = habits.length;
+      final totalProgress = totalHabits > 0
+          ? completedCount / totalHabits
+          : 0.0;
+
       if (habitCtrl.habits.isEmpty) {
         return Padding(
           padding: EdgeInsets.all(15),
@@ -107,6 +167,118 @@ Text(
           ),
           CalendarWidget(),
           const SizedBox(height: 12),
+          // New row for Habit Insight and Point Balance
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Habit Insight Button
+                GestureDetector(
+                  onTap: (){
+                    final navCtrl = Get.find<BottomNavController>();
+                    navCtrl.changePage(1); //switch to ProgressPage index
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bar_chart, color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 3),
+                        Text(
+                          'Habit Insight',
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5,),
+                // Point Balance
+                Row(
+                  children: [
+                    Text(
+                      'Point Balance:',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Row(
+                      children: [
+                        // Using a text span for the coin icon
+                        Text(
+                          '💰',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '5000',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20,),
+          // Pie Chart and Legend
+          if (habits.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: _buildLegend(habits)),
+                  SizedBox(
+                    width: 150,
+                    height: 150,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        PieChart(
+                          PieChartData(
+                            centerSpaceRadius: 75,
+                            sectionsSpace: 20,
+                            startDegreeOffset: -90,
+                            sections: _buildPieChartSections(habits),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 40),
+                          decoration: BoxDecoration(
+                            color: Color(0xFF6888E5),
+                            borderRadius: BorderRadius.circular(80),
+                          ),
+                          // Percentage Text
+                          child: Text(
+                            "${(totalProgress * 100).toStringAsFixed(0)}%",
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 15,),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -126,7 +298,7 @@ Text(
                   child: Text(
                     "See More",
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -229,11 +401,9 @@ Text(
                               ),
                             ),
                             Text(
-                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement?? ''}",
-                                   style: Theme.of(
-                                       context,
-                                     ).textTheme.bodyMedium,
-                                  ),
+                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}",
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
                           ],
                         ),
                         //const SizedBox(height: 6),
@@ -323,9 +493,7 @@ Text(
                                     begin: 0,
                                     end: effectiveProgress * 100, // percentage
                                   ),
-                                  duration: const Duration(
-                                    milliseconds: 300,
-                                  ),
+                                  duration: const Duration(milliseconds: 300),
                                   curve: Curves.easeOut,
                                   builder: (context, value, _) => Text(
                                     "${value.round()}%",

@@ -24,7 +24,12 @@ class Pages extends StatelessWidget {
   ];
 
   /// Titles for each page
-  final List<String> titles = ["Home", "Progress", "Habits", "Profile"];
+  final List<String> titles = [
+    "",
+    "Progress",
+    "Habits",
+    "Profile",
+  ];
 
   @override
   Widget build(BuildContext context) {

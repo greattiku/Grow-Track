@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
 import '../controllers/habit_controller.dart';
 import '../models/habit_model.dart';
 import 'habits_list_view.dart';
@@ -168,13 +169,15 @@ class _ProgressPageState extends State<ProgressPage> {
   /// ---------------- Daily Tab ----------------
   Widget _buildDailyTab(BuildContext context) {
     return Obx(() {
+      final dailyHabits = habitCtrl.dailyHabits;
       final dailyRecords = habitCtrl.currentRecords.values
           .where((r) =>
       habitCtrl
           .findHabit(r.habitId)
           ?.frequency == HabitFrequency.daily)
           .toList();
-      final progress = habitCtrl.calculateProgress(dailyRecords);
+      final progress = dailyRecords.isNotEmpty ? dailyRecords.where((r) => r.achieved == true).length / dailyRecords.length : 0.0;
+      //final progress = habitCtrl.calculateProgress(dailyRecords);
       return Column(
         children: [
           const SizedBox(height: 12),
@@ -250,32 +253,39 @@ class _ProgressPageState extends State<ProgressPage> {
               ],
             ),
           ),
-
-
+          const SizedBox(height: 20,),
           // Circular progress
           SizedBox(
             height: 200,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CircularProgressIndicator(
-                  value: progress,
-                  strokeWidth: 100,
-                  backgroundColor: Colors.grey.shade200,
-                  color: Theme
-                      .of(context)
-                      .colorScheme
-                      .primary,
+                PieChart(
+                  PieChartData(
+                    centerSpaceRadius: 80,
+                    sectionsSpace: 20,
+                    startDegreeOffset: -90,
+                    sections: _buildDailyPieChartData(dailyHabits, dailyRecords),
+                  ),
                 ),
-                Text("${(progress * 100).toStringAsFixed(0)}%",
-                    style: Theme
-                        .of(context)
-                        .textTheme
-                        .headlineMedium),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
+                  decoration: BoxDecoration(
+                    color: Color(0xFF6888E5),
+                    borderRadius: BorderRadius.circular(80),
+                  ),
+                  // Percentage Text
+                  child: Text(
+                    "${(progress * 100).toStringAsFixed(0)}%",
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ],
-            ),
+            )
           ),
-
           const SizedBox(height: 20),
           Expanded(
             child: Obx(() =>
@@ -288,6 +298,70 @@ class _ProgressPageState extends State<ProgressPage> {
       );
     });
   }
+  List<PieChartSectionData> _buildDailyPieChartData(List<Habit> habits, List<HabitRecord> records) {
+    if (habits.isEmpty) {
+      return [
+        PieChartSectionData(
+          color: Colors.grey.shade200,
+          value: 100,
+          title: '',
+          radius: 100,
+          showTitle: false,
+        ),
+      ];
+    }
+
+    double totalHabits = habits.length.toDouble();
+    double completedHabits = 0;
+
+    final sections = <PieChartSectionData>[];
+
+    for (var habit in habits) {
+      final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
+      final darker = darken(baseColor, 0.34);
+      final record = records.firstWhereOrNull((r) => r.habitId == habit.id);
+      final isCompleted = record?.achieved ?? false;
+
+      if (isCompleted) {
+        completedHabits++;
+        sections.add(
+          PieChartSectionData(
+            color: darker,
+            value: 1,
+            title: '',
+            radius: 15,
+            showTitle: false,
+          ),
+        );
+      } else {
+        sections.add(
+          PieChartSectionData(
+            color: baseColor,
+            value: 1,
+            title: '',
+            radius: 15,
+            showTitle: false,
+          ),
+        );
+      }
+    }
+
+    // Calculate uncompleted portion to fill the circle
+    final uncompletedValue = totalHabits - completedHabits;
+    if (uncompletedValue > 0) {
+      // Add a single gray section for all uncompleted habits
+      sections.insert(0, PieChartSectionData(
+        color: Theme.of(context).colorScheme.primary,
+        value: uncompletedValue,
+        title: '',
+        radius: 15,
+        showTitle: false,
+      ));
+    }
+
+    return sections;
+  }
+
 
   /// ---------------- Weekly Tab ----------------
   Widget _buildWeeklyTab(BuildContext context) {
@@ -672,3 +746,24 @@ class _ProgressPageState extends State<ProgressPage> {
     });
   }
 }
+
+
+// Stack(
+// alignment: Alignment.center,
+// children: [
+// CircularProgressIndicator(
+// value: progress,
+// strokeWidth: 100,
+// backgroundColor: Colors.grey.shade200,
+// color: Theme
+//     .of(context)
+//     .colorScheme
+//     .primary,
+// ),
+// Text("${(progress * 100).toStringAsFixed(0)}%",
+// style: Theme
+//     .of(context)
+//     .textTheme
+//     .headlineMedium),
+// ],
+// ),

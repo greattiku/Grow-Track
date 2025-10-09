@@ -68,10 +68,10 @@ class CalendarWidget extends StatelessWidget {
                 return Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12.0),
-                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
                       color: isToday ? Theme.of(context).colorScheme.primary : Colors.transparent,
-                      borderRadius: BorderRadius.circular(50),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

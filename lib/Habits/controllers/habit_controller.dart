@@ -16,7 +16,7 @@ import '../repos/habit_repository.dart';
 import '../services/habits_notification_service.dart';
 
 
-class HabitController extends GetxController with WidgetsBindingObserver {
+class HabitController extends GetxController {
   final HabitRepository repo;
   final HabitsNotificationService notificationService;
   final NotificationRepository notificationRepository;
@@ -131,40 +131,40 @@ class HabitController extends GetxController with WidgetsBindingObserver {
     super.onInit();
     loadHabits();
     loadRecords();
-    WidgetsBinding.instance.addObserver(this);
+    //WidgetsBinding.instance.addObserver(this);
     loadNotifications();
 
     // start short polling while app is foregrounded
-    _startPolling();
+    // _startPolling();
   }
 
-  @override
-  void onClose() {
-    _stopPolling();
-    WidgetsBinding.instance.removeObserver(this);
-    super.onClose();
-  }
+  // @override
+  // void onClose() {
+  //   _stopPolling();
+  //   WidgetsBinding.instance.removeObserver(this);
+  //   super.onClose();
+  // }
   // App lifecycle listener: refresh on resume
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      loadNotifications();
-      _startPolling(); // ensure polling running
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      _stopPolling();
-    }
-  }
-  void _startPolling() {
-    _pollTimer?.cancel();
-    // Poll every 3 seconds (demo-friendly). Increase if you prefer less frequent IO.
-    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => loadNotifications());
-  }
+  // @override
+  // void didChangeAppLifecycleState(AppLifecycleState state) {
+  //   if (state == AppLifecycleState.resumed) {
+  //     loadNotifications();
+  //     _startPolling(); // ensure polling running
+  //   } else if (state == AppLifecycleState.paused ||
+  //       state == AppLifecycleState.inactive) {
+  //     _stopPolling();
+  //   }
+  // }
+  // void _startPolling() {
+  //   _pollTimer?.cancel();
+  //   // Poll every 3 seconds (demo-friendly). Increase if you prefer less frequent IO.
+  //   _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => loadNotifications());
+  // }
 
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
+  // void _stopPolling() {
+  //   _pollTimer?.cancel();
+  //   _pollTimer = null;
+  // }
 
   // Future<void> loadReminders() async {
   //   final reminders = await notificationService.fetchReminders();
