@@ -82,7 +82,7 @@ class _HomePageState extends State<HomePage> {
       final record = habitCtrl.currentRecords[habit.id];
       final isCompleted = record?.achieved ?? false;
       final color = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
-      final sectionColor = isCompleted ? color: lighten(color, 0.34);
+      final sectionColor = isCompleted ? color: lighten(color, 0.2);
 
       return PieChartSectionData(
         color: sectionColor,
@@ -382,6 +382,7 @@ class _HomePageState extends State<HomePage> {
                 ? 0.0
                 : habitCtrl.progressPercent(record, habit.targetAmount ?? 0);
             final effectiveProgress = record?.achieved == true ? 1.0 : progress;
+
             // final inputCtrl = habitCtrl.inputTargetAmountCtrl.putIfAbsent(
             //   habit.id,
             //   () => TextEditingController(
@@ -392,6 +393,8 @@ class _HomePageState extends State<HomePage> {
             final baseColor = Color(
               habit.colorValue ?? Colors.grey.shade400.toARGB32(),
             );
+
+
 
             // generate shades
             final lighter = lighten(baseColor, 0.2);
@@ -410,6 +413,7 @@ class _HomePageState extends State<HomePage> {
                     offset: const Offset(2, 4,), // position of shadow
                   ),
                 ],
+                border: Border(right: BorderSide(color: baseColor, width: 4)),
                 color: Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(15),
               ),
@@ -450,7 +454,6 @@ class _HomePageState extends State<HomePage> {
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
-                                        ?.copyWith(color: Color(0xFF000000)),
                                   ),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
@@ -476,10 +479,11 @@ class _HomePageState extends State<HomePage> {
                                 ],
                               ),
                             ),
-                            Text(
-                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}",
+                            Text((habit.targetAmount != null && habit.measurement != null)?
+                              "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}"
+                              : record?.achieved == true? 'Done': 'Not Done',
                               style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: Color(0xFF000000)),
+
                             ),
                           ],
                         ),
@@ -589,7 +593,6 @@ class _HomePageState extends State<HomePage> {
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
-                                        ?.copyWith(color: Color(0xFF000000)),
                                   ),
                                 ),
                                 // Text('${(progress * 100).round()}%',

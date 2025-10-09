@@ -84,55 +84,65 @@ class HabitLogPage extends StatelessWidget {
         ),
         centerTitle: true,
         actions: [
-          PopupMenuButton<String>(
-            icon: Container(
-              height: 30,
-              width: 30,
-              decoration: BoxDecoration(
-                color: isDarkMode? Color(0XFF303236): Color(0xFFEBF3FE),
-                borderRadius: BorderRadius.circular(20)
+          Theme(
+            data: Theme.of(context).copyWith(
+              popupMenuTheme: PopupMenuThemeData(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-                child: const Icon(Icons.more_vert, color: Colors.black,)
             ),
-            onSelected: (String result) {
-              switch (result) {
-                case 'edit':
-                // Implement navigation to EditHabitPage here
-                  Get.toNamed(
-                    Routes.habitForm,
-                    arguments: {'habitToEdit': habit},
-                  );
-                  break;
-                case 'duplicate':
-                //habitCtrl.duplicateHabit(habit);
-                  break;
-                case 'archive':
-                // This action does nothing for now
-                  break;
-                case 'delete':
-                  showDeleteConfirmationDialog(context);
-                  break;
-              }
-            },
-            itemBuilder: (BuildContext context) =>
-            <PopupMenuEntry<String>>[
-              const PopupMenuItem<String>(
-                value: 'edit',
-                child: Text('Edit Task'),
+            child: PopupMenuButton<String>(
+              icon: Container(
+                height: 30,
+                width: 30,
+                decoration: BoxDecoration(
+                  color: isDarkMode? Color(0XFF303236): Color(0xFFEBF3FE),
+                  borderRadius: BorderRadius.circular(20)
+                ),
+                  child: const Icon(Icons.more_vert,)
               ),
-              const PopupMenuItem<String>(
-                value: 'duplicate',
-                child: Text('Duplicate Task'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'archive',
-                child: Text('Archive Task'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'delete',
-                child: Text('Delete Task'),
-              ),
-            ],
+              onSelected: (String result) {
+                switch (result) {
+                  case 'edit':
+                  // Implement navigation to EditHabitPage here
+                    Get.toNamed(
+                      Routes.habitForm,
+                      arguments: {'habitToEdit': habit},
+                    );
+                    break;
+                  case 'duplicate':
+                  //habitCtrl.duplicateHabit(habit);
+                    break;
+                  case 'archive':
+                  // This action does nothing for now
+                    break;
+                  case 'delete':
+                    showDeleteConfirmationDialog(context);
+                    break;
+                }
+              },
+              itemBuilder: (BuildContext context) =>
+              <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Text('Edit Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'duplicate',
+                  child: Text('Duplicate Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'archive',
+                  child: Text('Archive Task'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Text('Delete Task'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
         ],
@@ -188,7 +198,7 @@ class HabitLogPage extends StatelessWidget {
               _buildStatChip(
                   Icons.trending_up,
                   "${record?.streakCount ?? 0} " "Day Streak"),
-              _buildStatChip(
+              _buildStatChip2(
                   Icons.local_fire_department, "${record?.points ?? 0} pts"),
               _buildStatChip(
                 Icons.calendar_today,
@@ -592,11 +602,12 @@ class HabitLogPage extends StatelessWidget {
                 BoxShadow(
                   color: Color(0XFF242629).withOpacity(0.2), // shadow color
                   blurRadius: 6, // softness
-                  offset: const Offset(1, 2), // position of shadow
+                  offset: const Offset(-4, 4), // position of shadow
                 ),
               ],
               color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(15),
+              border: Border(right: BorderSide(color: baseColor, width: 4))
               //border: Border.all(color: Theme.of(context).colorScheme.onSurface),
             ),
             child: Column(
@@ -764,6 +775,15 @@ class HabitLogPage extends StatelessWidget {
       ],
     );
   }
+  Widget _buildStatChip2(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: Color(0xFFEC4D1C),),
+        const SizedBox(width: 4),
+        Text(text, style: const TextStyle(fontSize: 14)),
+      ],
+    );
+  }
 
   Widget _buildDetailRow(IconData icon, String label, String value) {
     return Row(
@@ -788,7 +808,7 @@ class HabitLogPage extends StatelessWidget {
   Widget _buildDetailRow2(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18,),
+        Icon(icon, size: 18,color: Color(0xFFFFA726),),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

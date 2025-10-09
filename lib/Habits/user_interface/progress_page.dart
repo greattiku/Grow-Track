@@ -331,7 +331,7 @@ class _ProgressPageState extends State<ProgressPage> {
 
     for (var habit in habits) {
       final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
-      final lighter = lighten(baseColor, 0.34);
+      final lighter = lighten(baseColor, 0.2);
       final record = records.firstWhereOrNull((r) => r.habitId == habit.id);
       final isCompleted = record?.achieved ?? false;
 
@@ -349,7 +349,7 @@ class _ProgressPageState extends State<ProgressPage> {
       } else {
         sections.add(
           PieChartSectionData(
-            color: baseColor,
+            color: lighter,
             value: 1,
             title: '',
             radius: 15,
@@ -407,7 +407,7 @@ class _ProgressPageState extends State<ProgressPage> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             Text("Keep going!", style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: 15),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
@@ -474,7 +474,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 ],
               ),
             ),
-
+            const SizedBox(height: 25),
             // Line Chart
             SizedBox(
                 height: 250,
@@ -547,9 +547,9 @@ class _ProgressPageState extends State<ProgressPage> {
                             final darker = darken(habitColor, 0.34);
                             return FlDotCirclePainter(
                               radius: 5,
-                              color: darker,
+                              color: habitColor,
                               strokeWidth: 1.5,
-                              strokeColor: darker,
+                              strokeColor: habitColor,
                             );
                           },
                         ),
@@ -603,7 +603,7 @@ class _ProgressPageState extends State<ProgressPage> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             Text("Keep going!", style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: 15),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
@@ -670,7 +670,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 ],
               ),
             ),
-
+            const SizedBox(height: 25,),
             // Line Chart
             SizedBox(
                 height: 250,
@@ -743,9 +743,9 @@ class _ProgressPageState extends State<ProgressPage> {
                             final darker = darken(habitColor, 0.34);
                             return FlDotCirclePainter(
                               radius: 5,
-                              color: darker,
+                              color: habitColor,
                               strokeWidth: 1.5,
-                              strokeColor: darker,
+                              strokeColor: habitColor,
                             );
                           },
                         ),
