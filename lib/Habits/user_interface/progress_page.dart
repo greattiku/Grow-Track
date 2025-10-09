@@ -134,7 +134,7 @@ class _ProgressPageState extends State<ProgressPage> {
                     width: 180,
                     height: 40,
                     child: DropdownButtonFormField<String>(
-                      initialValue: selectedValue,
+                     value: selectedValue,
                       decoration: InputDecoration(
                         focusedBorder: OutlineInputBorder(
                           borderSide: BorderSide(color: Colors.grey),
@@ -229,7 +229,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   width: 180,
                   height: 40,
                   child: DropdownButtonFormField<String>(
-                    initialValue: selectedValue2,
+                    value: selectedValue2,
                     decoration: InputDecoration(
                       focusedBorder: OutlineInputBorder(
                         borderSide: BorderSide(color: Colors.grey),

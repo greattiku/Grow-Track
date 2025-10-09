@@ -53,40 +53,50 @@ class DailyClaimScreen extends StatelessWidget {
                   Text(
                     '$streak',
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).primaryColorDark,
+                      fontSize: 48,
+                      fontWeight: FontWeight.w700
                     ),
                   ),
                   Text(
                     'Day Streak',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: Theme.of(context).primaryColorDark,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700
                     ),
+                    
                   ),
                   const SizedBox(height: 16),
 
                   // Row: week boxes Sun - Sat
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.all(8.0),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(7, (i) {
                         final isChecked = checked[i];
-                        return _buildDayBox(context, days[i], isChecked);
+                        return Padding(
+                          padding: const EdgeInsets.all(0.0),
+                          child: _buildDayBox(context, days[i], isChecked),
+                        );
                       }),
                     ),
                   ),
 
-                  const SizedBox(height: 12),
-                  Text(
-                    alreadyClaimedToday
-                        ? 'Wow! You have made it $streak perfect streaks in a row'
-                        : 'Claim your daily reward!',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                  const SizedBox(height: 5),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 5),
+                    child: Text(
+                      alreadyClaimedToday
+                          ? 'Wow! You have made it $streak perfect streaks in a row'
+                          : 'Claim your daily reward!',
+                      style: TextStyle(
+                        color: Theme.of(context).primaryColorDark,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 200),
+                  const SizedBox(height: 140),
 
                   // Claim button
                   ElevatedButton(
@@ -115,7 +125,7 @@ class DailyClaimScreen extends StatelessWidget {
                           : 'Claim Login Reward',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.surface,
+                        color: AppColors.whiteTextColor,
                       ),
                     ),
                   ),
@@ -158,11 +168,11 @@ class DailyClaimScreen extends StatelessWidget {
           ),
         ),
         Container(
-          height: 48,
-          width: 48,
+          height: 32,
+          width: 32,
           decoration: BoxDecoration(
             color: isClaimed
-                ? Theme.of(context).colorScheme.primary
+                ? Theme.of(context).primaryColorDark
                 : AppColors.whiteTextColor,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
@@ -214,7 +224,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
     // Main badge animation
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1300),
+      duration: const Duration(milliseconds: 1500),
     );
 
     _scaleAnim = CurvedAnimation(
@@ -247,12 +257,6 @@ class _AchievementOverlayState extends State<AchievementOverlay>
       });
     });
   });
-    // Start badge first, then text after
-    // _mainController.forward().whenComplete(() {
-    //   Future.delayed(const Duration(milliseconds: 100), () {
-    //     _delayedController.forward();
-    //   });
-    // });
   }
 
   @override
@@ -286,16 +290,23 @@ class _AchievementOverlayState extends State<AchievementOverlay>
 
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
 
             Text(
               widget.title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
+                color: AppColors.whiteTextColor,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
+            Text(
+              widget.message,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: AppColors.whiteTextColor,
+              ),
+              textAlign: TextAlign.center,
+            ),
             // Second: Title + Message + Points fade in after badge
             FadeTransition(
               opacity: _fadeTextAnim,
@@ -310,7 +321,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     Text(
                       '+${widget.points}',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.surface,
+                        color:AppColors.whiteTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -318,7 +329,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     Text(
                       'Coins Earned',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.surface,
+                        color:AppColors.whiteTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -332,7 +343,7 @@ class _AchievementOverlayState extends State<AchievementOverlay>
                     child: Text(
                       "OK",
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.surface,
+                        color: AppColors.whiteTextColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -352,7 +363,7 @@ void showAchievementOverlay() async {
   await Get.dialog(
     const AchievementOverlay(
       title: 'Your Login Reward',
-      message: 'You earned coins for staying consistent!',
+      message: '', //'You earned coins for staying consistent!',
       animatedSvg: AppImages.loginBagde, // main badge animates
       secondarySvg: AppImages.pngGoldCoin, // appears later
       points: 100,

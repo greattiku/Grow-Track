@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+
+
+  String getInitials(String fullName) {
+    if (fullName.isEmpty) return '';
+    final parts = fullName.split(' ');
+    String initials = parts[0][0].toUpperCase();
+    if (parts.length > 1) initials += parts.last[0].toUpperCase();
+    return initials;
+  }
+
 Color _applyOpacity(Color color, double opacity) {
   assert(opacity >= 0 && opacity <= 1);
   // convert to 0-255 alpha to avoid precision loss

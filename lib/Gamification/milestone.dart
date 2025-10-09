@@ -6,6 +6,7 @@ class Milestone {
   int? requiredPoints;
   bool unlocked; // flag
   DateTime? unlockedTime; // timestamp when it was unlocked
+  String? message;
 
   Milestone({
     this.id,
@@ -15,6 +16,7 @@ class Milestone {
     this.requiredPoints,
     this.unlocked = false,
     this.unlockedTime,
+    this.message,
   });
 
   factory Milestone.fromJson(Map<String, dynamic> json) => Milestone(
@@ -27,6 +29,7 @@ class Milestone {
         unlockedTime: json['unlockedTime'] != null
             ? DateTime.tryParse(json['unlockedTime'] as String)
             : null,
+        message: json['message'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -37,6 +40,7 @@ class Milestone {
         'requiredPoints': requiredPoints,
         'unlocked': unlocked,
         'unlockedTime': unlockedTime?.toIso8601String(),
+        'message': message,
       };
 }
 

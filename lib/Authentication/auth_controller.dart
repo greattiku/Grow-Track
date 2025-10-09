@@ -5,8 +5,11 @@ import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_repo.dart';
 import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
 import 'package:smart_habit_tracker/Authentication/responses.dart';
+import 'package:smart_habit_tracker/Authentication/token_storage.dart';
 import 'package:smart_habit_tracker/Authentication/user_details.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
+import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
+import 'package:smart_habit_tracker/Profile/profile_repo.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
 import '../routes/pages_route.dart';
@@ -37,6 +40,8 @@ class AuthController extends GetxController {
   final fullNameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  final signinemailController = TextEditingController();
+  final signinpasswordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   List<TextEditingController> otpControllers = List.generate(
     4,
@@ -62,12 +67,14 @@ class AuthController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+
     // Confirm password check
     confirmPasswordController.addListener(_checkPasswordMatch);
     isOtpCorrect.value = false;
     clearOtpFields();
     timeLeft.value = 60;
     confirmNewPasswordController.addListener(_checkNewPasswordMatch);
+    //fetchUserDetails();
   }
 
   @override
@@ -75,6 +82,8 @@ class AuthController extends GetxController {
     fullNameController.dispose();
     emailController.dispose();
     passwordController.dispose();
+    signinemailController.dispose();
+    signinpasswordController.dispose();
     confirmPasswordController.dispose();
     newPasswordController.dispose();
     confirmNewPasswordController.dispose();
@@ -88,6 +97,8 @@ class AuthController extends GetxController {
     fullNameController.clear();
     emailController.clear();
     passwordController.clear();
+    signinemailController.clear();
+    signinpasswordController.clear();
     confirmPasswordController.clear();
     newPasswordController.clear();
     confirmNewPasswordController.clear();
@@ -231,20 +242,25 @@ class AuthController extends GetxController {
       SignUpResponse response = await _userRepository.signUp(user);
 
       if (response.success) {
+        final profileRepo = Get.find<ProfileRepository>();
+        profileRepo.setLoggedIn(true);
+        profileRepo.setOnboarded(false);
+
         Get.snackbar("Success", response.message ?? "Sign up successful!");
         Get.offAllNamed(Routes.signIn);
         clearTextField();
       } else {
         Get.back();
         switch (response.code) {
-          case "EMAIL_ALREADY_EXISTS":
-            showAppSnackBar(title: "Error", message: "Email already exists.");
-            break;
           case "SIGNUP_FAILED":
             showAppSnackBar(
               title: "Error",
               message: "Sign up failed. Please try again.",
             );
+
+            break;
+          case "EMAIL_ALREADY_EXISTS":
+            showAppSnackBar(title: "Error", message: "Email already exists.");
             break;
           default:
             Get.snackbar(
@@ -257,12 +273,11 @@ class AuthController extends GetxController {
           //   bgColor: Colors.red,
           // );
         }
-      //  Get.back();
+        //  Get.back();
       }
     } catch (e) {
       Get.back();
       Get.snackbar("Error", "Something went wrong: please try again");
-      
     } finally {
       isLoading.value = false;
     }
@@ -282,8 +297,18 @@ class AuthController extends GetxController {
       );
 
       if (response.success) {
+        final profileRepo = Get.find<ProfileRepository>();
+        profileRepo.setLoggedIn(true);
+        if (profileRepo.hasOnboarded) {
+          Get.offAllNamed(Routes.pages);
+        } else {
+          Get.offAllNamed(Routes.habitPreselection);
+        }
+        // ✅ Now fetch user details using the token just saved
+        await fetchUserDetails();
+
         Get.snackbar("Success", response.message ?? "Sign in successful!");
-        Get.offAllNamed(Routes.pages);
+        // Get.offAllNamed(Routes.habitPreselection);
         clearTextField();
       } else {
         Get.back();
@@ -291,24 +316,23 @@ class AuthController extends GetxController {
           case "EMAIL_NOT_FOUND":
             Get.snackbar("Error", "Email not found.");
             break;
+          case "SIGNIN_FAILED":
+            Get.snackbar("Error", "Signin failed plese try again.");
+            break;
           case "INVALID_CREDENTIALS":
             Get.snackbar("Error", "Invalid email or password.");
-            break;
-          case "SIGNIN_FAILED":
-            Get.snackbar("Error", "Sign in failed. Please try again.");
             break;
           default:
             Get.snackbar(
               "Error",
               response.message ?? "Unknown error occurred.",
             );
-           // Get.back();
+          // Get.back();
         }
       }
     } catch (e) {
-       Get.back();
+      Get.back();
       Get.snackbar("Error", "Something went wrong: $e");
-     
     } finally {
       isLoading.value = false;
     }
@@ -392,15 +416,21 @@ class AuthController extends GetxController {
     }
 
     isLoading.value = true;
+    Get.to(() => LoadingScreen(text: 'sending otp'));
     try {
       final response = await _userRepository.sendOtp(
         emailController.text.trim(),
       );
 
       if (response['success'] == true) {
-        Get.snackbar("Success", response['message'] ?? "OTP sent!");
+        Get.snackbar(
+          "Success",
+          response['message'] ?? "OTP sent, please check your inbox!",
+        );
+        Get.toNamed(Routes.otp);
         countDown();
       } else {
+        Get.back();
         switch (response['code']) {
           case "EMAIL_NOT_FOUND":
             Get.snackbar("Error", "Email not found.");
@@ -416,6 +446,7 @@ class AuthController extends GetxController {
         }
       }
     } catch (e) {
+      Get.back();
       Get.snackbar("Error", "Something went wrong: $e");
     } finally {
       isLoading.value = false;
@@ -491,7 +522,7 @@ class AuthController extends GetxController {
     isLoading.value = true;
     try {
       final response = await _userRepository.resetPassword(
-         emailController.text.trim(),
+        emailController.text.trim(),
         newPasswordController.text.trim(),
       );
 
@@ -524,26 +555,111 @@ class AuthController extends GetxController {
     }
   }
 
+  void setUser(UserDetails user) {
+    userDetails.value = user;
 
+    // ✅ sync text controllers so UI reflects latest data
+    fullNameController.text = user.fullName;
+    emailController.text = user.email;
+    passwordController.clear(); // optional, don’t pre-fill password
+  }
 
-  //USER DETAILS
-  // 👤 Fetch Current User
-  var userDetails = Rxn<UserDetails>();
- // var isLoading = false.obs;
+  var userDetails = Rx<UserDetails?>(null);
+  // var isLoading = false.obs;
 
   Future<void> fetchUserDetails() async {
+    print('im entering details controller');
     isLoading.value = true;
+    final response = await _userRepository.getUserDetails();
+
+    if (response.success && response.user != null) {
+      //   userDetails.value = response.user;
+      //   fullNameController.text = response.user!.fullName;
+      //   print('${fullNameController.text} is fullname');
+      // emailController.text = response.user!.email;
+      setUser(response.user!);
+    } else {
+      Get.snackbar("Error", response.message ?? "Could not load profile");
+    }
+
+    isLoading.value = false;
+  }
+
+  var userDetail = Rxn<User>();
+
+  /// Update profile
+  Future<void> updateProfile() async {
+    if (!validateEmail(emailController.text)) return;
+
     try {
-      final response = await _userRepository.getUserDetails();
-      if (response.success && response.user != null) {
-        userDetails.value = response.user;
+      isLoading.value = true;
+      Get.to(() => LoadingScreen(text: 'Updating account...'));
+
+      final token = await TokenStorage.getToken();
+
+      if (token == null) {
+        isLoading.value = false;
+        Get.snackbar("Session Expired", "Please log in again.");
+        Get.offAllNamed(Routes.signIn);
+        return;
+      }
+
+      final updatedUser = await _userRepository.updateProfile(
+        token,
+        User(
+          fullName: fullNameController.text.trim(),
+          email: emailController.text.trim(),
+          password: passwordController.text.trim().isEmpty
+              ? null
+              : passwordController.text.trim(),
+        ),
+      );
+
+      if (updatedUser != null) {
+        userDetails.value = updatedUser.toUserDetails(); // ✅ refresh state
+        Get.back(); // close loading screen
+        Get.snackbar("Success", "Profile updated successfully!");
       } else {
-        Get.snackbar("Error", response.message ?? "Failed to fetch user details");
+        Get.back(); // close loading screen
       }
     } catch (e) {
+      Get.back();
       Get.snackbar("Error", "Something went wrong: $e");
     } finally {
       isLoading.value = false;
     }
   }
+
+  void logout() {
+    _userRepository.profileRepo.logout();
+
+    // ✅ clear saved profile image
+    final profileController = Get.find<ProfileController>();
+    //profileController.clearProfileImage();
+
+    Get.offAllNamed(Routes.signIn); // or Routes.login, depending on your flow
+  }
+
+  // void confirmLogout() {
+  //   Get.dialog(
+  //     AlertDialog(
+  //       title: Text("Confirm Logout"),
+  //       content: Text("Are you sure you want to logout?"),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Get.back(), // close dialog
+  //           child: Text("Cancel"),
+  //         ),
+  //         ElevatedButton(
+  //           onPressed: () {
+  //             Get.back(); // close dialog first
+  //             logout(); // then logout
+  //           },
+  //           child: Text("Logout"),
+  //         ),
+  //       ],
+  //     ),
+  //     barrierDismissible: false,
+  //   );
+  // }
 }

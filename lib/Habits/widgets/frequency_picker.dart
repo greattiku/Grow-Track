@@ -18,7 +18,7 @@ class FrequencyPicker extends StatelessWidget {
         Obx(() {
           return DropdownButtonFormField<HabitFrequency>(
               key: ValueKey(controller.frequency.value), // <-- forces recreate on change
-            initialValue: controller.frequency.value,
+            value: controller.frequency.value,
             isExpanded: true,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

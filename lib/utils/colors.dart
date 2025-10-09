@@ -8,62 +8,24 @@ import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
 // Color Scheme based on your design
 class AppColors {
   static const Color primary = Color(0xFF1D4ED8);
-  //   static const Color primary = Color(0xFF6366F1);
-  //   static const Color primaryDark = Color(0xFF4F46E5);
-  //   static const Color secondary = Color(0xFF64748B);
-  //   static const Color background = Color(0xFFFAFAFA);
-  //   static const Color surface = Colors.white;
   static const Color error = Color(0xFFEF4444);
-  //   static const Color success = Color(0xFF10B981);
-  //   static const Color textPrimary = Color(0xFF1E293B);
-  //   static const Color textSecondary = Color(0xFF64748B);
   static const Color borderLight = Color(0xFFA0A4AB);
   static const Color borderDark = Color(0XFFF6F6F7);
   static const Color borderFocus = Color(0xFF6888E5);
   static const Color darkBackGroundColor = Color(0XFF242629);
-  // Brand/Primary Colors (Blue)
-  static const Color brandLight = Color(0xFF42A5F5);
-  static const Color brandDefault = Color(0xFF1976D2);
-  static const Color brandActive = Color(0xFF1565C0);
-  static const Color brandStrong = Color(0xFF0D47A1);
-  static const Color brandBold = Color(0xFF001F3F);
   static const Color brandFade = Color(0xFFEBF3FE);
 
-
-  // Success Colors (Green)
-  static const Color successDefault = Color(0xFF4CAF50);
-  static const Color successStrong = Color(0xFF388E3C);
-
-  // Warning Colors (Yellow)
-  static const Color warningDefault = Color(0xFFFFEB3B);
-  static const Color warningStrong = Color(0xFFFBC02D);
-
-  // Error Colors (Red)
   static const Color errorDefault = Color(0xFFF44336);
-  static const Color errorStrong = Color(0xFFD32F2F);
 
-  // Info Colors (Light Blue)
-  static const Color infoDefault = Color(0xFF2196F3);
-  static const Color infoStrong = Color(0xFF1976D2);
-
-  // Base Colors (Gray Scale)
-  static const Color light10 = Color(0xFFF5F5F5); // light mode background
-  static const Color light20 = Color(0xFFE0E0E0);
-  static const Color light40 = Color(0xFFBDBDBD);
-  static const Color light60 = Color(0xFF9E9E9E);
-  static const Color light80 = Color(0xFF757575);
   static const Color lightFull = Color(0xFF212121);
-  static const Color blackTextColor = Color(0xFF000000); // dark mode background
-  static const Color dark20 = Color(0xFF262626);
-  static const Color dark40 = Color(0xFF424242);
-  static const Color dark60 = Color(0xFF616161);
-  static const Color dark80 = Color(0xFF757575);
+  static const Color blackTextColor = Color(0xFF000000); 
   static const Color whiteTextColor = Color(0xFFFFFFFF);
   static const Color secondaryTextLight = Color(0XFF60646C);
   static const Color disabledOnLightSurface = Color(0XFFCCCCCC);
   static const Color SecondryTextDark = Color(0XFF6888E5);
   static const Color darkSurfce = Color(0XFF303236);
   static const Color lightSurface = Color(0XFFCCCCCC);
+   
 }
 
 final lightTheme = ThemeData(
@@ -73,15 +35,16 @@ final lightTheme = ThemeData(
     primary: AppColors.primary,
     secondary: AppColors.borderLight,
     surfaceContainer: AppColors.lightSurface,
-    surface: AppColors.whiteTextColor,
+    surface: Color(0XFFEBF3FE),
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.blackTextColor,
     // onBackground: AppColors.blackTextColor,
     onSurface: AppColors.secondaryTextLight,
     error: AppColors.error,
+    //primaryContainer: Color(0XFFEBF3FE),
     onSecondaryContainer: AppColors.brandFade,
   ),
-  primaryColorDark: AppColors.SecondryTextDark,
+  primaryColorDark: AppColors.primary,
   scaffoldBackgroundColor: AppColors.whiteTextColor,
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.whiteTextColor,
@@ -154,6 +117,24 @@ final lightTheme = ThemeData(
     ),
   ),
   
+
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.primary; // Thumb color when ON
+      }
+      return AppColors.lightSurface; // Thumb color when OFF
+    }),
+    trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.primary.withOpacity(0.5); // Track color when ON
+      }
+      return AppColors.borderLight; // Track color when OFF
+    }),
+    trackOutlineColor: WidgetStateProperty.all(Colors.transparent), // Removes the border
+    trackOutlineWidth: WidgetStateProperty.all(0), // Sets the border width to 0
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, // Reduces the overall size
+  ),
 );
 
 final darkTheme = ThemeData(
@@ -163,12 +144,13 @@ final darkTheme = ThemeData(
     primary: AppColors.primary,
     secondary: AppColors.borderDark,
     surfaceContainer: AppColors.darkSurfce,
-    surface: AppColors.whiteTextColor,
+    surface: AppColors.darkSurfce,
     onPrimary: AppColors.whiteTextColor,
     onSecondary: AppColors.whiteTextColor,
     //onBackground: AppColors.whiteTextColor,
     onSurface: AppColors.whiteTextColor,
     error: AppColors.errorDefault,
+    primaryContainer: AppColors.darkSurfce,
     onSecondaryContainer: AppColors.brandFade,
   ),
   primaryColorDark: AppColors.SecondryTextDark,
@@ -239,4 +221,25 @@ final darkTheme = ThemeData(
       borderRadius: BorderRadius.circular(4), // Border radius of the checkbox
     ),
   ),
+
+
+
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.SecondryTextDark; // Thumb color when ON
+      }
+      return AppColors.darkSurfce; // Thumb color when OFF
+    }),
+    trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.SecondryTextDark; // Track color when ON
+      }
+      return AppColors.borderDark; // Track color when OFF
+    }),
+    trackOutlineColor: WidgetStateProperty.all(Colors.transparent), // Removes the border
+    trackOutlineWidth: WidgetStateProperty.all(0), // Sets the border width to 0
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, // Reduces the overall size
+  ),
+
 );

@@ -14,7 +14,7 @@ class AccountAboutus extends StatelessWidget {
           onPressed: () {
             Get.back();
           },
-          icon: Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSecondary),
         ),
         centerTitle: true,
         title: Text(
@@ -25,40 +25,47 @@ class AccountAboutus extends StatelessWidget {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Text(
-            'At GrowTrack, we believe that small, consistent steps create the biggest transformations. \n Our mission is simple: to help you build better habits \nand live a more focused, motivated, and balanced life',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'At GrowTrack, we believe that small, consistent steps create the biggest transformations. \n Our mission is simple: to help you build better habits and live a more focused, motivated, and balanced life.',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSecondary,
+              ),
             ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            'We designed this app to be your daily companion — \nreminding you at the right time, celebrating your progress, \nand keeping you motivated through streaks, \nbadges, and rewards. Whether you’re building \nhealthier routines, learning new skills, or simply \nstaying consistent, we’ve got your back..',
-           style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+            SizedBox(height: 10),
+            Text(
+              'We designed this app to be your daily companion— \nreminding you at the right time, celebrating your progress, and keeping you motivated through streaks, badges, and rewards. Whether you’re building healthier routines, learning new skills, or simply staying consistent, we’ve got your back.',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSecondary,
+              ),
             ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            'Our team is passionate about blending science, \ndesign, and motivation to make habit tracking \neffortless and enjoyable. Every feature — from smart \nreminders to streak charts — is crafted to empower \nyou to stick with your goals and see real results.',
-          style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+            SizedBox(height: 10),
+            Text(
+              'Our team is passionate about blending science, design, and motivation to make habit tracking effortless and enjoyable. Every feature—from smart reminders to streak charts-is crafted to empower you to stick with your goals and see real results.',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSecondary,
+              ),
             ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            'Because at the end of the day, it’s not just about \ntracking habits. \nIt’s about creating a lifestyle you love, one day at a time.',
-           style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+            SizedBox(height: 10),
+            Text(
+              'Because at the end of the day, it’s not just about tracking habits. \n It’s about creating a lifestyle you love, one day at a time.',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,162 +1,357 @@
-// // lib/screens/profile_screen.dart
-// import 'dart:io';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
+// lib/screens/profile_screen.dart
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
+import 'package:smart_habit_tracker/Authentication/required_passwordfield.dart';
+import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
-// import 'profile controller.dart';
+import 'profile controller.dart';
 
-// class ProfileScreen extends StatelessWidget {
-//   const ProfileScreen({super.key});
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
 
-//   // A helper function to get initials from a full name
-//   String _getInitials(String fullName) {
-//     if (fullName.isEmpty) {
-//       return '';
-//     }
-//     final List<String> parts = fullName.split(' ');
-//     String initials = '';
-//     if (parts.isNotEmpty) {
-//       initials += parts[0][0].toUpperCase();
-//       if (parts.length > 1) {
-//         initials += parts.last[0].toUpperCase();
-//       }
-//     }
-//     return initials;
-//   }
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final theme = Theme.of(context);
-//     final ProfileController profileController = Get.put(ProfileController());
-    
-//     // This should be populated from your UserModel instance
-//     final UserModel user = UserModel(
-//       fullName: 'Andrew Nwachukwu',
-//       email: 'andrewnwan@example.mail',
-//     );
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final authController = Get.find<AuthController>();
+    final profileController = Get.find<ProfileController>();
 
-//     return Scaffold(
-//       appBar: AppBar(
-//         leading: IconButton(
-//           icon: const Icon(Icons.arrow_back),
-//           onPressed: () => Get.back(),
-//         ),
-//         title: Text('Profile', style: theme.textTheme.titleLarge),
-//         centerTitle: true,
-//         actions: [
-//           IconButton(
-//             icon: const Icon(Icons.check),
-//             onPressed: () {
-//               // Handle saving changes
-//             },
-//           ),
-//         ],
-//         backgroundColor: theme.scaffoldBackgroundColor,
-//         elevation: 0,
-//       ),
-//       body: SingleChildScrollView(
-//         child: Padding(
-//           padding: const EdgeInsets.all(16.0),
-//           child: Column(
-//             crossAxisAlignment: CrossAxisAlignment.center,
-//             children: [
-//               // User Profile Picture
-//               GestureDetector(
-//                 onTap: profileController.pickProfileImage,
-//                 child: Obx(() {
-//                   final profileImageFile = profileController.profileImage.value;
-//                   return CircleAvatar(
-//                     radius: 60,
-//                     backgroundColor: profileImageFile == null
-//                         ? theme.colorScheme.primary.withOpacity(0.5)
-//                         : Colors.transparent,
-//                     child: profileImageFile != null
-//                         ? ClipOval(
-//                             child: Image.file(
-//                               profileImageFile,
-//                               fit: BoxFit.cover,
-//                               width: 120,
-//                               height: 120,
-//                             ),
-//                           )
-//                         : Text(
-//                             _getInitials(user.fullName),
-//                             style: theme.textTheme.headlineMedium!.copyWith(
-//                               color: Colors.white,
-//                               fontWeight: FontWeight.bold,
-//                             ),
-//                           ),
-//                   );
-//                 }),
-//               ),
-//               const SizedBox(height: 16),
-              
-//               // Camera Icon Overlay
-//               Container(
-//                 alignment: Alignment.center,
-//                 transform: Matrix4.translationValues(40, -40, 0),
-//                 child: const CircleAvatar(
-//                   radius: 20,
-//                   backgroundColor: Colors.white,
-//                   child: Icon(Icons.camera_alt, size: 24, color: Colors.blue),
-//                 ),
-//               ),
-//               const SizedBox(height: 16),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back,
+            color: Theme.of(context).colorScheme.secondary,
+          ),
+          onPressed: () => Get.back(),
+        ),
+        title: Text('Profile', style: theme.textTheme.titleLarge),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.check,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            onPressed: () async {
+              await authController.updateProfile();
+            },
+          ),
+        ],
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+      ),
+      body: Obx(() {
+        if (authController.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-//               // User Information Section
-//               _buildSectionTitle(context, 'User Information'),
-//               _buildTextField(context, 'Full Name', user.fullName, readOnly: false),
-//               _buildTextField(context, 'Email Address', user.email, readOnly: true),
-//               _buildTextField(context, 'Password', '••••••••', obscureText: true),
-//               const SizedBox(height: 24),
+        final user = authController.userDetails.value;
+        if (user == null) {
+          return const Center(child: Text("No user data available"));
+        }
 
-//               // Change Password Section
-//               _buildSectionTitle(context, 'Change Password'),
-//               _buildTextField(context, 'Password', '••••••••', obscureText: true),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // GestureDetector(
+              //   onTap: profileController.pickProfileImage,
+              //   child: buildProfileAvatar(
+              //     profileController: profileController,
+              //     theme: theme,
+              //     fullName: user.fullName,
+              //     radius: 60, // optional
+              //   ),
+              // ),
+              GestureDetector(
+  onTap: () {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: const Text("Take Photo"),
+                onTap: () {
+                  profileController.pickProfileImage(fromCamera: true);
+                  Get.back();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text("Choose from Gallery"),
+                onTap: () {
+                  profileController.pickProfileImage(fromCamera: false);
+                  Get.back();
+                },
+              ),
+              if (profileController.profileImage.value != null)
+                ListTile(
+                  leading: const Icon(Icons.delete),
+                  title: const Text("Remove Photo"),
+                  onTap: () {
+                    profileController.removeProfileImage();
+                    Get.back();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  },
+  child: buildProfileAvatar(
+    profileController: profileController,
+    theme: theme,
+    fullName: user.fullName,
+    radius: 60,
+  ),
+),
 
-//   // Helper widget for section titles
-//   Widget _buildSectionTitle(BuildContext context, String title) {
-//     return Container(
-//       alignment: Alignment.centerLeft,
-//       child: Text(
-//         title,
-//         style: Theme.of(context).textTheme.titleSmall!.copyWith(
-//           fontWeight: FontWeight.bold,
-//           color: Colors.grey[700],
-//         ),
-//       ),
-//     );
-//   }
 
-//   // Helper widget for text fields
-//   Widget _buildTextField(BuildContext context, String label, String value, {bool readOnly = false, bool obscureText = false}) {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(vertical: 8.0),
-//       child: TextField(
-//         controller: TextEditingController(text: value),
-//         readOnly: readOnly,
-//         obscureText: obscureText,
-//         decoration: InputDecoration(
-//           labelText: label,
-//           labelStyle: TextStyle(color: Colors.grey[600]),
-//           border: OutlineInputBorder(
-//             borderRadius: BorderRadius.circular(12),
-//             borderSide: BorderSide(color: Colors.grey[300]!),
-//           ),
-//           focusedBorder: OutlineInputBorder(
-//             borderRadius: BorderRadius.circular(12),
-//             borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
-//           ),
-//           suffixIcon: obscureText ? Icon(Icons.remove_red_eye_outlined, color: Colors.grey[600]) : null,
-//         ),
-//         style: Theme.of(context).textTheme.bodyLarge,
-//       ),
-//     );
-//   }
-// }
+              const SizedBox(height: 16),
+
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // User Information Section
+                  _buildSectionTitle(context, 'User Information'),
+                  SizedBox(height: 15),
+                  Obx(
+                    () => TextFormField(
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSecondary,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                      ),
+                      initialValue:
+                          authController.userDetails.value?.fullName ?? "",
+                      onChanged: (value){
+                         authController.fullNameController.text = value;
+                         authController.validateFullName(value);
+                      },
+                         
+                      decoration: InputDecoration(
+                        errorText: authController.fullNameError.value,
+                        labelText: "Full Name",
+                        labelStyle: TextStyle(
+                          fontStyle: FontStyle.normal,
+                          color: theme.colorScheme.onSecondary,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                
+          const SizedBox(height: 16),
+                  Obx(
+                    () => TextFormField(
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSecondary,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                      ),
+                      initialValue:
+                          authController.userDetails.value?.email ?? "",
+                      onChanged: (value) {
+                        authController.emailController.text = value;
+                        authController.validateEmail(value);
+                      },
+                          
+                      decoration: InputDecoration(
+                        labelText: "Email Address",
+                        errorText: authController.emailError.value,
+
+                        labelStyle: TextStyle(
+                          fontStyle: FontStyle.normal,
+                          color: theme.colorScheme.onSecondary,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 15),
+
+                  Text(
+                    'Change Password',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSecondary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                  SizedBox(height: 15),
+                  
+          PasswordFieldWithRequirements(authController: authController,hintText: 'Enter new Password',),
+                ],
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+
+  Widget buildProfileAvatar({
+  required ProfileController profileController,
+  required ThemeData theme,
+  required String fullName,
+  double radius = 60,
+}) {
+  
+
+  return Obx(() {
+    final profileImageFile = profileController.profileImage.value;
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        CircleAvatar(
+          radius: radius,
+          backgroundColor: profileImageFile == null
+              ? theme.colorScheme.primary.withOpacity(0.5)
+              : Colors.transparent,
+          child: profileImageFile != null
+              ? ClipOval(
+                  child: Image.file(
+                    profileImageFile,
+                    fit: BoxFit.cover,
+                    width: radius * 2,
+                    height: radius * 2,
+                  ),
+                )
+              : Text(
+                  getInitials(fullName),
+                  style: theme.textTheme.headlineMedium!.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+        ),
+
+        // Camera icon overlay
+        // Positioned(
+        //   bottom: 4,
+        //   right: 4,
+        //   child: GestureDetector(
+        //     onTap: profileController.pickProfileImage,
+        //     child: Container(
+        //       padding: const EdgeInsets.all(6),
+        //       decoration: BoxDecoration(
+        //         border: Border.all(color: theme.primaryColorDark,),
+        //         color: theme.scaffoldBackgroundColor,
+        //         shape: BoxShape.circle,
+        //         boxShadow: [
+        //           BoxShadow(
+        //             color: Colors.black.withOpacity(0.2),
+        //             blurRadius: 4,
+        //             offset: const Offset(0, 2),
+        //           ),
+        //         ],
+        //       ),
+        //       child:  Icon(
+        //         Icons.camera_alt,
+        //         size: 18,
+        //         color: theme.primaryColorDark,
+        //       ),
+        //     ),
+        //   ),
+        // ),
+
+        // Camera icon overlay
+Positioned(
+  bottom: 4,
+  right: 4,
+  child: GestureDetector(
+    onTap: () {
+      showModalBottomSheet(
+        context: Get.context!, // ✅ safe to use Get.context
+        builder: (_) {
+          return SafeArea(
+            child: Wrap(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.photo_camera),
+                  title: const Text("Take Photo"),
+                  onTap: () {
+                    profileController.pickProfileImage(fromCamera: true);
+                    Get.back();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library),
+                  title: const Text("Choose from Gallery"),
+                  onTap: () {
+                    profileController.pickProfileImage(fromCamera: false);
+                    Get.back();
+                  },
+                ),
+                if (profileController.profileImage.value != null)
+                  ListTile(
+                    leading: const Icon(Icons.delete),
+                    title: const Text("Remove Photo"),
+                    onTap: () {
+                      profileController.removeProfileImage();
+                      Get.back();
+                    },
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+    child: Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.primaryColorDark),
+        color: theme.scaffoldBackgroundColor,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Icon(
+        Icons.camera_alt,
+        size: 18,
+        color: theme.primaryColorDark,
+      ),
+    ),
+  ),
+),
+
+      ],
+    );
+  });
+}
+
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Container(
+      alignment: Alignment.centerLeft,
+      margin: const EdgeInsets.only(top: 16),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onSecondary,
+          fontWeight: FontWeight.w700,
+          fontSize: 16,
+        ),
+      ),
+    );
+  }
+}

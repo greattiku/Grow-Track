@@ -5,8 +5,12 @@ import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
 
 class PasswordFieldWithRequirements extends StatefulWidget {
   final AuthController authController;
-  const PasswordFieldWithRequirements({Key? key, required this.authController})
-    : super(key: key);
+  final String? hintText;
+  const PasswordFieldWithRequirements({
+    super.key,
+    required this.authController,
+     this.hintText,
+  });
 
   @override
   _PasswordFieldWithRequirementsState createState() =>
@@ -67,6 +71,7 @@ class _PasswordFieldWithRequirementsState
           child: Obx(
             () => CustomTextfield(
               label: "Password",
+              hintText: widget.hintText,
               isPassword: true, // 👈 this enables the eye icon
               controller: widget.authController.passwordController,
               errorText: widget.authController.passwordError.value,

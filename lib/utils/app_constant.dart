@@ -11,27 +11,29 @@ class AppConstants {
       description: '1-day streak',
       iconPath: AppImages.rookieBadge,
       requiredStreak: 1,
+      message: 'You just earned your first badge. Unlock \nmore badges to collect the Trail blazer badge'
     ),
     GameBadge(
       id: 'kickstarter',
       title: 'Kickstarter',
-      description: '3-day streak',
+      description: '2-day streak',
       iconPath: AppImages.kickstarter,
-      requiredStreak: 3,
+      requiredStreak: 2,
+      message: 'You’ve begun your journey'
     ),
     GameBadge(
       id: 'consistent',
       title: 'Consistent',
-      description: '7-day streak',
+      description: '3-day streak',
       iconPath: AppImages.consistent,
-      requiredStreak: 7,
+      requiredStreak: 3,
     ),
     GameBadge(
       id: 'committed',
       title: 'Committed',
-      description: '14-day streak',
+      description: '4-day streak',
       iconPath: AppImages.committed,
-      requiredStreak: 14,
+      requiredStreak: 4,
     ),
     GameBadge(
       id: 'habit_builder',
@@ -147,6 +149,7 @@ class AppConstants {
       description: '50 Points',
       iconPath: AppImages.pathfinder,
       requiredPoints: 50,
+      message: 'You’ve begun your journey'
     ),
     Milestone(
       id: 'adventurer',
@@ -154,6 +157,7 @@ class AppConstants {
       description: '120 Points',
       iconPath: AppImages.adventure,
       requiredPoints: 120,
+      message: 'Consistency is your superpower'
     ),
     Milestone(
       id: 'challenger',

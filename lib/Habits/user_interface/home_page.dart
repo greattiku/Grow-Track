@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 import '../../routes/pages_route.dart';
@@ -39,23 +40,32 @@ class HomePage extends StatelessWidget {
     }
   }
 
+  String getFirstName(String fullName) {
+  if (fullName.isEmpty) return "";
+  return fullName.split(" ").first; // take only the first word
+}
+
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final habits = habitCtrl.habits.take(2).toList(); // first 2 only
-
+final user = Get.find<AuthController>().userDetails.value;
       if (habitCtrl.habits.isEmpty) {
         return Padding(
           padding: EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${getGreeting()}, Andrew!',
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
+             
+
+Text(
+  '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
+  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+    color: Theme.of(context).colorScheme.primary,
+  ),
+),
+
               const SizedBox(height: 5),
               Text('Ready to build your first habit?'),
               Expanded(

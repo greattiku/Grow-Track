@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:smart_habit_tracker/Authentication/token_storage.dart';
 import 'package:smart_habit_tracker/Authentication/user_details.dart';
@@ -12,49 +13,7 @@ class AuthService {
       "https://smart-habit-be.onrender.com"; // 🔑 replace with your API
 
 
-//   Future<SignInResponse> signIn(String email, String password) async {
-//   try {
-//     print("👉 Sending signin request to: $baseUrl/auth/login");
-//     print("👉 Payload: {email: $email, password: $password}");
 
-//     final response = await http
-//         .post(
-//           Uri.parse("$baseUrl/auth/login"),
-//           headers: {"Content-Type": "application/json"},
-//           body: jsonEncode({
-//             "email": email,
-//             "password": password,
-//           }),
-//         )
-//         .timeout(const Duration(seconds: 5));
-
-//     print("✅ Response status: ${response.statusCode}");
-//     print("✅ Raw response body: ${response.body}");
-
-//     final data = jsonDecode(response.body);
-
-//     if (response.statusCode == 200) {
-//       print("🎉 Signin success: $data");
-//       return SignInResponse.fromJson(data);
-//     } else if (response.statusCode == 422) {
-//       print("⚠ Validation error: $data");
-//       return SignInResponse.fromValidationError(data);
-//     } else {
-//       print("❌ Signin failed with code ${response.statusCode}");
-//       return SignInResponse.failure(
-//         data["message"] ?? "Sign in failed",
-//         code: data["code"] ?? "SIGNIN_FAILED",
-//       );
-//     }
-//   } on TimeoutException {
-//     print("⏳ Signin request timed out");
-//     return SignInResponse.failure("Request timed out.", code: "TIMEOUT");
-//   } catch (e, stack) {
-//     print("💥 Unexpected signin error: $e");
-//     print(stack);
-//     return SignInResponse.failure("Unexpected error: $e", code: "ERROR");
-//   }
-// }
 
 Future<SignUpResponse> signUp(User user) async {
   try {
@@ -93,124 +52,216 @@ Future<SignUpResponse> signUp(User user) async {
   } catch (e, stack) {
     print("💥 Unexpected signup error: $e");
     print(stack);
-    return SignUpResponse.failure("Unexpected error: $e", code: "ERROR");
+    return SignUpResponse.failure("Unexpected error: ", code: "ERROR");
   }
 }
 
  /// 🔵 Sign In
-  Future<SignInResponse> signIn(String email, String password) async {
-    try {
-      final response = await http
-          .post(
-            Uri.parse("$baseUrl/auth/login"),
-            headers: {"Content-Type": "application/json"},
-            body: jsonEncode({"email": email, "password": password}),
-          );
-          //.timeout(const Duration(seconds: 15));
+//   Future<SignInResponse> signIn(String email, String password) async {
+//     try {
+//       print("🔑 Sending login request to $baseUrl/auth/login");
+// print("📩 Payload: {email: $email, password: $password}");
+// print("🔑 baseUrl = $baseUrl");
 
-      final data = jsonDecode(response.body);
+//       final response = await http
+//           .post(
+//             Uri.parse("$baseUrl/auth/login"),
+//             headers: {"Content-Type": "application/json"},
+//             body: jsonEncode({"email": email, "password": password}),
+//           )
+//           .timeout(const Duration(seconds: 15));
+          
 
-      if (response.statusCode == 200) {
-        // ✅ Save JWT Token locally
-        if (data["token"] != null) {
-          await TokenStorage.saveToken(data["token"]);
-        }
+//       final data = jsonDecode(response.body);
 
-        return SignInResponse.fromJson(data);
+//       if (response.statusCode == 200) {
+// print('response status ${response.statusCode}');
+//         // ✅ Save JWT Token locally
+//         if (data["token"] != null) {
+//             print("🎉 Signup success: $data");
+//           await TokenStorage.saveToken(data["token"]);
+//           print('datatoken ${data['token']}');
+//         }
+
+//         return SignInResponse.fromJson(data);
+//       } else {
+//         return SignInResponse(
+//           success: false,
+//           code: "SIGNIN_FAILED",
+//           message: data["message"] ?? "Sign in failed",
+//         );
+//       }
+//     } on TimeoutException {
+//       return SignInResponse(
+//         success: false,
+//         code: "TIMEOUT",
+//         message: "Request timed out",
+//       );
+//     } catch (e) {
+//       return SignInResponse(
+//         success: false,
+//         code: "ERROR",
+//         message: "Unexpected error: $e",
+//       );
+//     }
+//   }
+
+
+Future<SignInResponse> signIn(String email, String password) async {
+  try {
+    print("🔑 Sending login request to $baseUrl/auth/login");
+    print("📩 Payload: {email: $email, password: $password}");
+    final response = await http
+        .post(
+          Uri.parse("$baseUrl/auth/login"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({"email": email, "password": password}),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    print("HTTP status: ${response.statusCode}");
+    print("RAW response body: ${response.body}");
+    final data = jsonDecode(response.body);
+    print("Decoded JSON: $data");
+
+    if (response.statusCode == 200) {
+      if (data["access_token"] != null && (data["access_token"] as String).isNotEmpty) {
+        print("🎉 Token received: ${data['access_token']}");
+        await TokenStorage.saveToken(data["access_token"]);
+        final check = await TokenStorage.getToken();
+  print("📦 Token just saved (check)===========: $check");
       } else {
-        return SignInResponse(
-          success: false,
-          code: "SIGNIN_FAILED",
-          message: data["message"] ?? "Sign in failed",
-        );
+        print("⚠️ No token field in response or it's null/empty");
       }
-    } on TimeoutException {
+
+      return SignInResponse.fromJson(data);
+    } else {
       return SignInResponse(
         success: false,
-        code: "TIMEOUT",
-        message: "Request timed out",
-      );
-    } catch (e) {
-      return SignInResponse(
-        success: false,
-        code: "ERROR",
-        message: "Unexpected error: $e",
+        code: "SIGNIN_FAILED",
+        message: data["message"] ?? "Sign in failed",
       );
     }
+  } on TimeoutException {
+    return SignInResponse(
+      success: false,
+      code: "TIMEOUT",
+      message: "Request timed out",
+    );
+  } catch (e) {
+    return SignInResponse(
+      success: false,
+      code: "ERROR",
+      message: "Unexpected error: $e",
+    );
   }
+}
 
-  /// 👤 Get User Details (Protected)
-  // Future<UserDetails?> getUserDetails() async {
-  //   try {
-  //     final token = await TokenStorage.getToken();
 
-  //     final response = await http.get(
-  //       Uri.parse("$baseUrl/auth/me"),
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         "Authorization": "Bearer $token",
-  //       },
-  //     ).timeout(const Duration(seconds: 15));
 
-  //     if (response.statusCode == 200) {
-  //       final data = jsonDecode(response.body);
-  //       return UserDetails.fromJson(data);
-  //     } else {
-  //       print("❌ Failed: ${response.body}");
-  //       return null;
-  //     }
-  //   } catch (e) {
-  //     print("⚠️ Error: $e");
-  //     return null;
-  //   }
-  // }
-   Future<UserDetailsResponse> getUserDetails() async {
+  Future<UserDetailsResponse> getUserDetails() async {
+    print('i entered user details=====');
     try {
-      final token = await TokenStorage.getToken(); // 🔑 fetch JWT
+      final token = await TokenStorage.getToken();
+      print("📦 Using token: $token");
+
       if (token == null) {
-        return UserDetailsResponse.error("No token found. Please log in again.");
+        return UserDetailsResponse.error("Please login again.");
       }
 
-      final response = await http
-          .get(
-            Uri.parse("$baseUrl/auth/me"),
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer $token",
-            },
-          )
-          .timeout(const Duration(seconds: 15));
+      final response = await http.get(
+        Uri.parse("$baseUrl/auth/me"),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      print("✅ /auth/me response for user details: ${response.statusCode} ${response.body}");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        return UserDetailsResponse.success(UserDetails.fromJson(data));
+        print('data is==== $data');
+        final user = UserDetails.fromJson(data);
+        print('user is===$user');
+        return UserDetailsResponse.success(user);
       } else {
-        final error = jsonDecode(response.body);
-        return UserDetailsResponse.error(error["detail"] ?? "Failed to fetch user details.");
+        final data = jsonDecode(response.body);
+        return UserDetailsResponse.error(data["message"] ?? "Failed to fetch user details");
       }
-    } on TimeoutException {
-      return UserDetailsResponse.error("Request timed out. Please try again.");
     } catch (e) {
-      return UserDetailsResponse.error("Unexpected error: $e");
+      print("❌ Error fetching user details: $e");
+      return UserDetailsResponse.error("Something went wrong");
     }
   }
 
-  
+
+
+
+Future<User?> updateProfile({
+  required String token,
+  required User user,
+}) async {
+  final url = Uri.parse("$baseUrl/auth/me");
+
+  try {
+    final response = await http.put(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: jsonEncode(user.toJson()),
+    );
+
+    print("🔄 PUT /auth/me => ${response.statusCode} ${response.body}");
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return User.fromJson(data);
+    } else if (response.statusCode == 422) {
+      // Parse Pydantic validation error
+      final data = jsonDecode(response.body);
+      final detail = data["detail"] as List?;
+      final msg = detail != null && detail.isNotEmpty
+          ? detail.first["msg"]
+          : "Validation error";
+      Get.snackbar("Validation Failed", msg);
+      return null;
+    } else {
+      Get.snackbar(
+        "Error",
+        "Failed to update profile: ${response.body}",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return null;
+    }
+  } catch (e) {
+    Get.snackbar("Error", "Something went wrong: $e");
+    return null;
+  }
+}
+
+
   // 🔹 SEND OTP
   // -------------------------------
   Future<Map<String, dynamic>> sendOtp(String email) async {
     try {
       final response = await http
           .post(
-            Uri.parse("$baseUrl/send-otp"),
+            Uri.parse("$baseUrl/auth/forgot-password"),
             headers: {"Content-Type": "application/json"},
             body: jsonEncode({"email": email}),
           )
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
+        print('${response.statusCode}');
+        print("OTP sent to $email");
         return {"success": true, "message": "OTP sent to $email"};
+        
       } else {
+        print('otp failed ${response.statusCode}');
         return {
           "success": false,
           "message": "Failed to send OTP (status ${response.statusCode})",

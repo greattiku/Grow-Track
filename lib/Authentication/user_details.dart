@@ -1,25 +1,54 @@
+// class UserDetails {
+//   final int id;
+//   final String fullName;
+//   final String email;
+//   final bool isActive;
+
+//   UserDetails({
+//     required this.id,
+//     required this.fullName,
+//     required this.email,
+//     required this.isActive,
+//   });
+
+//   factory UserDetails.fromJson(Map<String, dynamic> json) {
+//     return UserDetails(
+//       id: json['id'],
+//       fullName: json['full_name'], // 🔑 snake_case from backend
+//       email: json['email'],
+//       isActive: json['is_active'] ?? false,
+//     );
+//   }
+// }
+
 class UserDetails {
   final int id;
   final String fullName;
   final String email;
-  final DateTime createdAt;
+  final bool isActive;   // ✅ add this
+  final DateTime? createdAt; // make optional since not always returned
 
   UserDetails({
     required this.id,
     required this.fullName,
     required this.email,
-    required this.createdAt,
+    required this.isActive,
+    this.createdAt,
   });
 
   factory UserDetails.fromJson(Map<String, dynamic> json) {
     return UserDetails(
       id: json['id'],
-      fullName: json['fullName'],
-      email: json['email'],
-      createdAt: DateTime.parse(json['created_at']),
+      fullName: json['full_name'] ?? json['fullName'] ?? "",
+      email: json['email'] ?? "",
+      isActive: json['is_active'] ?? true,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'])
+          : null,
     );
   }
 }
+
 
 
 class UserDetailsResponse {

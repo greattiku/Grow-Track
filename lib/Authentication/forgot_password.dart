@@ -61,18 +61,10 @@ class ForgotPasswordPage extends StatelessWidget {
                         if (_authController.validateEmail(
                           _authController.emailController.text,
                         )) {
-                          // _authController.sendPasswordResetEmail();
-                          Get.snackbar(
-                            'Success',
-                            'OTP reset email sent. Please check your inbox.',
-                            snackPosition: SnackPosition.TOP,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
-                            colorText: Theme.of(context).colorScheme.onPrimary,
-                          );
+                           _authController.sendOtp();
+                          
                         }
-                        Get.toNamed(Routes.otp);
+                       // Get.toNamed(Routes.otp);
                       }
                     : null,
                 isLoading: _authController.isLoading.value,

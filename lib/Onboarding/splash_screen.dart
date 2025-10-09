@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/user_model.dart';
-import 'package:smart_habit_tracker/Habits/pages.dart';
-import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
-import 'package:smart_habit_tracker/Onboarding/onboarding_view.dart';
+import 'package:smart_habit_tracker/Profile/profile_repo.dart';
+import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
@@ -27,17 +25,39 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: Duration(seconds: 2),
+      duration: Duration(seconds: 3),
     );
     _animationController.forward();
-    Future.delayed(Duration(seconds: 3), () {
-      if (user != null) {
-        Get.to(SignInScreen());
-      } else {
-        Get.offAll(Pages());
-      }
-      Get.offAll(() => OnboardingScreen());
-    });
+    // Future.delayed(Duration(second
+//     Future.delayed(Duration(seconds: 3), (){//Duration.zero
+// final profileRepo = Get.find<ProfileRepository>();
+//     if (!profileRepo.isLoggedIn) {
+//       // No account yet → go signup
+//       Get.offAllNamed(Routes.signUp);
+//     } else {
+//       // User exists → check if onboarded
+//       if (profileRepo.hasOnboarded) {
+//         Get.offAllNamed(Routes.pages);
+//       } else {
+//         Get.offAllNamed(Routes.habitPreselection);
+//         }
+//   }}); // splash delay
+  Future.delayed(Duration(seconds: 4), () {
+  final profileRepo = Get.find<ProfileRepository>();
+  print("DEBUG: isLoggedIn = ${profileRepo.isLoggedIn}, hasOnboarded = ${profileRepo.hasOnboarded}");
+
+  if (!profileRepo.isLoggedIn) {
+    Get.offAllNamed(Routes.signUp);
+  } else {
+    if (profileRepo.hasOnboarded) {
+      Get.offAllNamed(Routes.pages);
+    } else {
+      Get.offAllNamed(Routes.habitPreselection);
+    }
+  }
+});
+
+
   }
 
   @override
@@ -45,6 +65,10 @@ class _SplashScreenState extends State<SplashScreen>
     _animationController.dispose();
     super.dispose();
   }
+
+
+ 
+
 
   @override
   Widget build(BuildContext context) {
