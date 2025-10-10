@@ -31,7 +31,7 @@ class _HabitsPageState extends State<HabitsPage> {
               borderRadius: BorderRadius.circular(12),
               fillColor: Theme.of(context).colorScheme.primary, // selected background
               selectedColor: Colors.white, // selected text
-              color: Colors.black54, // unselected text
+              color: Theme.of(context).colorScheme.secondary, // unselected text
               isSelected: [
                 _selectedIndex == 0,
                 _selectedIndex == 1,
@@ -42,8 +42,8 @@ class _HabitsPageState extends State<HabitsPage> {
                 });
               },
               constraints: const BoxConstraints(
-                minHeight: 40,
-                minWidth: 190,
+                minHeight: 48,
+                minWidth: 150,
               ),
               children: const [
                 Padding(

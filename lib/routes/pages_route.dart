@@ -22,8 +22,6 @@ import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
 import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/point_history.dart';
-import 'package:smart_habit_tracker/Onboarding/onboarding_screen.dart';
-import 'package:smart_habit_tracker/Onboarding/splash_screen.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
 
 import '../Habits/user_interface/pages.dart';

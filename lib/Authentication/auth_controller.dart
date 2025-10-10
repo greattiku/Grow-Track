@@ -588,78 +588,115 @@ class AuthController extends GetxController {
   var userDetail = Rxn<User>();
 
   /// Update profile
+  // Future<void> updateProfile() async {
+  //   if (!validateEmail(emailController.text)) return;
+
+  //   try {
+  //     isLoading.value = true;
+  //     Get.to(() => LoadingScreen(text: 'Updating account...'));
+
+  //     final token = await TokenStorage.getToken();
+
+  //     if (token == null) {
+  //       isLoading.value = false;
+  //       Get.snackbar("Session Expired", "Please log in again.");
+  //       Get.offAllNamed(Routes.signIn);
+  //       return;
+  //     }
+
+  //     final updatedUser = await _userRepository.updateProfile(
+  //       token,
+  //       User(
+  //         fullName: fullNameController.text.trim(),
+  //         email: emailController.text.trim(),
+  //         password: passwordController.text.trim().isEmpty
+  //             ? null
+  //             : passwordController.text.trim(),
+  //       ),
+  //     );
+
+  //     if (updatedUser != null) {
+  //       userDetails.value = updatedUser.toUserDetails(); // ✅ refresh state
+  //       Get.back(); // close loading screen
+  //       Get.snackbar("Success", "Profile updated successfully!");
+  //     } else {
+  //       Get.back(); // close loading screen
+  //     }
+  //   } catch (e) {
+  //     Get.back();
+  //     Get.snackbar("Error", "Something went wrong: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
+
   Future<void> updateProfile() async {
-    if (!validateEmail(emailController.text)) return;
+  // --- Validate inputs ---
+  validateFullName(fullNameController.text);
+  bool isEmailOk = validateEmail(emailController.text);
 
-    try {
-      isLoading.value = true;
-      Get.to(() => LoadingScreen(text: 'Updating account...'));
-
-      final token = await TokenStorage.getToken();
-
-      if (token == null) {
-        isLoading.value = false;
-        Get.snackbar("Session Expired", "Please log in again.");
-        Get.offAllNamed(Routes.signIn);
-        return;
-      }
-
-      final updatedUser = await _userRepository.updateProfile(
-        token,
-        User(
-          fullName: fullNameController.text.trim(),
-          email: emailController.text.trim(),
-          password: passwordController.text.trim().isEmpty
-              ? null
-              : passwordController.text.trim(),
-        ),
-      );
-
-      if (updatedUser != null) {
-        userDetails.value = updatedUser.toUserDetails(); // ✅ refresh state
-        Get.back(); // close loading screen
-        Get.snackbar("Success", "Profile updated successfully!");
-      } else {
-        Get.back(); // close loading screen
-      }
-    } catch (e) {
-      Get.back();
-      Get.snackbar("Error", "Something went wrong: $e");
-    } finally {
-      isLoading.value = false;
-    }
+  // Password validation (only if user typed something)
+  if (passwordController.text.trim().isNotEmpty) {
+    passwordError.value = validatePassword(passwordController.text);
+  } else {
+    passwordError.value = null; // ignore empty password → don’t force change
   }
+
+  // Check if any error exists
+  if (fullNameError.value != null ||
+      !isEmailOk ||
+      passwordError.value != null) {
+    Get.snackbar("Validation Error", "Please fix the errors before updating.");
+    return;
+  }
+
+  try {
+    isLoading.value = true;
+    Get.to(() => LoadingScreen(text: 'Updating account...'));
+
+    final token = await TokenStorage.getToken();
+    if (token == null) {
+      isLoading.value = false;
+      Get.snackbar("Session Expired", "Please log in again.");
+      Get.offAllNamed(Routes.signIn);
+      return;
+    }
+
+    final updatedUser = await _userRepository.updateProfile(
+      token,
+      User(
+        fullName: fullNameController.text.trim(),
+        email: emailController.text.trim(),
+        password: passwordController.text.trim().isEmpty
+            ? null
+            : passwordController.text.trim(),
+      ),
+    );
+
+    if (updatedUser != null) {
+      userDetails.value = updatedUser.toUserDetails(); // ✅ refresh state
+      Get.back(); // close loading screen
+      Get.snackbar("Success", "Profile updated successfully!");
+    } else {
+      Get.back();
+    }
+  } catch (e) {
+    Get.back();
+    Get.snackbar("Error", "Something went wrong: $e");
+  } finally {
+    isLoading.value = false;
+  }
+}
+
 
   void logout() {
     _userRepository.profileRepo.logout();
 
     // ✅ clear saved profile image
     final profileController = Get.find<ProfileController>();
-    //profileController.clearProfileImage();
+   
 
     Get.offAllNamed(Routes.signIn); // or Routes.login, depending on your flow
   }
 
-  // void confirmLogout() {
-  //   Get.dialog(
-  //     AlertDialog(
-  //       title: Text("Confirm Logout"),
-  //       content: Text("Are you sure you want to logout?"),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Get.back(), // close dialog
-  //           child: Text("Cancel"),
-  //         ),
-  //         ElevatedButton(
-  //           onPressed: () {
-  //             Get.back(); // close dialog first
-  //             logout(); // then logout
-  //           },
-  //           child: Text("Logout"),
-  //         ),
-  //       ],
-  //     ),
-  //     barrierDismissible: false,
-  //   );
-  // }
 }

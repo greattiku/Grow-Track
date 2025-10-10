@@ -8,9 +8,11 @@ import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
+import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
+import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
 import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
-import 'package:smart_habit_tracker/Profile/profile_service.dart';
 
 import 'Habits/repos/habit_repository.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
@@ -52,10 +54,24 @@ Get.put<AuthController>(
   () => HabitRepository(Hive.box('habitBox'), Hive.box('habitRecordBox')),
   fenix: true,
 );
-  Get.put<HabitController>(
-  HabitController(Get.find<HabitRepository>()),
+//   Get.put<HabitController>(
+//   HabitController(Get.find<HabitRepository>(),),
+//   permanent: true,
+// );
+  // --- Register dependencies ---
+   Get.put<HabitsNotificationService>(HabitsNotificationService(), permanent: true);
+  Get.put<NotificationRepository>(NotificationRepository(Hive.box('notificationBox')), permanent: true);
+Get.put<CalendarController>( CalendarController(), permanent: true);
+
+Get.put<HabitController>(
+  HabitController(
+    Get.find<HabitRepository>(),
+    Get.find<HabitsNotificationService>(),
+    Get.find<NotificationRepository>(),
+  ),
   permanent: true,
 );
+
 
     // Get.lazyPut<UserRepository>(() => UserRepository(Get.find<AuthService>()));
     // Get.put<AuthController>(

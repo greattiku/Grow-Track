@@ -28,7 +28,7 @@ class BottomNavItem extends StatelessWidget {
               color: controller.selectedIndex.value == index
                   ? Theme.of(context).colorScheme.primary
                   : Theme.of(context).colorScheme.onSurface,
-              size: 30,
+              size: 25,
 
             ),
             Text(

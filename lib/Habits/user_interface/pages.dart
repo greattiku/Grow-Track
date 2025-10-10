@@ -4,6 +4,7 @@ import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/habits_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
@@ -19,7 +20,7 @@ class Pages extends StatelessWidget {
   final List<Widget> pages = [
     HomePage(),
     ProgressPage(), // your progress page
-    HabitListPage(),
+    HabitsPage(),
     AccountScreen(),
   ];
 
@@ -152,9 +153,11 @@ class Pages extends StatelessWidget {
         offset: const Offset(0, 28), // tweak: 6–12
         child: FloatingActionButton(
           onPressed: () {
+            print('i ust tapped');
             habitCtrl.clearForm();
+            print('about to route=====');
             Get.toNamed(Routes.habitForm);
-
+print('i routed');
             // Create new habit
             //Get.to(() => const HabitForm());
 
