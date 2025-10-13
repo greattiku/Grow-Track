@@ -92,7 +92,7 @@ List<RecentActivity> _buildRecentActivities() {
 
   void _showSortMenu() async {
     final selected = await showMenu<SortOption>(
-      color: Theme.of(context).colorScheme.surface,
+      color: Theme.of(context).scaffoldBackgroundColor,
       context: context,
       position: const RelativeRect.fromLTRB(100, 80, 16, 0),
       items: [
