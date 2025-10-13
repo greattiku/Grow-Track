@@ -39,13 +39,12 @@ class _CustomTextfieldState extends State<CustomTextfield> {
       onChanged: widget.onChanged,
       style: Theme.of(context).textTheme.bodyLarge,
       decoration: InputDecoration(
-        
-                        labelStyle: TextStyle(fontStyle: FontStyle.normal,
-  color: theme.colorScheme.onSecondary,
-  fontWeight: FontWeight.w400,
-  fontSize: 14,
-
-                        ),
+        labelStyle: TextStyle(
+          fontStyle: FontStyle.normal,
+          color: theme.colorScheme.onSecondary,
+          fontWeight: FontWeight.w400,
+          fontSize: 14,
+        ),
         labelText: widget.label,
         hintText: widget.hintText,
         errorText: widget.errorText,

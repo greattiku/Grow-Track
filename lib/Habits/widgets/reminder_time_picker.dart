@@ -79,10 +79,10 @@ class ReminderTimePicker extends StatelessWidget {
           final custom = controller.customTime.value;
           final hourText = custom != null
               ? DateFormat('hh').format(custom)
-              : "--";
+              : "HH";
           final minText = custom != null
               ? DateFormat('mm').format(custom)
-              : "--";
+              : "MM";
           final amPm = custom != null ? DateFormat('a').format(custom) : "AM";
 
           return Row(
@@ -139,6 +139,7 @@ class ReminderTimePicker extends StatelessWidget {
               const SizedBox(width: 15),
               // AM/PM toggle
               Container(
+                height: 55,
                 padding: EdgeInsets.symmetric(horizontal: 3, vertical: 4),
                 decoration: BoxDecoration(
                   border: Border.all(color: Theme
@@ -203,12 +204,12 @@ class ReminderTimePicker extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 70,
-        height: 55,
+        width: 51,
+        height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.onSurface),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Text(text, style: const TextStyle(fontSize: 16)),
       ),

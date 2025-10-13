@@ -51,11 +51,11 @@ class _HabitsPageState extends State<HabitsPage> {
               children: const [
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text("Action Tasks", style: TextStyle(fontSize: 16),),
+                  child: Text("Action Tasks", style: TextStyle(fontSize: 15),),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text("Measured Targets", style: TextStyle(fontSize: 16)),
+                  child: Text("Measured Targets", style: TextStyle(fontSize: 15)),
                 ),
               ],
             ),

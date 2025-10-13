@@ -441,7 +441,7 @@ class HabitLogPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(record?.achieved ?? false? "Completed! Great Job"
+                  Text(progress * 100 == 0? "Ready to Act!": record?.achieved ?? false? "Completed! Great Job"
                       : "Nice Progress", style: Theme
                       .of(context)
                       .textTheme

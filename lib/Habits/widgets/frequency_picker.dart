@@ -135,7 +135,7 @@ class FrequencyPicker extends StatelessWidget {
                           ? "Select Date"
                           : "Day ${controller.selectedMonthlyDay.value}",
                     ),
-                    trailing: const Icon(Icons.edit),
+                    //trailing: const Icon(Icons.edit),
                     onTap: () async {
                       final now = DateTime.now();
                       final picked = await showDatePicker(

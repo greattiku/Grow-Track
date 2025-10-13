@@ -34,10 +34,10 @@ class NotificationPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Notifications"),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => controller.refreshNotifications(),
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.refresh),
+          //   onPressed: () => controller.refreshNotifications(),
+          // ),
           Obx(() {
             if (controller.notifications.isEmpty) return const SizedBox();
             return IconButton(
