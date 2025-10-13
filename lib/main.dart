@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
+import 'package:smart_habit_tracker/Habits/user_interface/pages.dart';
 import 'package:smart_habit_tracker/bindings.dart';
 import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
@@ -63,6 +65,7 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       initialBinding: AppBindings(),
+     // home: Pages(),
       initialRoute: Routes.splashScreen,
       getPages: AppPages.routes,
     );

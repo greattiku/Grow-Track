@@ -29,6 +29,11 @@ class GameController extends GetxController {
     super.onInit();
 
     _loadFromRepo();
+    // Automatically re-check milestones and badges when totalPoints changes
+  ever<int>(totalPoints, (points) {
+    print("🎯 Total points changed: $points — checking achievements...");
+    checkForAchievements(currentStreak, points);
+  });
 
   }
 
@@ -190,9 +195,13 @@ class GameController extends GetxController {
     logs.add(log);
     await _repo.saveLogs(logs);
 
+    // _recalculateTotals();
+    // // await _syncUnlocks();
+    // checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
     _recalculateTotals();
-    // await _syncUnlocks();
-    checkForAchievements(updated.consecutiveDays ?? 0, totalPoints.value);
+final currentTotal = totalPoints.value;
+await checkForAchievements(updated.consecutiveDays ?? 0, currentTotal);
+
   }
 
   bool get hasClaimedToday {
@@ -219,7 +228,9 @@ class GameController extends GetxController {
     final int netPoints = logs.fold(0, (sum, l) => sum + (l.points ?? 0));
     
     // FIX: Clamp the calculated net points to a minimum of 0
-    totalPoints.value = netPoints.clamp(0, netPoints.abs() * 2); 
+    //totalPoints.value = netPoints.clamp(0, netPoints.abs() * 2); 
+    totalPoints.value = max(0, netPoints);
+
     // We clamp to 0 and a large positive number (netPoints.abs() * 2 is a quick way 
     // to get a sufficient max value if netPoints is positive)
 }
@@ -297,7 +308,11 @@ var unlockCounter = 0;
 
 
     // 🔹 Milestones
+    print('im entering milestone==================');
+    milestones.sort((a, b) => (a.requiredPoints ?? 0).compareTo(b.requiredPoints ?? 0));
+print("🎯 Checking achievements: totalPoints=$totalPoints, currentStreak=$currentStreak");
     for (var milestone in milestones) {
+      print("➡️ ${milestone.title} (${milestone.requiredPoints}) unlocked=${milestone.unlocked}");
       if (!milestone.unlocked &&
           totalPoints >= (milestone.requiredPoints ?? 0)) {
         milestone.unlocked = true;
