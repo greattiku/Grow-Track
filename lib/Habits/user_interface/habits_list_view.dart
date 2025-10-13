@@ -129,10 +129,11 @@ class HabitListView extends StatelessWidget {
                             ),
                             Text(
                               habitCtrl.formatReminderTime(habit.reminderTime!),
-                              style: const TextStyle(fontSize: 10,),
+                                style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ),
+                        const SizedBox(height: 5,),
             
                         // If goal habit → show progress UI
                         if (habit.targetAmount != null && habit.measurement != null)
@@ -152,7 +153,8 @@ class HabitListView extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.trending_up, size: 12),
+                                const Icon(Icons.trending_up, size: 14),
+                                const SizedBox(width: 3,),
                                 Text(
                                   "${record?.streakCount ?? 0} "
                                       "${(record?.streakCount ?? 0) == 1 ? 'day' : 'days'}",
@@ -163,7 +165,8 @@ class HabitListView extends StatelessWidget {
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.local_fire_department, size: 12,),
+                                const Icon(Icons.local_fire_department_outlined, size: 14,),
+                                const SizedBox(width: 3,),
                                 Text("${record?.points ?? 0} pts",
                                     style: Theme.of(context).textTheme.bodySmall),
                               ],
@@ -171,7 +174,8 @@ class HabitListView extends StatelessWidget {
                             const SizedBox(width: 30),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today, size: 12,),
+                                const Icon(Icons.calendar_today, size: 14,),
+                                const SizedBox(width: 3,),
                                 Text(
                                   habit.frequency.name[0].toUpperCase() +
                                       habit.frequency.name.substring(1),
@@ -205,112 +209,135 @@ class HabitListView extends StatelessWidget {
       ) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
-                        style: TextStyle(fontSize: 9,)
-                        // Theme.of(context).textTheme.bodySmall?.copyWith(
-                        //   color: Color(0xFF000000)
-                        // ),
+                      Row(
+                        children: [
+                          Text(
+                            "${record?.achievedAmount ?? 0} / ${habit.targetAmount} ${habit.measurement}",
+                            style: Theme.of(context).textTheme.bodySmall,
+                            // Theme.of(context).textTheme.bodySmall?.copyWith(
+                            //   color: Color(0xFF000000)
+                            // ),
+                          ),
+                          // IgnorePointer(
+                          //   child: Checkbox(
+                          //     activeColor: baseColor,
+                          //     side: BorderSide(color: baseColor, width: 1),
+                          //     value: (record?.achievedAmount ?? 0) >=
+                          //         (habit.targetAmount ?? 0),
+                          //     onChanged: (_) {},
+                          //     visualDensity: VisualDensity.compact,
+                          //   ),
+                          // ),
+                        ],
                       ),
-                      IgnorePointer(
-                        child: Checkbox(
-                          activeColor: baseColor,
-                          side: BorderSide(color: baseColor, width: 1),
-                          value: (record?.achievedAmount ?? 0) >=
-                              (habit.targetAmount ?? 0),
-                          onChanged: (_) {},
-                          visualDensity: VisualDensity.compact,
+                      const SizedBox(height: 15,),
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                              blurRadius: 6, // softness
+                              offset: const Offset(2, 4,), // position of shadow
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: progress),
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                            builder: (context, value, _) => LinearProgressIndicator(
+                              value: value,
+                              color: baseColor,
+                              backgroundColor: isDarkMode? Color(0XFF303236): Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              minHeight: 10,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0XFF242629).withOpacity(0.2), // shadow color
-                          blurRadius: 6, // softness
-                          offset: const Offset(2, 4,), // position of shadow
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: progress),
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                        builder: (context, value, _) => LinearProgressIndicator(
-                          value: value,
-                          color: baseColor,
-                          backgroundColor: isDarkMode? Color(0XFF303236): Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          minHeight: 10,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: progress * 100),
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                  builder: (context, value, _) =>
-                      Text("${value.round()}%", style: Theme.of(context).textTheme.bodyMedium),
                 ),
-                const SizedBox(width: 4),
-                _circleButton(Icons.remove, () {
-                  if (record != null) {
-                    habitCtrl.decrementRecord(record, habit.targetAmount!);
-                  }
-                }, baseColor),
-                const SizedBox(width: 5),
-                readOnly ? SizedBox()
-                :
-                SizedBox(
-                  width: 47,
-                  height: 26,
-                  child: TextField(
-                    controller: TextEditingController(
-                      text: inputCtrl.text =
-                          (record?.achievedAmount ?? 0).toString(),
+                const SizedBox(width: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: progress * 100),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      builder: (context, value, _) =>
+                          Text("${value.round()}%", style: Theme.of(context).textTheme.bodySmall),
                     ),
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 8, color: baseColor),
-                    decoration: InputDecoration(
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: BorderSide(color: baseColor),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: BorderSide(color: baseColor),
-                      ),
-                    ),
-                    onSubmitted: (val) {
-                      final parsed = int.tryParse(val) ?? 0;
+                    const SizedBox(width: 4),
+                    _circleButton(Icons.remove, () {
                       if (record != null) {
-                        habitCtrl.setRecordAmount(record, parsed, habit.targetAmount!);
-                        if (parsed >= habit.targetAmount!) {
+                        habitCtrl.decrementRecord(record, habit.targetAmount!);
+                      }
+                    }, baseColor, context),
+                    const SizedBox(width: 5),
+                    readOnly ? SizedBox()
+                    :
+                    SizedBox(
+                      width: 49,
+                      height: 24,
+                      child: TextField(
+                        controller: TextEditingController(
+                          text: inputCtrl.text =
+                              (record?.achievedAmount ?? 0).toString(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: baseColor, fontWeight: FontWeight.w900),
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.zero,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            borderSide: BorderSide(color: baseColor, width: 2),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            borderSide: BorderSide(color: baseColor, width: 2),
+                          ),
+                        ),
+                        onSubmitted: (val) {
+                          final parsed = int.tryParse(val) ?? 0;
+                          if (record != null) {
+                            habitCtrl.setRecordAmount(record, parsed, habit.targetAmount!);
+                            if (parsed >= habit.targetAmount!) {
+                              Get.snackbar(
+                                '🎉 Great job!',
+                                'You hit your target for ${habit.title}!',
+                                backgroundColor: Colors.green,
+                                colorText: Colors.white,
+                                margin: const EdgeInsets.all(16),
+                                duration: const Duration(seconds: 2),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    _circleButton(Icons.add, () {
+                      if (record != null) {
+                        habitCtrl.incrementRecord(record, habit.targetAmount!);
+                        if (record.achievedAmount == habit.targetAmount!) {
                           Get.snackbar(
-                            '🎉 Great job!',
+                            '🌟 Well done!',
                             'You hit your target for ${habit.title}!',
                             backgroundColor: Colors.green,
                             colorText: Colors.white,
@@ -319,27 +346,12 @@ class HabitListView extends StatelessWidget {
                           );
                         }
                       }
-                    },
-                  ),
+                    }, baseColor, context),
+                  ],
                 ),
-                const SizedBox(width: 5),
-                _circleButton(Icons.add, () {
-                  if (record != null) {
-                    habitCtrl.incrementRecord(record, habit.targetAmount!);
-                    if (record.achievedAmount == habit.targetAmount!) {
-                      Get.snackbar(
-                        '🌟 Well done!',
-                        'You hit your target for ${habit.title}!',
-                        backgroundColor: Colors.green,
-                        colorText: Colors.white,
-                        margin: const EdgeInsets.all(16),
-                        duration: const Duration(seconds: 2),
-                      );
-                    }
-                  }
-                }, baseColor),
               ],
             ),
+            const SizedBox(height: 7,)
           ],
         );
       },
@@ -367,14 +379,25 @@ class HabitListView extends StatelessWidget {
                   const SizedBox(height: 2,),
                   // Title / description
                   Text(
-                    habit.description?.isNotEmpty == true
-                        ? habit.description!
-                        : habit.title,
-                    style: Theme
-                        .of(context)
-                        .textTheme
-                        .bodySmall,
+                      (record?.achieved ?? false)?
+                      'Completed (1/1)'
+                          :'Pending (0/1)',
+                      style: Theme
+                          .of(context)
+                           .textTheme
+                           .bodySmall,
                   ),
+                  readOnly? const SizedBox(height: 15,)
+                  : const SizedBox(height: 5,),
+                  // Text(
+                  //   habit.description?.isNotEmpty == true
+                  //       ? habit.description!
+                  //       : habit.title,
+                  //   style: Theme
+                  //       .of(context)
+                  //       .textTheme
+                  //       .bodySmall,
+                  // ),
                   // Progress bar + Done row
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -418,10 +441,10 @@ class HabitListView extends StatelessWidget {
                           (record?.achieved ?? false)? Text("Done", style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium) : Text("Not Done", style: Theme
+                              .bodySmall) : Text("Not Done", style: Theme
                              .of(context)
                              .textTheme
-                             .bodyMedium),
+                             .bodySmall),
                           const SizedBox(width: 15,),
                           readOnly ? SizedBox()
                               :
@@ -527,7 +550,7 @@ class HabitListView extends StatelessWidget {
   //     });
   // }
 
-  Widget _circleButton(IconData icon, VoidCallback onTap, Color color) {
+  Widget _circleButton(IconData icon, VoidCallback onTap, Color color, BuildContext context) {
     return
         readOnly? SizedBox()
             :
@@ -540,7 +563,7 @@ class HabitListView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               color: color,
             ),
-            child: Icon(icon, size: 18, color: Colors.white),
+            child: Icon(icon, size: 18, color: Theme.of(context).scaffoldBackgroundColor),
           ),
         );
   }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
@@ -11,8 +10,6 @@ import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Habits/controllers/color_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
-import 'package:smart_habit_tracker/utils/images.dart';
-import 'package:uuid/uuid.dart';
 import '../models/app_notification.dart';
 import '../models/habit_log.dart';
 import '../models/habit_model.dart';
@@ -38,6 +35,7 @@ class HabitController extends GetxController {
   final enableStartDate = false.obs;
   final enableEndDate = false.obs;
   final enableReminder = false.obs;
+  //final currentStreak = HabitRecord.streakCount.obs;
 
   // Form controllers
   final titleCtrl = TextEditingController();
@@ -438,9 +436,9 @@ class HabitController extends GetxController {
       final hasTarget = targetCtrl.text.trim().isNotEmpty;
 
       if (hasMeasurement && !hasTarget) {
-        trackGoalError.value = "Target amount is required";
+        trackGoalError.value = "Please input your Target Amount";
       } else if (!hasMeasurement && hasTarget) {
-        trackGoalError.value = "Measurement unit is required";
+        trackGoalError.value = "Please input Measurement Unit";
       } else {
         trackGoalError.value = null; // both empty OR both filled → no error
       }
@@ -954,6 +952,33 @@ class HabitController extends GetxController {
   }
 
   /// Return existing record for the current period or create one if none exists.
+  // HabitRecord getOrCreateRecordForNow(Habit h) {
+  //   final records = repo.recordsForHabit(h.id);
+  //   final now = DateTime.now();
+  //
+  //   // compute the intended start for *this* period
+  //   final periodStart = _computePeriodStart(h, now);
+  //
+  //   final match = records.where((r) => r.periodStart == periodStart).toList();
+  //   if (match.isNotEmpty) return match.first;
+  //
+  //   // Create and persist new record
+  //   final newRecord = HabitRecord(
+  //     id: '${h.id}_${periodStart.toIso8601String()}',
+  //     habitId: h.id,
+  //     periodStart: periodStart,
+  //     achievedAmount: 0,
+  //     achieved: false,
+  //     habitTitle: h.title,
+  //     habitIconCode: h.iconCode,
+  //     habitIconFontFamily: h.iconFontFamily,
+  //   );
+  //
+  //   // use repository to persist (works whether you use HiveObjects or not)
+  //   repo.upsertRecord(newRecord);
+  //   return newRecord;
+  // }
+
   HabitRecord getOrCreateRecordForNow(Habit h) {
     final records = repo.recordsForHabit(h.id);
     final now = DateTime.now();
@@ -961,10 +986,32 @@ class HabitController extends GetxController {
     // compute the intended start for *this* period
     final periodStart = _computePeriodStart(h, now);
 
+    // check if record already exists for this period
     final match = records.where((r) => r.periodStart == periodStart).toList();
     if (match.isNotEmpty) return match.first;
 
-    // Create and persist new record
+    // 🧩 find the last previous record
+    HabitRecord? lastRecord;
+    if (records.isNotEmpty) {
+      // sort descending to get most recent
+      records.sort((a, b) => b.periodStart.compareTo(a.periodStart));
+      lastRecord = records.firstWhere(
+            (r) => r.periodStart.isBefore(periodStart),
+        orElse: () => records.first,
+      );
+    }
+
+    // default streak/points
+    int streakCount = 0;
+    int points = 0;
+
+    // 🧠 if last record exists and was achieved, carry over streak and points
+    if (lastRecord != null && lastRecord.achieved) {
+      streakCount = lastRecord.streakCount;
+      points = lastRecord.points;
+    }
+
+    // 🏗️ Create and persist new record
     final newRecord = HabitRecord(
       id: '${h.id}_${periodStart.toIso8601String()}',
       habitId: h.id,
@@ -974,12 +1021,16 @@ class HabitController extends GetxController {
       habitTitle: h.title,
       habitIconCode: h.iconCode,
       habitIconFontFamily: h.iconFontFamily,
+      streakCount: streakCount,
+      points: points,
     );
 
-    // use repository to persist (works whether you use HiveObjects or not)
+    // use repository to persist
     repo.upsertRecord(newRecord);
     return newRecord;
   }
+
+
   HabitRecord? getLatestRecord(String habitId) {
     // 1. Check the currentRecords cache first
     final current = currentRecords[habitId];
@@ -1088,7 +1139,7 @@ Future<void> incrementRecord(HabitRecord record, int target, {int amount = 1}) a
 
   // 2. Perform the increment and clamp to target
   record.achievedAmount = min(record.achievedAmount + amount, target);
-  
+
   // 3. Capture the new achievement status
   final bool isAchievedNow = record.achievedAmount >= target;
 
@@ -1099,13 +1150,13 @@ Future<void> incrementRecord(HabitRecord record, int target, {int amount = 1}) a
   } else if (isAchievedNow && wasAchievedBefore) {
     // 🛑 CASE: Still Achieved (e.g., 10/10 to 10/10)
     // Only update the record data, but DO NOT re-award points or re-calculate streak.
-    await repo.upsertRecord(record);
+    //await repo.upsertRecord(record); //this line was commented out at last update made
   } else {
     // CASE: Still Not Achieved (e.g., 3/10 to 4/10)
     // The previous logic for unachieved records remains valid here, ensuring no points/streak are set.
-    record.achieved = false;
-    record.streakCount = 0;
-    record.points = 0;
+    // record.achieved = false; //starting from here, three lines were commented out at last update made
+    // record.streakCount = 0;
+    // record.points = 0;
     await repo.upsertRecord(record);
   }
 
@@ -1160,13 +1211,13 @@ Future<void> decrementRecord(HabitRecord record, int target, {int amount = 1}) a
 
   if (wasAchievedBefore && !isAchievedNow) {
     // This calls finalizeRecord ONLY when the count drops below the target (e.g., 10/10 -> 9/10).
-    await finalizeRecord(record, target);
-  } else if (!isAchievedNow && !wasAchievedBefore) {
-    // Still Not Achieved (e.g., 4/10 -> 3/10). Only save progress.
-    record.achieved = false;
-    record.streakCount = 0;
-    record.points = 0;
-    await repo.upsertRecord(record);
+    await finalizeRecord(record, target, revoke: true);// revoke: true was added to this line at last update made
+  // } else if (!isAchievedNow && !wasAchievedBefore) { // from this line down to before the next else statement, was commented out at last update made
+  //   // Still Not Achieved (e.g., 4/10 -> 3/10). Only save progress.
+  //   record.achieved = false;
+  //   record.streakCount = 0;
+  //   record.points = 0;
+  //   await repo.upsertRecord(record);
   } else {
     // Still Achieved (e.g., 11/10 -> 10/10). Only save progress.
     await repo.upsertRecord(record);
@@ -1196,7 +1247,7 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
     if (record.achieved) {
       await finalizeRecord(record, 1, revoke: true);
     }
-    
+
     // Reset achievement state regardless of finalizeRecord call
     record.achieved = false;
     record.streakCount = 0;
@@ -1420,7 +1471,7 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
 
 
 // NOTE: You must ensure you have imported 'dart:math' for Random()
-// and that HabitRecord, GameController, GameLog, GameRepository, 
+// and that HabitRecord, GameController, GameLog, GameRepository,
 // Get, etc., are all properly defined/imported in your actual file.
 
 // Assuming these classes/variables are defined elsewhere for context:
@@ -1431,10 +1482,13 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
 // final repo = GameRepository(); // Simplified repository access
 // final currentRecords = RxMap<String, HabitRecord>(); // Simplified RxMap for records
 
-Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false}) async {
+
+  Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false}) async {
   final gameController = Get.find<GameController>();
   final repo = this.repo; // or use your injected repo
   final gameRepo = GameRepository();
+
+
 
   // --- DEBUGGING START ---
   print('Finalizing Record: ${record.habitTitle}');
@@ -1445,11 +1499,11 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
   // 🧩 CASE 1: Habit is being revoked or uncompleted
   // This condition is met if 'revoke' is true OR the achieved amount is now below target.
   if (revoke || record.achievedAmount < target) {
-    
+
     // **CRITICAL CHECK FOR DEDUCTION**: Only deduct points and log if it *was* previously achieved.
     if (record.achieved && record.points > 0) {
       final int removedPoints = record.points;
-      
+
       print('*** REVOKE ACTION: Deducting $removedPoints points ***'); // 👈 ADDED DEBUG
 
       // Reset achievement state
@@ -1460,7 +1514,7 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
       await repo.upsertRecord(record);
       currentRecords[record.habitId] = record;
       // Assuming this is part of your state management and needs to be called
-      currentRecords.refresh(); 
+      currentRecords.refresh();
 
       // 🧮 Deduct the points from total
       gameController.totalPoints.value -= removedPoints;
@@ -1478,9 +1532,9 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
 
       gameController.logs.add(revokeLog);
       await gameRepo.saveLogs(gameController.logs);
-      
+
     } else {
-      // If it wasn't achieved, we still need to update the record 
+      // If it wasn't achieved, we still need to update the record
       // with the new achievedAmount (decremented by the user)
       await repo.upsertRecord(record);
       currentRecords[record.habitId] = record;
@@ -1523,6 +1577,125 @@ Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false
 final currentTotal = gameController.totalPoints.value;
 await gameController.checkForAchievements(gameController.currentStreak, currentTotal);
 }
+
+  // Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false}) async {
+  //   final gameController = Get.find<GameController>();
+  //   final repo = this.repo; // keep using injected repo
+  //   final gameRepo = GameRepository();
+  //
+  //   // Debug
+  //   print('finalizeRecord(): habit=${record.habitTitle ?? record.habitId} '
+  //       'achievedAmount=${record.achievedAmount} target=$target revoke=$revoke '
+  //       'wasAchieved=${record.achieved} streak=${record.streakCount} points=${record.points}');
+  //
+  //   // CASE A: revoke OR achievedAmount dropped below target -> handle un-achievement
+  //   if (revoke || record.achievedAmount < target) {
+  //     // Only perform deduction/logging if this record was previously marked achieved and had points
+  //     if (record.achieved && (record.points ?? 0) > 0) {
+  //       final int removedPoints = record.points;
+  //       print('finalizeRecord(): revoking previously awarded points ($removedPoints)');
+  //
+  //       // Reset achievement state for this record
+  //       record.achieved = false;
+  //       record.achievedAmount = min(record.achievedAmount, target - 1); // ensure below target
+  //       record.streakCount = 0;
+  //       record.points = 0;
+  //
+  //       // Persist record
+  //       await repo.upsertRecord(record);
+  //       currentRecords[record.habitId] = record;
+  //       currentRecords.refresh();
+  //
+  //       // Deduct from total points and add a negative log
+  //       gameController.totalPoints.value = max(0, gameController.totalPoints.value - removedPoints);
+  //
+  //       final revokeLog = GameLog(
+  //         id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
+  //         date: DateTime.now(),
+  //         source: 'habit_revoke:${record.id}',
+  //         points: -removedPoints,
+  //         habitTitle: record.habitTitle,
+  //         iconCode: record.habitIconCode,
+  //         iconFontFamily: record.habitIconFontFamily,
+  //       );
+  //
+  //       gameController.logs.add(revokeLog);
+  //       await gameRepo.saveLogs(gameController.logs);
+  //
+  //     } else {
+  //       // Not previously achieved -> just persist the updated achievedAmount (already < target)
+  //       await repo.upsertRecord(record);
+  //       currentRecords[record.habitId] = record;
+  //       currentRecords.refresh();
+  //     }
+  //
+  //     return; // done for revoke/uncomplete
+  //   }
+  //
+  //   // CASE B: achievedAmount >= target --> achievement branch
+  //   final bool wasAlreadyAchieved = record.achieved;
+  //
+  //   // If already achieved, keep existing streak/points but ensure they're consistent with previous record
+  //   if (wasAlreadyAchieved) {
+  //     // Confirm/repair streak consistency if needed (useful if previous record changed)
+  //     final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
+  //     int desiredStreak = 1;
+  //     if (last != null && last.achieved) {
+  //       desiredStreak = last.streakCount + 1;
+  //     }
+  //
+  //     // Avoid reducing the visible streak; prefer the existing streak if it is already larger.
+  //     if (record.streakCount < desiredStreak) {
+  //       record.streakCount = desiredStreak;
+  //       record.points = 100 * record.streakCount; // use your points formula
+  //       await repo.upsertRecord(record);
+  //       currentRecords[record.habitId] = record;
+  //       currentRecords.refresh();
+  //     } else {
+  //       // Already correct — just ensure persisted
+  //       await repo.upsertRecord(record);
+  //       currentRecords[record.habitId] = record;
+  //       currentRecords.refresh();
+  //     }
+  //
+  //     // No change to gameController.totalPoints because points were already awarded earlier
+  //     print('finalizeRecord(): record already achieved; keeping streak=${record.streakCount}, points=${record.points}');
+  //     return;
+  //   }
+  //
+  //   // Not previously achieved -> mark as achieved, compute streak, award points and log
+  //   if (!wasAlreadyAchieved && record.achievedAmount >= target) {
+  //     record.achieved = true;
+  //
+  //     // check the previous record for streak continuation
+  //     final last = await repo.getPreviousRecord(record.habitId, record.periodStart);
+  //     if (last != null && last.achieved) {
+  //       record.streakCount = last.streakCount + 1;
+  //     } else {
+  //       record.streakCount = 1;
+  //     }
+  //
+  //     // Calculate points (adjust multiplier as you want)
+  //     record.points = 100 * record.streakCount;
+  //
+  //     // Persist and update caches
+  //     await repo.upsertRecord(record);
+  //     currentRecords[record.habitId] = record;
+  //     currentRecords.refresh();
+  //
+  //     // Add to GameLog and increase total points
+  //     await _addGameLog(record, points: record.points);
+  //
+  //     print('finalizeRecord(): new achievement -> streak=${record.streakCount}, points=${record.points}');
+  //     return;
+  //   }
+  //
+  //   // Fallback: persist any changes (should rarely reach here)
+  //   await repo.upsertRecord(record);
+  //   currentRecords[record.habitId] = record;
+  //   currentRecords.refresh();
+  // }
+
 
 // ---
 

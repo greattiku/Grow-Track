@@ -106,6 +106,7 @@ class _HomePageState extends State<HomePage> {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 width: 20,
@@ -116,7 +117,8 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(habit.title, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis)),
+              Text(habit.title, style: const TextStyle(fontSize: 11, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 3,),
             ],
           ),
         );
@@ -453,7 +455,7 @@ class _HomePageState extends State<HomePage> {
                                     habit.title,
                                     style: Theme.of(context)
                                         .textTheme
-                                        .titleMedium
+                                        .labelLarge
                                   ),
                                   const SizedBox(width: 10),
                                   // GestureDetector(
@@ -482,7 +484,7 @@ class _HomePageState extends State<HomePage> {
                             Text((habit.targetAmount != null && habit.measurement != null)?
                               "${record?.achievedAmount ?? 0} / ${habit.targetAmount ?? 1} ${habit.measurement ?? ''}"
                               : record?.achieved == true? 'Done': 'Not Done',
-                              style: Theme.of(context).textTheme.bodyMedium
+                              style: Theme.of(context).textTheme.bodySmall
 
                             ),
                           ],
@@ -592,7 +594,7 @@ class _HomePageState extends State<HomePage> {
                                     "${value.round()}%",
                                     style: Theme.of(context)
                                         .textTheme
-                                        .bodyMedium
+                                        .bodySmall
                                   ),
                                 ),
                                 // Text('${(progress * 100).round()}%',

@@ -705,6 +705,7 @@ class _HabitFormState extends State<HabitForm> {
                           ),
                           const SizedBox(height: 5),
                           CustomTextfield(
+                            keyboardType: TextInputType.text,
                             controller: habitCtrl.measurementCtrl,
                             hintText: 'e.g., cups, minutes, reps',
                             onChanged: (value) {
@@ -932,7 +933,7 @@ class _HabitFormState extends State<HabitForm> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Reminder Message',
+                          'Reminder Message (optional)',
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: theme.colorScheme.onSecondary,
                           ),
