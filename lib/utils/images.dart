@@ -18,7 +18,7 @@ class AppImages {
   static const String settings = "assets/images/svg/settngssvg.svg";
   static const String logout = "assets/images/svg/logoutsvg.svg";
   static const String support = "assets/images/svg/supportsvg.svg";
-
+static const String secondrookieBadge = "assets/images/svg/Rookie2.svg";
 
   //badges
   static const String habitmaster = "assets/images/svg/#4第四等级habitmastersvg.svg";

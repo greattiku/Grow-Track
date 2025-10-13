@@ -50,6 +50,7 @@ class _SplashScreenState extends State<SplashScreen>
       // Logged in (token exists)
       Get.offAllNamed(Routes.pages); // Go to main app
     }
+   // Get.toNamed(Routes.home);
   }
 
   @override

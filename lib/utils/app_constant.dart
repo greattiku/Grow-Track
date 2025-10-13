@@ -11,7 +11,8 @@ class AppConstants {
       description: '1-day streak',
       iconPath: AppImages.pngRookie,
       requiredStreak: 1,
-      message: 'You just earned your first badge. Unlock \nmore badges to collect the Trail blazer badge'
+      message:
+          'You just earned your first badge. Unlock \nmore badges to collect the Trail blazer badge',
     ),
     GameBadge(
       id: 'kickstarter',
@@ -19,7 +20,7 @@ class AppConstants {
       description: '2-day streak',
       iconPath: AppImages.pngkickstarter,
       requiredStreak: 2,
-      message: 'You’ve begun your journey'
+      message: 'You’ve begun your journey',
     ),
     GameBadge(
       id: 'consistent',
@@ -139,7 +140,7 @@ class AppConstants {
     Milestone(
       id: 'explorer',
       title: 'Explorer',
-      description: 'Welcome',
+      description: '250 Points',
       iconPath: AppImages.pngExplorer,
       requiredPoints: 250,
     ),
@@ -149,78 +150,78 @@ class AppConstants {
       description: '500 Points',
       iconPath: AppImages.pngPathfinder,
       requiredPoints: 500,
-      message: 'You’ve begun your journey'
+      message: 'You’ve begun your journey',
     ),
     Milestone(
       id: 'adventurer',
       title: 'Adventurer',
-      description: '500 Points',
+      description: '1000 Points',
       iconPath: AppImages.pngAdventure,
-      requiredPoints: 500,
-      message: 'Consistency is your superpower'
+      requiredPoints: 1000,
+      message: 'Consistency is your superpower',
     ),
     Milestone(
       id: 'challenger',
       title: 'Challenger',
-      description: '700 Points',
+      description: '2000 Points',
       iconPath: AppImages.pngChallenger,
-      requiredPoints: 1000,
+      requiredPoints: 2000,
     ),
     Milestone(
       id: 'warrior',
       title: 'Warrior',
-      description: '2000 Points',
+      description: '35000 Points',
       iconPath: AppImages.pngWarrior,
-      requiredPoints: 2000,
+      requiredPoints: 35000,
     ),
     Milestone(
       id: 'guardian',
       title: 'Guardian',
-      description: '3000 Points',
+      description: '5000 Points',
       iconPath: AppImages.pngGuardian,
-      requiredPoints: 3000,
+      requiredPoints: 5000,
     ),
     Milestone(
       id: 'conqueror',
       title: 'Conqueror',
-      description: '5000 Points',
+      description: '7000 Points',
       iconPath: AppImages.conqueror,
-      requiredPoints: 5000,
+      requiredPoints: 7000,
     ),
     Milestone(
       id: 'trailblazer',
       title: 'Trailblazer',
-      description: '7000 Points',
+      description: '10000 Points',
       iconPath: AppImages.trailblazer,
-      requiredPoints:7000,
+      requiredPoints: 10000,
     ),
     Milestone(
       id: 'achiever',
       title: 'Achiever',
-      description: '9000 Points',
+      description: '12500 Points',
       iconPath: AppImages.achiever,
-      requiredPoints: 9000,
+      requiredPoints: 12500,
     ),
     Milestone(
       id: 'champion_m',
       title: 'Champion',
-      description: '12000 Points',
+      description: '14000 Points',
       iconPath: AppImages.explorer,
-      requiredPoints: 12000,
+      requiredPoints: 14000,
     ),
     Milestone(
       id: 'hero',
       title: 'Hero',
-      description: '14000 Points',
+      description: '17500 Points',
       iconPath: AppImages.pathfinder,
-      requiredPoints:14000,
+      requiredPoints: 17500,
     ),
     Milestone(
       id: 'victor',
       title: 'Victor',
-      description: '18000 Points',
+      description: '20000 Points',
       iconPath: AppImages.adventure,
-      requiredPoints: 18000,
+      requiredPoints: 20000,
     ),
     Milestone(
       id: 'titan',
@@ -265,5 +266,4 @@ class AppConstants {
       requiredPoints: 50000,
     ),
   ];
-  
 }

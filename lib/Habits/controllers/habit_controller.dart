@@ -1573,6 +1573,9 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
     currentRecords[record.habitId] = record;
     currentRecords.refresh();
   }
+  // _recalculateTotals();
+final currentTotal = gameController.totalPoints.value;
+await gameController.checkForAchievements(gameController.currentStreak, currentTotal);
 }
 
   // Future<void> finalizeRecord(HabitRecord record, int target, {bool revoke = false}) async {
