@@ -20,6 +20,8 @@ class FrequencyPicker extends StatelessWidget {
               key: ValueKey(controller.frequency.value), // <-- forces recreate on change
             value: controller.frequency.value,
             isExpanded: true,
+            dropdownColor: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(10),
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               border: OutlineInputBorder(

@@ -104,8 +104,10 @@ class HabitListView extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(habit.title,
-                                      style: Theme.of(context).textTheme.labelLarge),
-                                  const SizedBox(width: 10),
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                        overflow: TextOverflow.ellipsis
+                                      )),
+                                  const SizedBox(width: 5),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
                                   //     Routes.habitForm,

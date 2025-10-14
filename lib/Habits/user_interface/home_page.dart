@@ -455,9 +455,11 @@ class _HomePageState extends State<HomePage> {
                                     habit.title,
                                     style: Theme.of(context)
                                         .textTheme
-                                        .labelLarge
+                                        .labelLarge?.copyWith(
+                                      overflow: TextOverflow.ellipsis
+                                    )
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 5),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
                                   //     Routes.habitForm,
