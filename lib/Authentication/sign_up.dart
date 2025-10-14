@@ -85,7 +85,7 @@ class SignUpPage extends StatelessWidget {
                     ),
                     // const SizedBox(width: 8),
                     Text(
-                      'I agree to GrowTrack\'s',
+                      'I agree to GrowTrack',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w400,
                         fontSize: 12,

@@ -131,11 +131,46 @@ void _loadUserFromStorage() {
       hasSpecialChar.value;
   // ----------------- VALIDATION -----------------
 
-  void validateFullName(String? value) {
-    fullNameError.value = (value == null || value.isEmpty)
-        ? 'Full name cannot be empty'
-        : null;
+  // void validateFullName(String? value) {
+  //   fullNameError.value = (value == null || value.isEmpty)
+  //       ? 'Full name cannot be empty'
+  //       : null;
+  // }
+void validateFullName(String? value) {
+  if (value == null || value.trim().isEmpty) {
+    fullNameError.value = 'Full name cannot be empty';
+    return;
   }
+
+  final trimmedValue = value.trim();
+
+  // ✅ Check length limit (max 50)
+  if (trimmedValue.length > 50) {
+    fullNameError.value = 'Full name cannot exceed 50 characters';
+    return;
+  }
+
+  // ✅ Allow only alphabets and limited special characters
+  final nameRegExp = RegExp(r"^[A-Za-z\s\-\.'’]+$");
+
+  if (!nameRegExp.hasMatch(trimmedValue)) {
+    fullNameError.value =
+        'Full name can only contain letters, spaces, hyphens, apostrophes, and periods';
+    return;
+  }
+
+  // ✅ Reject if it has no letters (only symbols)
+  final onlyLettersRegExp = RegExp(r"[A-Za-z]");
+  if (!onlyLettersRegExp.hasMatch(trimmedValue)) {
+    fullNameError.value = 'Full name must contain at least one letter';
+    return;
+  }
+
+  // ✅ Passed all checks
+  fullNameError.value = null;
+}
+
+
 
   bool validateEmail(String? value) {
     if (value != null && GetUtils.isEmail(value)) {

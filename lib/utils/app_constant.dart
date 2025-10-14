@@ -27,7 +27,7 @@ class AppConstants {
       title: 'Consistent',
       description: '7-day streak',
       iconPath: AppImages.pngConsistent,
-      requiredStreak: 7,
+      requiredStreak: 3,
     ),
     GameBadge(
       id: 'committed',
