@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
+import '../../controllers/theme_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../models/habit_model.dart';
 import 'habits_list_view.dart';
@@ -158,6 +159,8 @@ class _ProgressPageState extends State<ProgressPage> {
 
   /// ---------------- Daily Tab ----------------
   Widget _buildDailyTab(BuildContext context) {
+    final themeController = Get.find<ThemeController>();
+    final isDarkMode = themeController.isDarkMode.value;
     return Obx(() {
       final dailyHabits = habitCtrl.dailyHabits;
       final dailyRecords = habitCtrl.currentRecords.values
@@ -279,8 +282,11 @@ class _ProgressPageState extends State<ProgressPage> {
                     width: 110,
                     // padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     decoration: BoxDecoration(
-                      color: Color(0xFF6888E5),
+                      color: isDarkMode? Color(0xFf1D4ED8)
+                          :Color(0xFF6888E5),
                       borderRadius: BorderRadius.circular(80),
+                        border: Border.all(color: isDarkMode? Colors.white
+                            :Color(0xFF6888E5))
                     ),
                     // Percentage Text
                     child: Center(

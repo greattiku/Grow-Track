@@ -15,6 +15,8 @@ import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
+import '../../controllers/theme_controller.dart';
+
 class Pages extends StatelessWidget {
   Pages({super.key});
 
@@ -35,6 +37,9 @@ class Pages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeController = Get.find<ThemeController>();
+    final isDarkMode = themeController.isDarkMode.value;
+
     final habitCtrl = Get.find<HabitController>();
 
     final BottomNavController bottomNavController =
@@ -120,7 +125,7 @@ class Pages extends StatelessWidget {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(30),
-                            color: Theme.of(context).colorScheme.onSecondaryContainer,
+                            color: isDarkMode? Color(0xFF303236): Color(0xFFEBF3FE),
                           ),
                           child: Icon(Icons.notifications, color: Color(0xFF6888E5)),
                         ),
