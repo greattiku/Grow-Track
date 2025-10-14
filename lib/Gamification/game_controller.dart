@@ -14,6 +14,10 @@ import 'package:smart_habit_tracker/utils/images.dart';
 
 class GameController extends GetxController {
   final GameRepository _repo = GameRepository();
+//  final GameRepository _repo;
+
+//   GameController({GameRepository? repo})
+//       : _repo = repo ?? GameRepository(); // ✅ initialized only here
 
   final dailyClaim = Rx<DailyClaim?>(null);
   final logs = <GameLog>[].obs;
@@ -25,10 +29,10 @@ class GameController extends GetxController {
   final unlockedBadges = <String>[].obs;
 
   @override
-  void onInit() {
+ Future<void>  onInit() async{
     super.onInit();
 
-    _loadFromRepo();
+   await _loadFromRepo();
     // Automatically re-check milestones and badges when totalPoints changes
   ever<int>(totalPoints, (points) {
     print("🎯 Total points changed: $points — checking achievements...");
@@ -36,6 +40,17 @@ class GameController extends GetxController {
   });
 
   }
+
+ // GameController({GameRepository? repo}) : _repo = repo ?? GameRepository();
+
+
+
+  // Future<void> _loadFromRepo() async {
+  //   dailyClaim.value = await _repo.loadDailyClaim();
+  //   logs.assignAll(await _repo.loadLogs());
+  //   badges.assignAll(await _repo.loadBadges());
+  //   milestones.assignAll(await _repo.loadMilestones());
+  // }
 
   // Future<void> _loadFromRepo() async {
   //   dailyClaim.value = await _repo.loadDailyClaim();
@@ -463,12 +478,21 @@ extension GameControllerStats on GameController {
 
 
 /////////=======HABITS========//////////////
-   int get totalHabitPoints {
-    return logs
-        .where((log) => (log.source?.contains('habit') ?? false))
-        .map((log) => log.points ?? 0)
-        .fold(0, (sum, points) => sum + points);
-  }
+  //  int get totalHabitPoints {
+  //   return logs
+  //       .where((log) => (log.source?.contains('habit') ?? false))
+  //       .map((log) => log.points ?? 0)
+  //       .fold(0, (sum, points) => sum + points);
+  // }
+  int get totalHabitPoints {
+  final total = logs
+      .where((log) => (log.source?.contains('habit') ?? false))
+      .map((log) => log.points ?? 0)
+      .fold(0, (sum, points) => sum + points);
+
+  return max(0, total); // 👈 clamp to 0
+}
+
 
  int get weeklyHabitPoints {
     final now = DateTime.now();
@@ -492,16 +516,30 @@ extension GameControllerStats on GameController {
 
       
 /// ✅ Total habit points earned today
+// int get dailyHabitPoints {
+//   final now = DateTime.now();
+//   final startOfDay = DateTime(now.year, now.month, now.day);
+
+//   return logs
+//       .where((log) =>
+//           log.date != null &&
+//           log.date!.isAfter(startOfDay) &&
+//           (log.source?.contains('habit') ?? false)) // ✅ habit only
+//       .fold(0, (sum, log) => sum + (log.points ?? 0));
+// }
 int get dailyHabitPoints {
   final now = DateTime.now();
   final startOfDay = DateTime(now.year, now.month, now.day);
 
-  return logs
+  final total = logs
       .where((log) =>
           log.date != null &&
           log.date!.isAfter(startOfDay) &&
-          (log.source?.contains('habit') ?? false)) // ✅ habit only
+          (log.source?.contains('habit') ?? false))
       .fold(0, (sum, log) => sum + (log.points ?? 0));
+
+  return max(0, total); // 👈 clamp to 0
 }
+
   
 }

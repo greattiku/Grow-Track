@@ -9,9 +9,7 @@ import 'package:smart_habit_tracker/Gamification/recent_activities.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
-
-
-enum SortOption {all, newest, highestPoints, habitOnly, gameOnly }
+enum SortOption { all, newest, highestPoints, habitOnly, gameOnly }
 
 class PointHistoryScreen extends StatefulWidget {
   const PointHistoryScreen({super.key});
@@ -24,7 +22,6 @@ class _PointHistoryScreenState extends State<PointHistoryScreen> {
   final PageController _pageController = PageController();
   final gameController = Get.find<GameController>();
   final habitController = Get.find<HabitController>();
-
 
   SortOption _currentSort = SortOption.newest;
 
@@ -42,53 +39,53 @@ class _PointHistoryScreenState extends State<PointHistoryScreen> {
     );
   }
 
+  List<RecentActivity> _buildRecentActivities() {
+    final activities = <RecentActivity>[];
 
-List<RecentActivity> _buildRecentActivities() {
-  final activities = <RecentActivity>[];
+    for (final log in gameController.logs) {
+      if (log.points == null || log.points == 0) continue;
 
-  for (final log in gameController.logs) {
-    if (log.points == null || log.points == 0) continue;
+      final normalizedSource = (log.source?.contains('habit') ?? false)
+          ? 'habit'
+          : 'game';
 
-    final normalizedSource = (log.source?.contains('habit') ?? false)
-        ? 'habit'
-        : 'game';
+      activities.add(
+        RecentActivity(
+          title: log.habitTitle ?? log.source ?? 'Unknown',
+          points: log.points!,
+          date: log.date ?? DateTime.now(),
+          source: normalizedSource, // ✅ consistent
+          icon: log.iconCode != null
+              ? IconData(
+                  log.iconCode!,
+                  fontFamily: log.iconFontFamily ?? 'MaterialIcons',
+                )
+              : null,
+          assetPath: log.assetPath,
+        ),
+      );
+    }
 
-    activities.add(RecentActivity(
-      title: log.habitTitle ??
-      log.source ?? 'Unknown',
-      points: log.points!,
-      date: log.date ?? DateTime.now(),
-      source: normalizedSource, // ✅ consistent
-      icon: log.iconCode != null
-          ? IconData(log.iconCode!, fontFamily: log.iconFontFamily ?? 'MaterialIcons')
-          : null,
-      assetPath: log.assetPath,
-    ));
+    // apply sorting
+    switch (_currentSort) {
+      case SortOption.all:
+        break;
+      case SortOption.newest:
+        activities.sort((a, b) => b.date.compareTo(a.date));
+        break;
+      case SortOption.highestPoints:
+        activities.sort((a, b) => b.points.compareTo(a.points));
+        break;
+      case SortOption.habitOnly:
+        activities.retainWhere((a) => a.source == 'habit');
+        break;
+      case SortOption.gameOnly:
+        activities.retainWhere((a) => a.source == 'game');
+        break;
+    }
+
+    return activities;
   }
-  
-
-  // apply sorting
-  switch (_currentSort) {
-    case SortOption.all:
-    break;
-    case SortOption.newest:
-      activities.sort((a, b) => b.date.compareTo(a.date));
-      break;
-    case SortOption.highestPoints:
-      activities.sort((a, b) => b.points.compareTo(a.points));
-      break;
-    case SortOption.habitOnly:
-      activities.retainWhere((a) => a.source == 'habit');
-      break;
-    case SortOption.gameOnly:
-      activities.retainWhere((a) => a.source == 'game');
-      break;
-  }
-
-  return activities;
-  
-}
-
 
   void _showSortMenu() async {
     final selected = await showMenu<SortOption>(
@@ -96,25 +93,40 @@ List<RecentActivity> _buildRecentActivities() {
       context: context,
       position: const RelativeRect.fromLTRB(100, 80, 16, 0),
       items: [
-         PopupMenuItem(
+        PopupMenuItem(
           value: SortOption.all,
-          child: Text('Show All',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
+          child: Text(
+            'Show All',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+          ),
         ),
-         PopupMenuItem(
+        PopupMenuItem(
           value: SortOption.newest,
-          child: Text('Newest First',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
+          child: Text(
+            'Newest First',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+          ),
         ),
-         PopupMenuItem(
+        PopupMenuItem(
           value: SortOption.highestPoints,
-          child: Text('Highest Points',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
+          child: Text(
+            'Highest Points',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+          ),
         ),
-         PopupMenuItem(
+        PopupMenuItem(
           value: SortOption.habitOnly,
-          child: Text('Habit Only',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
+          child: Text(
+            'Habit Only',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+          ),
         ),
-         PopupMenuItem(
+        PopupMenuItem(
           value: SortOption.gameOnly,
-          child: Text('Game Only',style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),),
+          child: Text(
+            'Game Only',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+          ),
         ),
       ],
     );
@@ -219,7 +231,10 @@ List<RecentActivity> _buildRecentActivities() {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
-                  child: Text('Recent Activities', style: theme.textTheme.titleMedium),
+                  child: Text(
+                    'Recent Activities',
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.sort),
@@ -230,7 +245,7 @@ List<RecentActivity> _buildRecentActivities() {
             const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
-                padding: EdgeInsets.zero,
+               // padding: EdgeInsets.zero,
                 itemCount: recentActivities.length,
                 itemBuilder: (context, index) {
                   final activity = recentActivities[index];
@@ -240,79 +255,77 @@ List<RecentActivity> _buildRecentActivities() {
                       width: 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
-                        color: theme.colorScheme.surface
+                        color: theme.colorScheme.surface,
                       ),
-                      child:_buildActivityIcon(activity),
-                      //  activity.assetPath.endsWith('.svg')
-                      //     ? SvgPicture.asset(activity.assetPath, height: 28, width: 28)
-                      //     : Image.asset(activity.assetPath, height: 28, width: 28),
-
-//                       return ListTile(
-//   leading: _buildLogIcon(log.assetPath),
-//   title: Text(log.source ?? ''),
-//   subtitle: Text('${log.points} pts'),
-// );
+                      child: _buildActivityIcon(activity),
                     ),
-                    title: Text(activity.title,style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12
-                    ),),
-                    subtitle: Text('Completed ${_formatTime(activity.date)}',style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12
-                    ),),
-                     trailing: SizedBox(
-    width: 80, // Adjust this width as needed to fit your content
-    child: Row(
-      mainAxisSize: MainAxisSize.min, // Use min to let the Row shrink to its children's size
-      children: [
-        SvgPicture.asset(AppImages.goldCoin, height: 19),
-        Text(
-          activity.points > 0
-          ?
-          '+${activity.points} Pts'
-          :'${activity.points} Pts',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            fontSize: 12
-          ),
-        ),
-      ],
-    ),
-  ),
+                    title: Text(
+                      activity.title,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Completed ${_formatTime(activity.date)}',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 12,
+                      ),
+                    ),
+                    trailing: SizedBox(
+                      width:
+                          100, // Adjust this width as needed to fit your content
+                      child: Row(
+                        //mainAxisSize: MainAxisSize.min, // Use min to let the Row shrink to its children's size
+                        children: [
+                          SvgPicture.asset(AppImages.goldCoin, height: 19),
+                          Text(
+                            activity.points > 0
+                                ? '+${activity.points} Pts'
+                                : '${activity.points} Pts',
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 },
               ),
             ),
-
           ],
         ),
       ),
     );
   }
 
-String _formatTime(DateTime date) {
-  final hour = date.hour % 12 == 0 ? 12 : date.hour % 12; // convert 0,12 -> 12
-  final minute = date.minute.toString().padLeft(2, '0');
-  final period = date.hour < 12 ? 'AM' : 'PM';
-  return '$hour:$minute $period';
-}
-
-Widget _buildActivityIcon(RecentActivity activity) {
-  if (activity.icon != null) {print('ativity title${activity.title}====');
-    return Icon(activity.icon, size: 28);
+  String _formatTime(DateTime date) {
+    final hour = date.hour % 12 == 0
+        ? 12
+        : date.hour % 12; // convert 0,12 -> 12
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour < 12 ? 'AM' : 'PM';
+    return '$hour:$minute $period';
   }
 
-  if (activity.assetPath != null) {
-    if (activity.assetPath!.endsWith('.svg')) {
-      return SvgPicture.asset(activity.assetPath!, height: 28, width: 28);
-    } else {
-      return Image.asset(activity.assetPath!, height: 28, width: 28);
+  Widget _buildActivityIcon(RecentActivity activity) {
+    if (activity.icon != null) {
+      print('ativity title${activity.title}====');
+      return Icon(activity.icon, size: 28);
     }
+
+    if (activity.assetPath != null) {
+      if (activity.assetPath!.endsWith('.svg')) {
+        return SvgPicture.asset(activity.assetPath!, height: 28, width: 28);
+      } else {
+        return Image.asset(activity.assetPath!, height: 28, width: 28);
+      }
+    }
+
+    // fallback
+    return const Icon(Icons.help_outline, size: 28);
   }
-
-  // fallback
-  return const Icon(Icons.help_outline, size: 28);
-}
-
 }
