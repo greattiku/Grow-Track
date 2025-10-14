@@ -145,6 +145,25 @@ class FrequencyPicker extends StatelessWidget {
                         initialDate: now,
                         firstDate: DateTime(now.year, now.month, 1),
                         lastDate: DateTime(now.year, now.month + 12, 31),
+                        builder: (context, child){
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: ColorScheme(
+                                surface: Theme.of(context).scaffoldBackgroundColor,
+                                primary: Theme.of(context).colorScheme.primary,
+                                onError: Theme.of(context).colorScheme.error,
+                                onPrimary: Theme.of(context).colorScheme.onPrimary,
+                                brightness: Theme.of(context).brightness,
+                                secondary: Theme.of(context).secondaryHeaderColor,
+                                error: Theme.of(context).colorScheme.error,
+                                onSecondary: Theme.of(context).colorScheme.onSecondary,
+                                onSurface: Theme.of(context).colorScheme.onSurface
+
+                              )
+                            ),
+                            child: child!,
+                          );
+                        }
                       );
                       if (picked != null) {
                         controller.selectedMonthlyDay.value = picked.day;

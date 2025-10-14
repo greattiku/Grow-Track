@@ -64,7 +64,7 @@ class HabitListView extends StatelessWidget {
                 color: Theme.of(context).scaffoldBackgroundColor,
                 boxShadow: [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.2), // shadow color
+                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.08), // shadow color
                     blurRadius: 6, // softness
                     offset: const Offset(2, 4,), // position of shadow
                   ),
