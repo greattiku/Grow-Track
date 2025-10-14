@@ -122,6 +122,24 @@ class ReminderTimePicker extends StatelessWidget {
                     initialTime: custom != null
                         ? TimeOfDay.fromDateTime(custom)
                         : const TimeOfDay(hour: 6, minute: 0),
+                      builder: (context, child){
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                              colorScheme: ColorScheme(
+                                  surface: Theme.of(context).scaffoldBackgroundColor,
+                                  primary: Theme.of(context).colorScheme.primary,
+                                  onError: Theme.of(context).colorScheme.error,
+                                  onPrimary: Theme.of(context).colorScheme.onPrimary,
+                                  brightness: Theme.of(context).brightness,
+                                  secondary: Theme.of(context).secondaryHeaderColor,
+                                  error: Theme.of(context).colorScheme.error,
+                                  onSecondary: Theme.of(context).colorScheme.onSecondary,
+                                  onSurface: Theme.of(context).colorScheme.onSurface
+                              )
+                          ),
+                          child: child!,
+                        );
+                      }
                   );
                   if (picked != null) {
                     controller.customTime.value = DateTime(

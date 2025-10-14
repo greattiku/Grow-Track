@@ -20,6 +20,8 @@ class FrequencyPicker extends StatelessWidget {
               key: ValueKey(controller.frequency.value), // <-- forces recreate on change
             value: controller.frequency.value,
             isExpanded: true,
+            dropdownColor: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(10),
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               border: OutlineInputBorder(
@@ -143,6 +145,25 @@ class FrequencyPicker extends StatelessWidget {
                         initialDate: now,
                         firstDate: DateTime(now.year, now.month, 1),
                         lastDate: DateTime(now.year, now.month + 12, 31),
+                        builder: (context, child){
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: ColorScheme(
+                                surface: Theme.of(context).scaffoldBackgroundColor,
+                                primary: Theme.of(context).colorScheme.primary,
+                                onError: Theme.of(context).colorScheme.error,
+                                onPrimary: Theme.of(context).colorScheme.onPrimary,
+                                brightness: Theme.of(context).brightness,
+                                secondary: Theme.of(context).secondaryHeaderColor,
+                                error: Theme.of(context).colorScheme.error,
+                                onSecondary: Theme.of(context).colorScheme.onSecondary,
+                                onSurface: Theme.of(context).colorScheme.onSurface
+
+                              )
+                            ),
+                            child: child!,
+                          );
+                        }
                       );
                       if (picked != null) {
                         controller.selectedMonthlyDay.value = picked.day;

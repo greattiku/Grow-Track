@@ -117,7 +117,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(habit.title, style: const TextStyle(fontSize: 11, overflow: TextOverflow.ellipsis)),
+              Expanded(child: Text(habit.title, style: const TextStyle(fontSize: 11, overflow: TextOverflow.ellipsis))),
               const SizedBox(width: 3,),
             ],
           ),
@@ -451,13 +451,17 @@ class _HomePageState extends State<HomePage> {
                             Expanded(
                               child: Row(
                                 children: [
-                                  Text(
-                                    habit.title,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
+                                  Expanded(
+                                    child: Text(
+                                      habit.title,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge?.copyWith(
+                                        overflow: TextOverflow.ellipsis
+                                      )
+                                    ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 5),
                                   // GestureDetector(
                                   //   onTap: () => Get.toNamed(
                                   //     Routes.habitForm,

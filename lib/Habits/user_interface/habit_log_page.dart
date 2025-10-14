@@ -44,6 +44,7 @@ class HabitLogPage extends StatelessWidget {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             title: const Text('Delete Task'),
             content: const Text(
                 'Are you sure you want to delete this habit? This action cannot be undone.'),
@@ -211,49 +212,57 @@ class HabitLogPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    height: 50,
-                    width: 50,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 5, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: isDarkMode? cardColor.withOpacity(0.2): cardColor,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Icon(
-                      IconData(
-                        habit.iconCode ?? Icons.flag.codePoint,
-                        fontFamily: 'MaterialIcons',
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      height: 50,
+                      width: 50,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 5, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: isDarkMode? cardColor.withOpacity(0.2): cardColor,
+                        borderRadius: BorderRadius.circular(5),
                       ),
-                      color: isDarkMode? cardColor : Colors.white,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(width: 10,),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    //mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        habit.title,
-                        style: Theme
-                            .of(context)
-                            .textTheme
-                            .titleMedium!
-                            .copyWith(fontWeight: FontWeight.bold,),
+                      child: Icon(
+                        IconData(
+                          habit.iconCode ?? Icons.flag.codePoint,
+                          fontFamily: 'MaterialIcons',
+                        ),
+                        color: isDarkMode? cardColor : Colors.white,
+                        size: 30,
                       ),
-                      Text(
-                          habit.description ?? '',
+                    ),
+                    const SizedBox(width: 10,),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      //mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          habit.title,
                           style: Theme
                               .of(context)
                               .textTheme
-                              .bodyMedium
-                      ),
-                    ],
-                  ),
-                ],
+                              .titleMedium!
+                              .copyWith(fontWeight: FontWeight.bold,),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(
+                          width: 160,
+                          child: Text(
+                              habit.description ?? '',
+                              style: Theme
+                                  .of(context)
+                                  .textTheme
+                                  .bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,7 +780,7 @@ class HabitLogPage extends StatelessWidget {
       children: [
         Icon(icon, size: 16,),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 14, )),
+        Text(text, style: const TextStyle(fontSize: 12, )),
       ],
     );
   }
@@ -780,7 +789,7 @@ class HabitLogPage extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: Color(0xFFEC4D1C),),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 14)),
+        Text(text, style: const TextStyle(fontSize: 12)),
       ],
     );
   }
