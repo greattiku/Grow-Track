@@ -206,7 +206,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 24,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).primaryColorDark,
                             ),
                       ),
                       const SizedBox(width: 6),
@@ -427,7 +427,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             ?.copyWith(
                                fontWeight: FontWeight.w700,
                               fontSize: 24,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).primaryColorDark,
                             ),
                       ),
                       const SizedBox(width: 6),
@@ -623,7 +623,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             ?.copyWith(
                                fontWeight: FontWeight.w700,
                               fontSize: 24,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).primaryColorDark,
                             ),
                       ),
                       const SizedBox(width: 6),
