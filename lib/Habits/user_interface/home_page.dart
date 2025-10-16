@@ -151,7 +151,7 @@ class _HomePageState extends State<HomePage> {
               child: Text(
                 '${getGreeting()}, ${user != null ? getFirstName(user.fullName) : ''}!',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).primaryColorDark,
                 ),
               ),
             ),
@@ -236,7 +236,8 @@ class _HomePageState extends State<HomePage> {
                     width: 130,
                     padding: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
-                      color: Theme.of(
+                      color: isDarkMode? Color(0xFF303236)
+                      :Theme.of(
                         context,
                       ).colorScheme.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
@@ -246,7 +247,7 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         Icon(
                           Icons.bar_chart,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: Theme.of(context).primaryColorDark,
                           size: 14,
                         ),
                         // const SizedBox(width: 3),
@@ -254,7 +255,7 @@ class _HomePageState extends State<HomePage> {
                           'Habit Insight',
                           style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
+                                color: Theme.of(context).primaryColorDark,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -289,7 +290,7 @@ class _HomePageState extends State<HomePage> {
                           ' ${gameController.totalPointBalance}',
                           style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
+                                color: Theme.of(context).primaryColorDark,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -329,8 +330,11 @@ class _HomePageState extends State<HomePage> {
                           width: 100,
                           height: 100,
                           decoration: BoxDecoration(
-                            color: Color(0xFF6888E5),
+                            color: isDarkMode? Color(0xFf1D4ED8)
+                                :Color(0xFF6888E5),
                             borderRadius: BorderRadius.circular(80),
+                            border: Border.all(color: isDarkMode? Colors.white
+                            :Color(0xFF6888E5))
                           ),
                           // Percentage Text
                           child: Center(
@@ -370,7 +374,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     "See More",
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: Theme.of(context).primaryColorDark,
                     ),
                   ),
                 ),
@@ -410,7 +414,7 @@ class _HomePageState extends State<HomePage> {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.2), // shadow color
+                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.08), // shadow color
                     blurRadius: 6, // softness
                     offset: const Offset(2, 4,), // position of shadow
                   ),

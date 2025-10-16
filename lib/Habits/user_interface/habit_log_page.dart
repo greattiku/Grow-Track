@@ -243,8 +243,8 @@ class HabitLogPage extends StatelessWidget {
                           style: Theme
                               .of(context)
                               .textTheme
-                              .titleMedium!
-                              .copyWith(fontWeight: FontWeight.bold,),
+                              .bodyLarge!
+                              .copyWith(fontWeight: FontWeight.w900,),
                           overflow: TextOverflow.ellipsis,
                         ),
                         SizedBox(
@@ -261,6 +261,7 @@ class HabitLogPage extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(width: 2,),
                   ],
                 ),
               ),
