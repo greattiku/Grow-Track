@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/pages.dart';
 import 'package:smart_habit_tracker/bindings.dart';
 import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/controllers/theme_controller.dart';
@@ -25,7 +23,7 @@ void main() async {
     // ⭐ Initialize WorkManager
     await Workmanager().initialize(
       callbackDispatcher,
-      isInDebugMode: true, // Set to false for production
+    //  isInDebugMode: true, // Set to false for production
     );
   }
   // Initialize Work manager first

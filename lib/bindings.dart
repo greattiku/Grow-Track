@@ -11,7 +11,7 @@ import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.da
 import 'package:smart_habit_tracker/Habits/repos/notification_repo.dart';
 import 'package:smart_habit_tracker/Habits/services/habits_notification_service.dart';
 import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
-import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
+import 'package:smart_habit_tracker/Profile/profile_controller.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
 
 import 'Habits/repos/habit_repository.dart';

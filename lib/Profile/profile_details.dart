@@ -1,13 +1,11 @@
-// lib/screens/profile_screen.dart
-import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Authentication/required_passwordfield.dart';
-import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';
 
-import 'profile controller.dart';
+import 'profile_controller.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -18,7 +16,7 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final authController = Get.find<AuthController>();
     final profileController = Get.find<ProfileController>();
-
+    
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -209,7 +207,11 @@ class ProfileScreen extends StatelessWidget {
   double radius = 60,
 }) {
   
-
+    Color applyOpacity(Color color, double opacity) {
+  assert(opacity >= 0 && opacity <= 1);
+  // convert to 0-255 alpha to avoid precision loss
+  return color.withAlpha((opacity * 255).round());
+}
   return Obx(() {
     final profileImageFile = profileController.profileImage.value;
 
@@ -219,7 +221,7 @@ class ProfileScreen extends StatelessWidget {
         CircleAvatar(
           radius: radius,
           backgroundColor: profileImageFile == null
-              ? theme.colorScheme.primary.withOpacity(0.5)
+              ? applyOpacity(theme.colorScheme.primary,0.5) 
               : Colors.transparent,
           child: profileImageFile != null
               ? ClipOval(
@@ -239,34 +241,6 @@ class ProfileScreen extends StatelessWidget {
                 ),
         ),
 
-        // Camera icon overlay
-        // Positioned(
-        //   bottom: 4,
-        //   right: 4,
-        //   child: GestureDetector(
-        //     onTap: profileController.pickProfileImage,
-        //     child: Container(
-        //       padding: const EdgeInsets.all(6),
-        //       decoration: BoxDecoration(
-        //         border: Border.all(color: theme.primaryColorDark,),
-        //         color: theme.scaffoldBackgroundColor,
-        //         shape: BoxShape.circle,
-        //         boxShadow: [
-        //           BoxShadow(
-        //             color: Colors.black.withOpacity(0.2),
-        //             blurRadius: 4,
-        //             offset: const Offset(0, 2),
-        //           ),
-        //         ],
-        //       ),
-        //       child:  Icon(
-        //         Icons.camera_alt,
-        //         size: 18,
-        //         color: theme.primaryColorDark,
-        //       ),
-        //     ),
-        //   ),
-        // ),
 
         // Camera icon overlay
 Positioned(
@@ -319,7 +293,7 @@ Positioned(
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: applyOpacity(Colors.black, 0.2),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),

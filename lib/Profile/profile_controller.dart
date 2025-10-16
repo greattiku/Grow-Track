@@ -3,48 +3,8 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
-
-
-// class ProfileController extends GetxController {
-// //   final ProfileRepository _profileRepository;  ProfileController(this._profileRepository);
-// //  final _profileRepo =Get.find<Profil>
-// final ProfileRepository _profileRepository; 
-// ProfileController(this._profileRepository);
-//   final ImagePicker _picker = ImagePicker();
-
-//   var profileImage = Rxn<File>();
-
-//   @override
-//   void onInit() {
-//     super.onInit();
-//     _loadProfileImage();
-//   }
-
-
-  
-
-//   void _loadProfileImage() {
-//     final savedPath = _profileRepository.getProfileImagePath();
-//     if (savedPath != null) {
-//       profileImage.value = File(savedPath);
-//     }
-//   }
-
-//   Future<void> pickProfileImage() async {
-//     final XFile? image = await _picker.pickImage(source: ImageSource.camera);
-//     if (image != null) {
-//       final newImageFile = File(image.path);
-//       profileImage.value = newImageFile;
-//       await _profileRepository.saveProfileImagePath(image.path);
-//     }
-//   }
-// }
-
-
 import 'dart:io' show File; // Only for mobile
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io';
-import 'dart:typed_data';
 
 // class ProfileController extends GetxController {
 //   final ProfileRepository _profileRepository;

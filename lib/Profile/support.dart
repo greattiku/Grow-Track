@@ -36,7 +36,7 @@ class AccountSupport extends StatelessWidget {
               children: [
                 Icon(
                   Icons.support_agent,
-                  color: AppColors.SecondryTextDark,
+                  color: AppColors.secondryTextDark,
                   size: 100,
                 ),
                 Text('Need help? We’ve got you covered.',style: theme.textTheme.headlineMedium?.copyWith(

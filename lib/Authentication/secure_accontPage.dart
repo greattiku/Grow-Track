@@ -10,7 +10,7 @@ import 'package:smart_habit_tracker/widgets/rounded_button.dart';
 class SecureAccountPage extends StatelessWidget {
   final AuthController _authController = Get.find<AuthController>();
 
-  SecureAccountPage({Key? key}) : super(key: key);
+  SecureAccountPage({super.key});
 
   @override
   Widget build(BuildContext context) {

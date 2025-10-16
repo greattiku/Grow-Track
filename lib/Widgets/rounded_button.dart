@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smart_habit_tracker/Authentication/loading_screen.dart';
-import 'package:smart_habit_tracker/Widgets/loading_animation.dart';
 
 class RoundedButton extends StatelessWidget {
   final String text;

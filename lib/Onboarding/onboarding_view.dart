@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Profile/profile_repo.dart';
-import 'package:smart_habit_tracker/Widgets/rounded_button.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
@@ -9,7 +8,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class OnboardingView extends StatefulWidget {
-  OnboardingView({super.key});
+  const OnboardingView({super.key});
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -69,6 +68,11 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
+        Color applyOpacity(Color color, double opacity) {
+  assert(opacity >= 0 && opacity <= 1);
+  // convert to 0-255 alpha to avoid precision loss
+  return color.withAlpha((opacity * 255).round());
+}
     return Column(
       children: [
         Expanded(
@@ -125,9 +129,10 @@ class _OnboardingViewState extends State<OnboardingView> {
                 controller: _pageController,
                 count: pages.length,
                 effect: ExpandingDotsEffect(
-                  dotColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.3),
+                  dotColor: applyOpacity(Theme.of(context).colorScheme.onSurface, 0.3),
+                  //Theme.of(
+                  //   context,
+                  // ).colorScheme.onSurface.withOpacity(0.3),
                   activeDotColor: Theme.of(context).colorScheme.primary,
                 ),
               ),

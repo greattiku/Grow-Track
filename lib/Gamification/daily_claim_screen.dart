@@ -36,7 +36,6 @@ class DailyClaimScreen extends StatelessWidget {
           child: SafeArea(
             child: Obx(() {
               final claim = ctrl.dailyClaim.value;
-              final currentDay = claim?.currentDay ?? 0;
               final streak = claim?.consecutiveDays ?? 0;
               final lastClaim = claim?.lastClaimedAt;
 
@@ -267,8 +266,13 @@ class _AchievementOverlayState extends State<AchievementOverlay>
 
   @override
   Widget build(BuildContext context) {
+    Color applyOpacity(Color color, double opacity) {
+  assert(opacity >= 0 && opacity <= 1);
+  // convert to 0-255 alpha to avoid precision loss
+  return color.withAlpha((opacity * 255).round());
+}
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.7),
+      backgroundColor: applyOpacity(Colors.black, 0.7),// Colors.black.withOpacity(0.7),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

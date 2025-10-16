@@ -10,7 +10,7 @@ import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
-import 'package:smart_habit_tracker/Profile/profile%20controller.dart';
+import 'package:smart_habit_tracker/Profile/profile_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
 import 'package:smart_habit_tracker/utils/helper_utility.dart';

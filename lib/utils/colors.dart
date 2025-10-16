@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_habit_tracker/utils/custom_textStyles.dart';
+import 'package:smart_habit_tracker/utils/custom_textstyles.dart';
 
 // Your primary blue color from the design, named 'brand' as in the image
 // A dark blue
@@ -22,7 +22,7 @@ class AppColors {
   static const Color whiteTextColor = Color(0xFFFFFFFF);
   static const Color secondaryTextLight = Color(0XFF60646C);
   static const Color disabledOnLightSurface = Color(0XFFCCCCCC);
-  static const Color SecondryTextDark = Color(0XFF6888E5);
+  static const Color secondryTextDark = Color(0XFF6888E5);
   static const Color darkSurfce = Color(0XFF303236);
   static const Color lightSurface = Color(0XFFCCCCCC);
    
@@ -126,8 +126,13 @@ final lightTheme = ThemeData(
       return AppColors.lightSurface; // Thumb color when OFF
     }),
     trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+          Color applyOpacity(Color color, double opacity) {
+  assert(opacity >= 0 && opacity <= 1);
+  // convert to 0-255 alpha to avoid precision loss
+  return color.withAlpha((opacity * 255).round());
+}
       if (states.contains(WidgetState.selected)) {
-        return AppColors.primary.withOpacity(0.5); // Track color when ON
+        return applyOpacity(AppColors.primary,0.5);  // Track color when ON
       }
       return AppColors.borderLight; // Track color when OFF
     }),
@@ -153,7 +158,7 @@ final darkTheme = ThemeData(
     primaryContainer: AppColors.darkSurfce,
     onSecondaryContainer: AppColors.brandFade,
   ),
-  primaryColorDark: AppColors.SecondryTextDark,
+  primaryColorDark: AppColors.secondryTextDark,
   scaffoldBackgroundColor: AppColors.darkBackGroundColor,
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.darkBackGroundColor,
@@ -227,13 +232,13 @@ final darkTheme = ThemeData(
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
       if (states.contains(WidgetState.selected)) {
-        return AppColors.SecondryTextDark; // Thumb color when ON
+        return AppColors.secondryTextDark; // Thumb color when ON
       }
       return AppColors.darkSurfce; // Thumb color when OFF
     }),
     trackColor: WidgetStateProperty.resolveWith<Color>((states) {
       if (states.contains(WidgetState.selected)) {
-        return AppColors.SecondryTextDark; // Track color when ON
+        return AppColors.secondryTextDark; // Track color when ON
       }
       return AppColors.borderDark; // Track color when OFF
     }),

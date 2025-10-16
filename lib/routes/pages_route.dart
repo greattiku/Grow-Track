@@ -13,7 +13,7 @@ import 'package:smart_habit_tracker/Authentication/otp.dart';
 import 'package:smart_habit_tracker/Authentication/reset_successpage.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_in_screen.dart';
 import 'package:smart_habit_tracker/Authentication/screens/sign_up_screen.dart';
-import 'package:smart_habit_tracker/Authentication/secure_accontPage.dart';
+import 'package:smart_habit_tracker/Authentication/secure_accontpage.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_form.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_log_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habit_preselection_page.dart';

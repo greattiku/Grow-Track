@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
-import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import 'package:smart_habit_tracker/Widgets/custom_text_field.dart';
 import 'package:smart_habit_tracker/Widgets/rounded_button.dart';
 class ForgotPasswordPage extends StatelessWidget {
   final AuthController _authController = Get.find<AuthController>();
 
-  ForgotPasswordPage({Key? key}) : super(key: key);
+  ForgotPasswordPage({super.key});
 
   @override
   Widget build(BuildContext context) {
