@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import '../controllers/color_picker_controller.dart';
 import 'color_picker_modal.dart';
 

@@ -12,7 +12,7 @@ import 'package:intl/intl.dart';
     return initials;
   }
 
-Color _applyOpacity(Color color, double opacity) {
+Color applyOpacity(Color color, double opacity) {
   assert(opacity >= 0 && opacity <= 1);
   // convert to 0-255 alpha to avoid precision loss
   return color.withAlpha((opacity * 255).round());
@@ -93,7 +93,7 @@ void showAppSnackBar({
   final baseColor = bgColor ?? Colors.red; // default error color
   final backgroundColor = (opacity == null)
       ? baseColor
-      : _applyOpacity(baseColor, opacity);
+      : applyOpacity(baseColor, opacity);
 
   Get.snackbar(
     title,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/color_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/frequency_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_picker.dart';
@@ -38,8 +37,8 @@ class _HabitFormState extends State<HabitForm> {
   final ColorPickerController colorCtrl = Get.find<ColorPickerController>();
   final ThemeController themeController = Get.find<ThemeController>();
 
-  final IconData _defaultIcon = Icons.calendar_today;
-  final Color _defaultColor = Color(0xFFFCD8CD);
+  //final IconData _defaultIcon = Icons.calendar_today;
+  //final Color _defaultColor = Color(0xFFFCD8CD);
   //final HabitFrequency _defaultFrequency = HabitFrequency.daily;
 
 
@@ -154,7 +153,7 @@ class _HabitFormState extends State<HabitForm> {
   }
 
   // --- Collapsible Field Widget ---
-  Widget _CollapsibleHabitField({
+  Widget _collapsibleHabitField({
     required String fieldKey,
     required String title,
     required String hintText,
@@ -557,7 +556,7 @@ class _HabitFormState extends State<HabitForm> {
               const SizedBox(height: 10),
 
               // 1. Title
-              Obx(() => _CollapsibleHabitField(
+              Obx(() => _collapsibleHabitField(
                 fieldKey: 'title',
                 title: 'Habit Title',
                 hintText: 'Habit Title (e.g., Drink water)',
@@ -591,7 +590,7 @@ class _HabitFormState extends State<HabitForm> {
               )),
 
               // 2. Description
-              _CollapsibleHabitField(
+              _collapsibleHabitField(
                 fieldKey: 'description',
                 title: 'Description',
                 hintText: 'Description',
@@ -604,7 +603,7 @@ class _HabitFormState extends State<HabitForm> {
 
               // 3. Personalization (Icon & Color)
               // START CHANGE: Combined Icon (3) and Color (4) into one field
-              _CollapsibleHabitField(
+              _collapsibleHabitField(
                   fieldKey: 'personalization',
                   title: 'Personalization',
                   hintText: 'Personalization',
@@ -622,7 +621,7 @@ class _HabitFormState extends State<HabitForm> {
 
               // 4. Frequency
                Obx(()=>
-                 _CollapsibleHabitField(
+                 _collapsibleHabitField(
                   fieldKey: 'frequency',
                   title: 'Frequency',
                   hintText: 'Frequency',
@@ -655,7 +654,7 @@ class _HabitFormState extends State<HabitForm> {
                ),
 
               // 5. Track with Goal (Goal)
-              Obx(()=> _CollapsibleHabitField(
+              Obx(()=> _collapsibleHabitField(
                   fieldKey: 'goal',
                   title: 'Goal Tracking',
                   hintText: 'Default Check-ins or Track with a Goal',
@@ -764,7 +763,7 @@ class _HabitFormState extends State<HabitForm> {
 
               // 6. Schedule (Start Date & End Date)
               // START CHANGE: Combined Start Date (7) and End Date (8) into one field
-              _CollapsibleHabitField(
+              _collapsibleHabitField(
                 fieldKey: 'schedule',
                 title: 'Start/End Date',
                 hintText: 'Start/End Date',
@@ -870,7 +869,7 @@ class _HabitFormState extends State<HabitForm> {
               ),
               // 7. Reminders (Time & Message)
               // START CHANGE: Combined Reminder Time (9) and Reminder Message (10) into one field
-              _CollapsibleHabitField(
+              _collapsibleHabitField(
                 fieldKey: 'reminders',
                 title: 'Reminder',
                 hintText: 'Reminder',
