@@ -4,7 +4,7 @@ import 'package:smart_habit_tracker/Habits/widgets/color_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/frequency_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/icon_picker.dart';
 import 'package:smart_habit_tracker/Habits/widgets/reminder_time_picker.dart';
-import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import 'package:smart_habit_tracker/Widgets/custom_text_field.dart';
 import '../../controllers/theme_controller.dart';
 import '../../routes/pages_route.dart';
 import '../../utils/colors.dart';

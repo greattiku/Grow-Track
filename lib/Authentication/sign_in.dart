@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
-import 'package:smart_habit_tracker/Widgets/custom_textField.dart';
+import 'package:smart_habit_tracker/Widgets/custom_text_field.dart';
 import 'package:smart_habit_tracker/Widgets/rounded_button.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 

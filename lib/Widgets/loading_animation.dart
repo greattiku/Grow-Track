@@ -7,10 +7,10 @@ class FourDotLoader extends StatefulWidget {
   const FourDotLoader({super.key});
 
   @override
-  _FourDotLoaderState createState() => _FourDotLoaderState();
+  FourDotLoaderState createState() => FourDotLoaderState();
 }
 
-class _FourDotLoaderState extends State<FourDotLoader>
+class FourDotLoaderState extends State<FourDotLoader>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;

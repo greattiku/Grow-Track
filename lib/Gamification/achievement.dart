@@ -1,15 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
-
-import 'package:smart_habit_tracker/Gamification/badges.dart';
-import 'package:smart_habit_tracker/Gamification/current_achievement_card.dart';
-import 'package:smart_habit_tracker/Gamification/game_controller.dart';
-import 'package:smart_habit_tracker/Gamification/milestone.dart';
-import 'package:smart_habit_tracker/utils/app_constant.dart';
 
 import 'package:smart_habit_tracker/utils/colors.dart';
-import 'package:smart_habit_tracker/utils/images.dart';
 
 class AchievementCard extends StatelessWidget {
   final String? iconPath;
@@ -29,11 +20,7 @@ class AchievementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color _applyOpacity(Color color, double opacity) {
-  assert(opacity >= 0 && opacity <= 1);
-  // convert to 0-255 alpha to avoid precision loss
-  return color.withAlpha((opacity * 255).round());
-}
+
     final theme = Theme.of(context);
     return Column(
        mainAxisSize:MainAxisSize.min, // Use min size to prevent unnecessary space

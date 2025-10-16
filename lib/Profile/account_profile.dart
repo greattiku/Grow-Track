@@ -4,9 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Gamification/badges.dart';
-import 'package:smart_habit_tracker/Gamification/current_achievement_card.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
-import 'package:smart_habit_tracker/Gamification/point_history.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
@@ -24,7 +22,6 @@ class AccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final GameController gamificationController = Get.find();
 
     return Scaffold(

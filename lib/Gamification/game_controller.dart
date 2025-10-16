@@ -1,4 +1,4 @@
-import 'package:flutter_svg/flutter_svg.dart';
+
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Gamification/badges.dart';
 import 'package:smart_habit_tracker/Gamification/daily_claim.dart';
@@ -6,18 +6,24 @@ import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
 import 'package:smart_habit_tracker/Gamification/daily_service.dart';
 import 'package:smart_habit_tracker/Gamification/game_log.dart';
 import 'dart:math';
-import 'package:flutter/material.dart';
 import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Gamification/milestone.dart';
 import 'package:smart_habit_tracker/utils/app_constant.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 
 class GameController extends GetxController {
-  final GameRepository _repo = GameRepository();
+  // final GameRepository _repo = GameRepository();
 //  final GameRepository _repo;
 
 //   GameController({GameRepository? repo})
 //       : _repo = repo ?? GameRepository(); // ✅ initialized only here
+  final GameRepository _repo;
+final bool testMode;
+
+  GameController({GameRepository? repo, this.testMode = false})
+      : _repo = repo ?? GameRepository();
+  // GameController({GameRepository? repo})
+  //     : _repo = repo ?? GameRepository(); // ✅ default fallback
 
   final dailyClaim = Rx<DailyClaim?>(null);
   final logs = <GameLog>[].obs;
@@ -288,6 +294,7 @@ await checkForAchievements(updated.consecutiveDays ?? 0, currentTotal);
 var unlockCounter = 0;
     // 🔹 Badges
     for (var badge in badges) {
+       if (badge.unlocked) continue; // 👈 skip already unlocked
       if (!badge.unlocked && currentStreak >= (badge.requiredStreak ?? 0)) {
         badge.unlocked = true;
         badge.unlockedTime ??= now.add(Duration(milliseconds: unlockCounter++));
@@ -303,6 +310,7 @@ var unlockCounter = 0;
       );
       logs.add(log);
 
+if (!testMode) {
       await Get.dialog(
         AchievementOverlay(
           title: "New Badge Unlocked!",
@@ -313,6 +321,7 @@ var unlockCounter = 0;
         ),
         barrierDismissible: false,
       );
+      }
       }
     }
     if (badgesUpdated) {
@@ -327,6 +336,7 @@ var unlockCounter = 0;
     milestones.sort((a, b) => (a.requiredPoints ?? 0).compareTo(b.requiredPoints ?? 0));
 print("🎯 Checking achievements: totalPoints=$totalPoints, currentStreak=$currentStreak");
     for (var milestone in milestones) {
+       if (milestone.unlocked) continue; // 👈 skip already unlocked
       print("➡️ ${milestone.title} (${milestone.requiredPoints}) unlocked=${milestone.unlocked}");
       if (!milestone.unlocked &&
           totalPoints >= (milestone.requiredPoints ?? 0)) {
@@ -343,7 +353,7 @@ print("🎯 Checking achievements: totalPoints=$totalPoints, currentStreak=$curr
           assetPath: milestone.iconPath,
         );
         logs.add(log);
-
+if (!testMode) {
         await Get.dialog(
           AchievementOverlay(
             title: "New Milestone Unlocked!",
@@ -354,6 +364,7 @@ print("🎯 Checking achievements: totalPoints=$totalPoints, currentStreak=$curr
           ),
           barrierDismissible: false,
         );
+}
       }
     }
     if (milestonesUpdated) {

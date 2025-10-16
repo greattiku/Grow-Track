@@ -1,7 +1,6 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:smart_habit_tracker/Gamification/point_history.dart';
 import 'package:smart_habit_tracker/Gamification/point_history_model.dart';
 import 'package:smart_habit_tracker/utils/colors.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -188,7 +187,7 @@ SizedBox(width: 35,),
                 count: pageCount,
                 onDotClicked: onDotTapped,
                 effect: WormEffect(
-                  dotColor: AppColors.SecondryTextDark,
+                  dotColor: AppColors.secondryTextDark,
                   activeDotColor: AppColors.whiteTextColor,
                   dotHeight: 8,
                   dotWidth: 8,
