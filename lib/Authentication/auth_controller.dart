@@ -184,20 +184,7 @@ void validateFullName(String? value) {
     }
   }
 
-  // String? validatePassword(String? value) {
-  //   if (value == null || value.isEmpty) {
-  //     return 'Please enter a password';
-  //   }
-  //   if (value.length < 8) {
-  //     return 'Password must be at least 8 characters';
-  //   }
-  //   if (!RegExp(
-  //     r'^(?=.[a-z])(?=.[A-Z])(?=.\d)(?=.[!@#\$%^&*()_+=\-{}\[\]|:;"<>,.?/~`]).+$',
-  //   ).hasMatch(value)) {
-  //     return 'Password must contain at least one \nuppercase letter,\none lowercase letter, \none number, \none character';
-  //   }
-  //   return null; // ✅ valid
-  // }
+
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
@@ -279,7 +266,7 @@ void validateFullName(String? value) {
     try {
       final user = User(
         fullName: fullNameController.text.trim(),
-        email: emailController.text.trim(),
+        email: emailController.text.trim().toLowerCase(),
         password: passwordController.text,
       );
 
@@ -389,7 +376,7 @@ void validateFullName(String? value) {
   Get.to(() => LoadingScreen(text: 'Signing in...'));
   try {
     SignInResponse response = await _userRepository.signIn(
-      emailController.text,
+      emailController.text.toLowerCase(),
       passwordController.text,
     );
 

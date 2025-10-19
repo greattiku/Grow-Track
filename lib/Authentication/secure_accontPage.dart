@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Authentication/required_passwordfield.dart';
+import 'package:smart_habit_tracker/Widgets/custom_text_field.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
-import 'package:smart_habit_tracker/widgets/custom_textfield.dart';
 import 'package:smart_habit_tracker/widgets/rounded_button.dart';
 
 class SecureAccountPage extends StatelessWidget {

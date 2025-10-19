@@ -13,10 +13,7 @@ import 'package:smart_habit_tracker/utils/images.dart';
 
 class GameController extends GetxController {
   // final GameRepository _repo = GameRepository();
-//  final GameRepository _repo;
 
-//   GameController({GameRepository? repo})
-//       : _repo = repo ?? GameRepository(); // ✅ initialized only here
   final GameRepository _repo;
 final bool testMode;
 
@@ -47,23 +44,7 @@ final bool testMode;
 
   }
 
- // GameController({GameRepository? repo}) : _repo = repo ?? GameRepository();
 
-
-
-  // Future<void> _loadFromRepo() async {
-  //   dailyClaim.value = await _repo.loadDailyClaim();
-  //   logs.assignAll(await _repo.loadLogs());
-  //   badges.assignAll(await _repo.loadBadges());
-  //   milestones.assignAll(await _repo.loadMilestones());
-  // }
-
-  // Future<void> _loadFromRepo() async {
-  //   dailyClaim.value = await _repo.loadDailyClaim();
-  //   logs.assignAll(await _repo.loadLogs());
-  //   _recalculateTotals();
-  // //  await _syncUnlocks();
-  // }
   Future<void> _loadFromRepo() async {
     dailyClaim.value = await _repo.loadDailyClaim();
     logs.assignAll(await _repo.loadLogs());
