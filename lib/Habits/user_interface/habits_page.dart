@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
-import 'package:smart_habit_tracker/Gamification/game_controller.dart';
-import '../controllers/habit_controller.dart';
+// import 'package:get/get.dart';
+// import 'package:smart_habit_tracker/Gamification/daily_claim_screen.dart';
+// import 'package:smart_habit_tracker/Gamification/game_controller.dart';
+// import '../controllers/habit_controller.dart';
 import 'actions_targets_habits.dart';
 
 class HabitsPage extends StatefulWidget {

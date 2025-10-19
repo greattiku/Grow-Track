@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
+import 'package:smart_habit_tracker/utils/helper_utility.dart';
 import '../../controllers/theme_controller.dart';
 import '../../routes/pages_route.dart';
 import '../controllers/habit_controller.dart';
 import '../models/habit_model.dart';
-import 'package:intl/intl.dart';
+//import 'package:intl/intl.dart';
 
 
 class HabitLogPage extends StatelessWidget {
@@ -31,10 +32,10 @@ class HabitLogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Determine the base color for the habit
-    final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
+    final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
     final lighter = lighten(baseColor, 0.2);
-    final darker = darken(baseColor, 0.34);
-    final midShade = Color.lerp(lighter, darker, 0.1)!;
+    //final darker = darken(baseColor, 0.34);
+    //final midShade = Color.lerp(lighter, darker, 0.1)!;
 
     final themeController = Get.find<ThemeController>();
     final isDarkMode = themeController.isDarkMode.value;
@@ -221,7 +222,7 @@ class HabitLogPage extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 5, vertical: 5),
                       decoration: BoxDecoration(
-                        color: isDarkMode? cardColor.withOpacity(0.2): cardColor,
+                        color: isDarkMode? applyOpacity(cardColor, 0.2): cardColor,
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Icon(
@@ -413,7 +414,7 @@ class HabitLogPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.2), // shadow color
+                                color: applyOpacity(Colors.black, 0.2), // shadow color
                                 blurRadius: 6, // softness
                                 offset: const Offset(2, 4,), // position of shadow
                               ),
@@ -488,12 +489,12 @@ class HabitLogPage extends StatelessWidget {
                 decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                        color: applyOpacity(Color(0XFF242629), 0.2), // shadow color
                         blurRadius: 6, // softness
                         offset: const Offset(2, 4,), // position of shadow
                       ),
                     ],
-                    color: isDarkMode? baseColor.withOpacity(0.2): Colors.white,
+                    color: isDarkMode? applyOpacity(baseColor, 0.2): Colors.white,
                     borderRadius: BorderRadius.circular(100)
                 ),
                 padding: EdgeInsets.all(50),
@@ -507,7 +508,7 @@ class HabitLogPage extends StatelessWidget {
                     height: 90,
                     width: 90,
                     decoration: BoxDecoration(
-                      color: record?.achieved ?? false ? baseColor : isDarkMode? baseColor.withOpacity(0.2): Colors.white,
+                      color: record?.achieved ?? false ? baseColor : isDarkMode? applyOpacity(baseColor, 0.2): Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: baseColor,
@@ -610,7 +611,7 @@ class HabitLogPage extends StatelessWidget {
             decoration: BoxDecoration(
               boxShadow: [
                 BoxShadow(
-                  color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                  color: applyOpacity(Color(0XFF242629), 0.2), // shadow color
                   blurRadius: 6, // softness
                   offset: const Offset(-4, 4), // position of shadow
                 ),

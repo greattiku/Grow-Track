@@ -1,7 +1,5 @@
-import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:smart_habit_tracker/Gamification/game_log.dart';
-import 'package:smart_habit_tracker/Gamification/game_repository.dart';
 import 'package:smart_habit_tracker/Habits/models/habit_log.dart';
 import '../models/habit_model.dart';
 

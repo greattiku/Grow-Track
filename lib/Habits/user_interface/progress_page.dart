@@ -336,7 +336,7 @@ class _ProgressPageState extends State<ProgressPage> {
     final sections = <PieChartSectionData>[];
 
     for (var habit in habits) {
-      final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
+      final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
       final lighter = lighten(baseColor, 0.2);
       final record = records.firstWhereOrNull((r) => r.habitId == habit.id);
       final isCompleted = record?.achieved ?? false;
@@ -550,7 +550,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             final habitColor = Color(
                               weeklyHabits[index].colorValue!,
                             );
-                            final darker = darken(habitColor, 0.34);
+                            //final darker = darken(habitColor, 0.34);
                             return FlDotCirclePainter(
                               radius: 5,
                               color: habitColor,
@@ -746,7 +746,7 @@ class _ProgressPageState extends State<ProgressPage> {
                             final habitColor = Color(
                               monthlyHabits[index].colorValue!,
                             );
-                            final darker = darken(habitColor, 0.34);
+                            //final darker = darken(habitColor, 0.34);
                             return FlDotCirclePainter(
                               radius: 5,
                               color: habitColor,

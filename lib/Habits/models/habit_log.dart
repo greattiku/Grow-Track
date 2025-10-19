@@ -1,4 +1,3 @@
-import 'package:smart_habit_tracker/Habits/habit_model.dart';
 import 'package:uuid/uuid.dart';
 
 class HabitRecord {

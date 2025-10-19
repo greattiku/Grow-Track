@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hive/hive.dart';
+//import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/Gamification/game_log.dart';
@@ -563,15 +563,15 @@ class HabitController extends GetxController {
     habits.add(habit);
     final newRecord = await createNewRecordForHabit(habit, DateTime.now());
     currentRecords[habit.id] = newRecord;
-    final box = await Hive.openBox('habitBox');
-    final box2 = await Hive.openBox('habitRecordBox');
-    final box3 = await Hive.openBox('notificationBox');
-    print("📦 Hive habits count: ${box.length}");
-    print("📦 Hive habits: ${box.values.toList()}");
-    print("📦 Hive habits count: ${box2.length}");
-    print("📦 Hive habits: ${box2.values.toList()}");
-    print("📦 Hive habits count: ${box3.length}");
-    print("📦 Hive habits: ${box3.values.toList()}");
+    // final box = await Hive.openBox('habitBox');
+    // final box2 = await Hive.openBox('habitRecordBox');
+    // final box3 = await Hive.openBox('notificationBox');
+    // print("📦 Hive habits count: ${box.length}");
+    // print("📦 Hive habits: ${box.values.toList()}");
+    // print("📦 Hive habits count: ${box2.length}");
+    // print("📦 Hive habits: ${box2.values.toList()}");
+    // print("📦 Hive habits count: ${box3.length}");
+    // print("📦 Hive habits: ${box3.values.toList()}");
   }
 
   /// Clear all form fields and reset to default values
@@ -672,7 +672,7 @@ class HabitController extends GetxController {
       iconCtrl.selectedIcon.value = Icons.calendar_today; // preferred default
       colorCtrl.selectedColor.value = const Color(0xFFF08787); // preferred default
     } catch (e) {
-      print('Error resetting icon/color controllers: $e');
+      //print('Error resetting icon/color controllers: $e');
     }
   }
 
@@ -1231,7 +1231,7 @@ Future<void> incrementRecord(HabitRecord record, int target, {int amount = 1}) a
   Future<void> decrementRecord(HabitRecord record, int target, {int amount = 1}) async {
     // Save the record state *before* decrementing
     final bool wasAchievedBefore = record.achievedAmount >= target;
-    final bool wasAchievedState = record.achieved;
+    //final bool wasAchievedState = record.achieved;
 
     // Get previous record *before* updating points/streak
     final previous = await repo.getPreviousRecord(record.habitId, record.periodStart);
@@ -1592,16 +1592,16 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
     final gameRepo = GameRepository();
 
     // Debug
-    print('Finalizing Record: ${record.habitTitle}');
-    print('Achieved Amount: ${record.achievedAmount}, Target: $target, Revoke flag: $revoke');
-    print('Current Achieved Status: ${record.achieved}, Current Points: ${record.points}');
+    // print('Finalizing Record: ${record.habitTitle}');
+    // print('Achieved Amount: ${record.achievedAmount}, Target: $target, Revoke flag: $revoke');
+    // print('Current Achieved Status: ${record.achieved}, Current Points: ${record.points}');
 
     // REVOKE / UNCOMPLETE case
     if (revoke || record.achievedAmount < target) {
       // Only act if this record was previously achieved and had points to remove
       if (record.achieved && record.points > 0) {
         final int removedPoints = record.points;
-        print('*** REVOKE ACTION: Deducting $removedPoints points ***');
+        //print('*** REVOKE ACTION: Deducting $removedPoints points ***');
 
         // Find previous record (if any) to restore its streak/points
         final previous = await repo.getPreviousRecord(record.habitId, record.periodStart);
@@ -1915,7 +1915,7 @@ Future<void> toggleDone(HabitRecord record, bool value) async {
 
 _addGameLog(HabitRecord record, {Habit? habit, required int points}) async {
   final gameController = Get.find<GameController>();
-  final GameRepository _repo = GameRepository();
+  final GameRepository repo = GameRepository();
 
   final log = GameLog(
     id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}',
@@ -1932,10 +1932,10 @@ _addGameLog(HabitRecord record, {Habit? habit, required int points}) async {
         : null,
   );
   
-  print('*** ACHIEVEMENT ACTION: Awarding $points points ***'); // 👈 ADDED DEBUG
+  //print('*** ACHIEVEMENT ACTION: Awarding $points points ***'); // 👈 ADDED DEBUG
 
   gameController.logs.add(log);
-  await _repo.saveLogs(gameController.logs);
+  await repo.saveLogs(gameController.logs);
 
   gameController.totalPoints.value += points;
 }

@@ -182,7 +182,7 @@ void callbackDispatcher() {
       final title = inputData?['title'] ?? 'Habit Reminder';
       final body = inputData?['body'] ?? '';
       final habitId = inputData?['habitId'] ?? '';
-      final frequency = inputData?['frequency'];
+      //final frequency = inputData?['frequency'];
 
       const androidDetails = AndroidNotificationDetails(
         'habit_channel',

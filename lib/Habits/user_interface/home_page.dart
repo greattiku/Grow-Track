@@ -8,6 +8,7 @@ import 'package:smart_habit_tracker/Gamification/game_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
 import 'package:smart_habit_tracker/Habits/widgets/calendar_widget.dart';
 import 'package:smart_habit_tracker/Profile/account_profile.dart';
+import 'package:smart_habit_tracker/utils/helper_utility.dart';
 import 'package:smart_habit_tracker/utils/images.dart';
 import '../../controllers/theme_controller.dart';
 import '../../routes/pages_route.dart';
@@ -16,7 +17,7 @@ import '../controllers/habit_controller.dart';
 import '../models/habit_model.dart';
 
 class HomePage extends StatefulWidget {
-  HomePage({super.key});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -102,7 +103,7 @@ class _HomePageState extends State<HomePage> {
         final baseColor = Color(
           habit.colorValue ?? Colors.grey.shade400.toARGB32(),
         );
-        final darker = darken(baseColor, 0.34);
+        //final darker = darken(baseColor, 0.34);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0),
           child: Row(
@@ -237,9 +238,9 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
                       color: isDarkMode? Color(0xFF303236)
-                      :Theme.of(
+                      :applyOpacity(Theme.of(
                         context,
-                      ).colorScheme.primary.withOpacity(0.1),
+                      ).colorScheme.primary, 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -403,10 +404,10 @@ class _HomePageState extends State<HomePage> {
 
 
             // generate shades
-            final lighter = lighten(baseColor, 0.2);
-            final darker = darken(baseColor, 0.34);
+            //final lighter = lighten(baseColor, 0.2);
+            //final darker = darken(baseColor, 0.34);
             // final transparent = baseColor.withValues();
-            final midShade = Color.lerp(lighter, darker, 0.1)!;
+            //final midShade = Color.lerp(lighter, darker, 0.1)!;
 
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -414,7 +415,7 @@ class _HomePageState extends State<HomePage> {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.08), // shadow color
+                    color: applyOpacity(Theme.of(context).colorScheme.onSecondary, 0.08), // shadow color
                     blurRadius: 6, // softness
                     offset: const Offset(2, 4,), // position of shadow
                   ),
@@ -545,7 +546,7 @@ class _HomePageState extends State<HomePage> {
                                           borderRadius: BorderRadius.circular(12),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                                              color: applyOpacity(Color(0XFF242629), 0.2), // shadow color
                                               blurRadius: 6, // softness
                                               offset: const Offset(2, 4,), // position of shadow
                                             ),

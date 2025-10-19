@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_habit_tracker/Habits/controllers/icon_picker_controller.dart';
+import 'package:smart_habit_tracker/utils/helper_utility.dart';
 import '../../controllers/theme_controller.dart';
 import '../controllers/habit_controller.dart';
 import '../../routes/pages_route.dart';
@@ -44,10 +45,10 @@ class HabitListView extends StatelessWidget {
             : 0.0;
 
         final inputCtrl = habitCtrl.getInputController(habit, record);
-        final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.value);
-        final lighter = lighten(baseColor, 0.2);
-        final darker = darken(baseColor, 0.34);
-        final midShade = Color.lerp(lighter, darker, 0.1)!;
+        final baseColor = Color(habit.colorValue ?? Colors.grey.shade400.toARGB32());
+        //final lighter = lighten(baseColor, 0.2);
+        //final darker = darken(baseColor, 0.34);
+        //final midShade = Color.lerp(lighter, darker, 0.1)!;
         final themeController = Get.find<ThemeController>();
         final isDarkMode = themeController.isDarkMode.value;
 
@@ -64,7 +65,7 @@ class HabitListView extends StatelessWidget {
                 color: Theme.of(context).scaffoldBackgroundColor,
                 boxShadow: [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.08), // shadow color
+                    color: applyOpacity(Theme.of(context).colorScheme.onSecondary, 0.08), // shadow color
                     blurRadius: 6, // softness
                     offset: const Offset(2, 4,), // position of shadow
                   ),
@@ -248,7 +249,7 @@ class HabitListView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                              color: applyOpacity(Color(0XFF242629), 0.2), // shadow color
                               blurRadius: 6, // softness
                               offset: const Offset(2, 4,), // position of shadow
                             ),
@@ -411,7 +412,7 @@ class HabitListView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0XFF242629).withOpacity(0.2), // shadow color
+                                color: applyOpacity(Color(0XFF242629), 0.2), // shadow color
                                 blurRadius: 6, // softness
                                 offset: const Offset(2, 4,), // position of shadow
                               ),

@@ -1,17 +1,17 @@
 /// === ENUMS ===
-enum HabitFrequency { daily, weekly, custom }
+enum HabitFrequencyOld { daily, weekly, custom }
 
-HabitFrequency habitFrequencyFromString(String value) {
+HabitFrequencyOld habitFrequencyFromString(String value) {
   switch (value.toLowerCase()) {
     case "daily":
-      return HabitFrequency.daily;
+      return HabitFrequencyOld.daily;
     case "weekly":
-      return HabitFrequency.weekly;
+      return HabitFrequencyOld.weekly;
     default:
-      return HabitFrequency.custom;
+      return HabitFrequencyOld.custom;
   }
 }
 
-String habitFrequencyToString(HabitFrequency freq) {
+String habitFrequencyToString(HabitFrequencyOld freq) {
   return freq.toString().split('.').last;
 }

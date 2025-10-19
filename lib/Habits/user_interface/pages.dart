@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:smart_habit_tracker/Authentication/auth_controller.dart';
 import 'package:smart_habit_tracker/Habits/controllers/bottom_nav_controller.dart';
 import 'package:get/get.dart';
@@ -8,7 +7,6 @@ import 'package:smart_habit_tracker/Habits/controllers/habit_controller.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/habits_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/home_page.dart';
 import 'package:smart_habit_tracker/Habits/user_interface/progress_page.dart';
-import 'package:smart_habit_tracker/Habits/user_interface/habits_list_page.dart';
 import 'package:smart_habit_tracker/Habits/widgets/custom_buttom_navbar.dart';
 import 'package:smart_habit_tracker/Profile/profile_controller.dart';
 import 'package:smart_habit_tracker/routes/pages_route.dart';
